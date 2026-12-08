@@ -24,7 +24,7 @@
 | Part | Rule |
 |---|---|
 | **always two lines** | name over meta, at every size; a cell too short for both is left closed by the budget, never squeezed to one line |
-| **icon** | the kind's square icon from the app's set (theme `icons.tsx` `role_*`), top right, as tall as the name and meta lines together; scales with the name; a holder's icon lightly filled |
+| **icon** | the kind's square icon from the app's set (glyphs `role_*`), top right, as tall as the name and meta lines together; scales with the name; a holder's icon lightly filled |
 | **name** | one line, takes the width the icon leaves, cut short with … |
 | **meta line** | kind · ▶ presentations · counts · attributes · seats in/out · tags, flowing into the width left; an item that does not fit drops whole, last first; a diagram's kind word in its hue; actors and externals omit the kind word (their outline says it) |
 

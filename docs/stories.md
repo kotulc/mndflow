@@ -99,7 +99,7 @@ Translate a project out — **the site first**, then simulator, parametrics and 
 | **key presence is not a type discriminator** | ask the graph which shape it is — which record holds the id, or what its definition says — never whether the object carries a field |
 | **a holder is two things to most callers** | ask once whether a block draws its contents inline, never a pair of literal comparisons |
 | **two names for one lattice** | `UNIT` is the measure and a `CELL` is a block plus its air. Nothing outside a grid is quantised to a cell |
-| **two heads tables, on purpose** | `theme/heads.tsx` for React, `svg.ts` for the standalone export |
+| **one heads table** | `glyphs` `HEAD_SHAPES`, drawn as markers by theme `heads.tsx` (React) and views `svg.ts` (the standalone export); it was two tables while views could not reach the theme (2026-12-07) |
 | **stop inventing words where a convention exists** | `allocation` proved it |
 | **naming a base is naming nothing** | `stored_type` writes a structural base as plain. A maker that writes `type` directly skips it |
 | **a name is not an id** | ask `def_named` within the package; ids are minted and never derived from a name |

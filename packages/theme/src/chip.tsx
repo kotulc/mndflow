@@ -8,7 +8,8 @@
 import type { CSSProperties } from "react";
 import type { FactsData } from "./facts";
 import { Header } from "./header";
-import { Icon, known, role_icon } from "./icons";
+import { known, role_icon } from "@mnd/glyphs";
+import { Icon } from "./icons";
 import { Swatch, type SwatchAttrs } from "./swatch";
 
 /** A colour alone, as the card table reads it. */

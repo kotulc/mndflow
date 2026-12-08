@@ -1,5 +1,6 @@
 /** A Scene as one standalone SVG. */
 
+import { HEAD_SHAPES } from "@mnd/glyphs";
 import { box_of, extent, heads, type BoxNode, type LineEdge, type Scene } from "./scene";
 import { avoided_run, routes_of } from "./avoid";
 import { end_of } from "./ends";
@@ -180,16 +181,9 @@ function line(edge: LineEdge, scene: Scene, runs: ReadonlyMap<string, { x: numbe
     + `</g>`;
 }
 
-/** The four heads a run may draw, as markers. */
-const HEADS: Record<string, { d: string; open?: boolean }> = {
-  arrow: { d: "M 0 0 L 10 5 L 0 10 z" },
-  open: { d: "M 0 0 L 10 5 L 0 10", open: true },
-  hollow: { d: "M 0 0 L 10 5 L 0 10 z", open: true },
-  diamond: { d: "M 0 5 L 5 0 L 10 5 L 5 10 z", open: true },
-};
-
+/** Every head a run may draw, as markers. */
 function markers(key: string): string {
-  return Object.entries(HEADS).map(([name, head]) =>
+  return HEAD_SHAPES.map(({ name, ...head }) =>
     `<marker id="${key}-${name}" viewBox="0 0 10 10" refX="9" refY="5"`
     + ` markerWidth="6" markerHeight="6" orient="auto-start-reverse">`
     + `<path d="${head.d}" class="${head.open ? "head open" : "head"}" /></marker>`

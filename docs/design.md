@@ -552,6 +552,9 @@ Most rules below are one of these applied.
 - **the loop**: a gesture returns an action name, the app runs it, it returns mutations, the app appends them. If an app turns out to be interesting, a seam is in the wrong place
 - **one rule, one home**: if changing one behaviour means editing more than one package, or both apps, the rule has no home
 - **design first, test second**: driving both apps against the shipped samples is the acceptance test
+- **packages are organised with care** (the user, 2026-12-07): `base` holds only the most fundamental cards and definitions, as they are now; every other kind lives in a package for its use case (`code`, `services`, and a package of external objects such as documents and files)
+- **mndflow holds the vocabulary** (the user, 2026-12-07): kinds, icons, colours and relation styles live in mndflow's packages; mndmap and mndsite read them, never keep their own
+- **mndflow lays out, mndmap plays** (the user, 2026-12-07): mndflow generates and lays out diagrams and writes mndmap's deck format (positions, sizes and routed lines given); the app embeds mndmap's player for presentations
 
 
 ## Open

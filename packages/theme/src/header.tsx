@@ -5,7 +5,8 @@
 
 import type { CSSProperties, ReactNode } from "react";
 import type { FactsData } from "./facts";
-import { Icon, known, role_icon } from "./icons";
+import { known, role_icon } from "@mnd/glyphs";
+import { Icon } from "./icons";
 import { Swatch, type SwatchAttrs } from "./swatch";
 
 export type HeaderProps = {
