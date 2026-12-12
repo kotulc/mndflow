@@ -498,8 +498,10 @@ function write_package(folder: string, brief: Brief, set: ModelSet): void {
   const file = join(folder, "package.json");
   const id = slug(basename(resolve(folder))) || "model";
   const doc = existsSync(file) ? JSON.parse(readFileSync(file, "utf8"))
-    : { schema: "1.0", id, imports: { code: "code" },
+    : { schema: "1.0", id, imports: { code: "code", data: "data" },
         graph: { root: id, edges: {}, blocks: { [id]: { id, parent: null, name: id } } } };
+  /** The kinds a set writes in: `code`'s, and `data`'s for the externals a brief names. */
+  doc.imports = { code: "code", data: "data", ...doc.imports };
   const root = doc.graph.blocks[doc.graph.root];
   if (brief.system) root.description = brief.system;
   if (!root.description) {

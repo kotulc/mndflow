@@ -1,0 +1,80 @@
+{
+  "schema": "1.0",
+  "id": "data",
+  "graph": {
+    "root": "data",
+    "blocks": {
+      "data": {
+        "id": "data",
+        "parent": null,
+        "name": "data",
+        "description": "What a system keeps outside itself: databases, documents, files and queues, each an external it reads or writes. Other packages and models extend them."
+      },
+      "data.database": {
+        "id": "data.database",
+        "parent": "data.dir.blocks",
+        "name": "database",
+        "type": "external",
+        "def": {},
+        "description": "A store outside the system that keeps its records: drawn across the context's edge like any external, wearing the database's mark.",
+        "order": 1,
+        "settings": {
+          "card": {
+            "icon": "data"
+          }
+        }
+      },
+      "data.dir.blocks": {
+        "id": "data.dir.blocks",
+        "parent": "data",
+        "name": "blocks",
+        "type": "folder",
+        "order": 1,
+        "tree": "definitions"
+      },
+      "data.document": {
+        "id": "data.document",
+        "parent": "data.dir.blocks",
+        "name": "document",
+        "type": "external",
+        "def": {},
+        "description": "A document the system reads or writes: a page of structured text, such as a report, a form or a message body.",
+        "order": 2,
+        "settings": {
+          "card": {
+            "icon": "data_document"
+          }
+        }
+      },
+      "data.file": {
+        "id": "data.file",
+        "parent": "data.dir.blocks",
+        "name": "file",
+        "type": "external",
+        "def": {},
+        "description": "A file the system reads or writes by its path: a configuration file, an upload, an export.",
+        "order": 3,
+        "settings": {
+          "card": {
+            "icon": "data_file"
+          }
+        }
+      },
+      "data.queue": {
+        "id": "data.queue",
+        "parent": "data.dir.blocks",
+        "name": "queue",
+        "type": "external",
+        "def": {},
+        "description": "A queue outside the system that carries messages between those who write and those who read them: a broker's topic or a task queue.",
+        "order": 4,
+        "settings": {
+          "card": {
+            "icon": "data_queue"
+          }
+        }
+      }
+    },
+    "edges": {}
+  }
+}

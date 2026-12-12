@@ -1,0 +1,8 @@
+{
+  "id": "queue",
+  "name": "queue",
+  "type": "external",
+  "description": "A queue outside the system that carries messages between those who write and those who read them: a broker's topic or a task queue.",
+  "def": {},
+  "settings": { "card": { "icon": "data_queue" } }
+}

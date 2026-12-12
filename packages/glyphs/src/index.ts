@@ -142,6 +142,13 @@ export const PATHS = {
   /** Carries data: populated fields, or the schema they are read against. A database, drawn:
    *  the one mark every tool already spends on *records live here*. */
   data: "M5 6.5c0-1.4 3.1-2.5 7-2.5s7 1.1 7 2.5-3.1 2.5-7 2.5-7-1.1-7-2.5M5 6.5v11c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-11M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5",
+  // The `data` package's other kinds (2026-12-12), on `add_document`'s page.
+  /** A document: the page with its corner turned, written on. */
+  data_document: "M7 5h7l3.5 3.5V19H7zM14 5v3.5h3.5M9.5 12h5.5M9.5 15h5.5",
+  /** A file: the same page, blank. */
+  data_file: "M7 5h7l3.5 3.5V19H7zM14 5v3.5h3.5",
+  /** A queue: a row of cells, leaving at the right. */
+  data_queue: "M3 8.5h13v7H3zM7.5 8.5v7M12 8.5v7M18 12h3.5M19.5 10l2 2-2 2",
   define: "M12 9.25a2.75 2.75 0 1 0 0 5.5 2.75 2.75 0 0 0 0-5.5M12 3.5l1.2 2.3 2.5-.7.6 2.6 2.4 1-1.3 2.3 1.3 2.3-2.4 1-.6 2.6-2.5-.7L12 20.5l-1.2-2.3-2.5.7-.6-2.6-2.4-1L6.6 13 5.3 10.7l2.4-1 .6-2.6 2.5.7z",
 
   // A thing fixed where it was put. A shackle over a body, closed — and the

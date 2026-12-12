@@ -26,6 +26,11 @@
       "at": "code.json"
     },
     {
+      "name": "data",
+      "about": "what a system keeps outside itself: databases, documents, files and queues, as externals to extend",
+      "at": "data.json"
+    },
+    {
       "name": "example",
       "about": "the example shop: its parts and records, and every diagram of it",
       "at": "example.json"
