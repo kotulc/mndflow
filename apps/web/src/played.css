@@ -9,3 +9,5 @@
   overflow: hidden;
 }
 .mnd-played > .mm-player { height: 100%; }
+/* What a step leaves unlit stays readable: a tour is read whole, its step only raised. */
+.mnd-played .mm-player { --mm-unlit: 0.65; }
