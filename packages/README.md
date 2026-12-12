@@ -13,9 +13,10 @@
 | Core | Purpose | Depends on |
 |---|---|---|
 | core | the graph, the log, the door, the action set, navigation, the ports | — |
-| views | sizing, placement, seats and routing, projecting a layer to a **Scene** — one way to draw | core |
+| views | sizing, placement, seats and routing, projecting a layer to a **Scene** — one way to draw | core, glyphs |
 | defs | the shipped definition packages. **Data, no code** | core |
-| theme | the ramp as CSS custom properties, the icon set, and the shell's chrome | — |
+| glyphs | the icon set and line heads as data, shared by the drawing and by other apps through the kit (mndmap, mndsite) | — |
+| theme | the ramp as CSS custom properties, the icon component, and the shell's chrome | glyphs |
 | fixtures | sample **logs**, and sample **files** for the seam. Shared by the CLI, every suite and every dev harness | core, defs |
 
 Headless — no React, no DOM, no `window`.

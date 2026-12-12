@@ -13,7 +13,8 @@ import { hierarchy, treemap, treemapSquarify, type HierarchyNode,
          type HierarchyRectangularNode as Tiled } from "d3-hierarchy";
 import { base_of, children, diagram_kind, filed, is_aside, is_behaviour, is_filing, is_folder,
          is_group, is_holder, is_interface, is_model, is_reference, lens_of, owner_of, on_side,
-         packages, path, role_of, shown_name, used_model, type Graph, type Id } from "@mnd/core";
+         packages, path, role_of, shown_name, shown_packages, used_model, type Graph, type Id,
+         type Toggled } from "@mnd/core";
 import { colour_of, kind_of } from "./about";
 import { counted, fact, facts_of, total, type Facts } from "./facts";
 import { carried, trail_of } from "./derive";
@@ -22,8 +23,7 @@ import { look_of, swatch_of, tint_attrs } from "./look";
 import { box_of, cell, type Area, type BoxNode, type ChipCell, type InnerTile,
          type Scene } from "./scene";
 import { layer_tree, members, model_tree, parts_of, type Branch } from "./tree";
-import { around, zone_room, zones_of } from "./overview";
-import { links_of, type Leg } from "./trace";
+import { about_room, around } from "./overview";
 import { CANVAS } from "./size";
 
 /** The area every map is drawn in. */
@@ -57,18 +57,12 @@ const NAME = { least: 11, most: 20, per: 13 };
  *  its cells. */
 const CHIP = { top: 8, gap: 8, side: 26, foot: 9, well: 26, inset: 8 };
 
-/** **A chip's links rows** (stage `flow.css` `.mnd-chip-links`): a row's height, a glyph's
- *  width, and the room its sides keep, clear of the toggle. */
-const LINKS = { row: 14, glyph: 6.3, side: 36 };
 
 /** **Every child in a well is named**, its role's icon right of its name (theme `flow.css`
  *  `.mnd-well-icon`, `icon` of its size across with its gap), shrunk to fit its cell (a monospace
  *  character is `char` of its size across, the line with its padding `line` of it down), between
  *  the least and the most; where even the least is too long, cut short. */
 const NAMED = { least: 8, most: 10.5, char: 0.6, pad: 0.45, icon: 1.4, line: 1.8, right: 4 };
-
-/** The least share of the canvas a model's middle keeps, each way, beside its zones and About. */
-const KEEP = 0.7;
 
 /** How many grades a well's cells step through (stage `flow.css` *The well*). */
 const GRADES = 4;
@@ -116,16 +110,18 @@ export function group_way(id: Id): { root: Id; steps: { id: Id; label: string }[
 
 /** A section's map: the library's for its definitions, else the models'. */
 export function section_map(graph: Graph, lists?: "domain" | "structure",
-                            tree?: readonly Branch[], group?: Id | null): Scene {
-  return lists === "domain" ? library_map(graph, undefined, group) : model_map(graph, tree, group);
+                            tree?: readonly Branch[], group?: Id | null,
+                            toggled: Toggled = {}): Scene {
+  return lists === "domain" ? library_map(graph, undefined, group, toggled)
+    : model_map(graph, tree ?? model_tree(graph, toggled), group);
 }
 
 /** **The models' map, the world root**: the models' tree (`tree.ts`) laid out — every package
  *  holding a model, its folders, and each model open one level. */
 export function model_map(graph: Graph, tree: readonly Branch[] = model_tree(graph),
                           group?: Id | null): Scene {
-  return narrowed(linked(graph, mapped(graph, { id: MAP_ROOT, kids: tree.map(leaf_of(graph)) },
-                                       "models", [], CANVAS, group), null), group);
+  return narrowed(mapped(graph, { id: MAP_ROOT, kids: tree.map(leaf_of(graph)) }, "models", [],
+                         CANVAS, group), group);
 }
 
 /** **A treemap diagram is its map**: what it holds, laid as the models' map lays it — read only,
@@ -141,10 +137,9 @@ export function layer_map(graph: Graph, layer: Id, open?: readonly Id[],
     const filing = is_filing(graph, layer);
     const top = filing ? [framed(layer, kids)] : kids;
     const scene = mapped(graph, { id: MAP_ROOT, kids: top }, "models", [layer], CANVAS, group);
-    return narrowed({ ...linked(graph, scene, layer), layer, trail: trail_of(graph, layer),
+    return narrowed({ ...scene, layer, trail: trail_of(graph, layer),
                       ...(filing ? { entered: layer } : {}) }, group);
   }
-  const zones = zones_of(graph, layer_tree(graph, layer).map((b) => b.id));
   const shown = new Set(open ?? opened(graph, layer, model));
   /** A box or a chip that can hold something opens and closes; a group's panel never does, and
    *  a reference stands for what is drawn elsewhere. */
@@ -157,13 +152,12 @@ export function layer_map(graph: Graph, layer: Id, open?: readonly Id[],
              ...(leaf.closed ? { closed: { ...leaf.closed, toggle: "closed" as const } } : {}),
              ...(b.as !== "chip" ? { kids: b.kids.map(toggled) } : {}) };
   };
-  const kids = layer_tree(graph, layer, shown).filter((b) => !zones.has(b.id)).map(toggled);
-  /** The middle keeps at least `KEEP` of the canvas each way, however much stands round it. */
-  const less = zone_room(zones);
-  const room = { w: Math.max(CANVAS.w * KEEP, CANVAS.w - less.w),
-                 h: Math.max(CANVAS.h * KEEP, CANVAS.h - less.h) };
-  const middle = mapped(graph, { id: MAP_ROOT, kids }, "models", [keep], room, group);
-  return narrowed({ ...linked(graph, around(graph, model, layer, middle, zones), model), layer,
+  /** **A model entered is framed** (2026-11-21), its actors and externals tiles of it like any
+   *  part (the user, 2026-11-22: a treemap is containment alone); About below. */
+  const kids = layer_tree(graph, layer, shown).map(toggled);
+  const middle = mapped(graph, { id: MAP_ROOT, kids: [framed(layer, kids)] }, "models", [keep],
+                        { w: CANVAS.w, h: CANVAS.h - about_room() }, group);
+  return narrowed({ ...around(graph, model, layer, middle), layer,
                     trail: trail_of(graph, layer) }, group);
 }
 
@@ -195,12 +189,13 @@ function leaf_of(graph: Graph): (b: Branch) => Leaf {
   return leaf;
 }
 
-/** **The library's map**: every package's folders as boxes, each definition a chip of its parts —
+/** **The library's map**: every shown package's folders as boxes, each definition a chip of its parts —
  *  what it holds, never where it is used (the tray's usages) — its counts still saying its uses;
  *  a folder says how many definitions it files (views `facts_of`). **Entered at a folder**
  *  (`root`), the same map rooted at it, the folder framed round what it holds. A folder filing no
  *  definition, at any depth, is the models'. */
-export function library_map(graph: Graph, root?: Id, group?: Id | null): Scene {
+export function library_map(graph: Graph, root?: Id, group?: Id | null,
+                            toggled: Toggled = {}): Scene {
   const entry = (id: Id): Leaf | null => {
     if (!graph.blocks[id]?.def) {
       const kids = filed(graph, id).map(entry).filter((k): k is Leaf => !!k);
@@ -209,52 +204,11 @@ export function library_map(graph: Graph, root?: Id, group?: Id | null): Scene {
     const parts = parts_of(graph, id);
     return { id, value: weight(graph, parts), chip: { block: id, held: parts } };
   };
-  const tops = (root ? [root] : packages(graph).map((p) => p.id)).map(entry)
+  const tops = (root ? [root] : shown_packages(graph, toggled).map((p) => p.id)).map(entry)
     .filter((k): k is Leaf => !!k);
-  const map = linked(graph, mapped(graph, { id: MAP_ROOT, kids: tops }, "library", [root],
-                                   CANVAS, group), root ?? null);
+  const map = mapped(graph, { id: MAP_ROOT, kids: tops }, "library", [root], CANVAS, group);
   return narrowed(root ? { ...map, layer: root, entered: root, trail: trail_of(graph, root) }
     : map, group);
-}
-
-/** **A map's links** (2026-11-18): every join under `scope` gathered to what the map draws, kept
- *  for what lights, and **each chip's said at its foot** in words — what it reaches, what reaches
- *  it, what goes both ways — where a row is left under its well. */
-function linked(graph: Graph, scene: Scene, scope: Id | null): Scene {
-  const links = links_of(graph, scene, scope);
-  if (!links.length) return scene;
-  const names = new Map((scene.areas ?? []).map((a) => [a.id, a.label]));
-  const nodes = scene.nodes.map((n) => {
-    const words = n.type === "chip" ? said_of(n.id, links, names) : "";
-    const rows = words ? rows_for(n, words) : 0;
-    return rows ? { ...n, data: { ...n.data, links: words, links_rows: rows } } : n;
-  });
-  return { ...scene, nodes, links };
-}
-
-/** **A chip's links in words**: `→` what it reaches, `←` what reaches it, `↔` both ways, each a
- *  list of names. */
-function said_of(id: Id, links: readonly Leg[], names: ReadonlyMap<Id, string>): string {
-  const ways = { "→": [] as string[], "←": [] as string[], "↔": [] as string[] };
-  for (const l of links) {
-    if (l.from !== id && l.to !== id) continue;
-    const far = names.get(l.from === id ? l.to : l.from) ?? "";
-    ways[l.both ? "↔" : l.from === id ? "→" : "←"].push(far);
-  }
-  return Object.entries(ways).filter(([, n]) => n.length)
-    .map(([way, n]) => `${way} ${n.join(", ")}`).join(" · ");
-}
-
-/** **How many rows a chip gives its links**: as many as the words take, up to two, that are left
- *  under its well with the well keeping its least, else under its header; none where not one
- *  is. */
-function rows_for(n: BoxNode, words: string): number {
-  const { w, h } = box_of(n);
-  const free = n.data.well !== undefined && n.data.tiles?.length
-    ? h - n.data.well - CHIP.foot - CHIP.well
-    : h - CHIP.top - head_h(n.data.size ?? NAME.least) - CHIP.gap - CHIP.foot;
-  const need = Math.ceil(words.length * LINKS.glyph / Math.max(1, w - LINKS.side));
-  return Math.max(0, Math.min(2, need, Math.floor(free / LINKS.row)));
 }
 
 /** **A view narrowed to a group**, where it drew it: entered at the group, its crumbs after the
@@ -347,12 +301,13 @@ function framed(id: Id, kids: Leaf[]): Leaf {
                                chip: { block: id, held: kids.map((k) => k.id) } } };
 }
 
-/** The map gone to `focus`: its area, else its nearest area above it, is the map's layer; the
- *  trail is the block's, empty where nothing is gone to (the section's label alone). Nothing
- *  lights for it: only what is picked does. */
+/** The map gone to `focus`: its area, else its nearest area above it, is the map's layer.
+ *  **The crumbs follow the canvas, never a pick** (the user, 2026-11-19): the trail stays the
+ *  map's own — what it is rooted at, else the section's label alone. Nothing lights for it:
+ *  only what is picked does. */
 export function map_focus(graph: Graph, map: Scene, focus: Id | null): Scene {
   const at = area_of(graph, map, focus);
-  return { ...map, layer: at?.id ?? null, trail: focus ? trail_of(graph, focus) : [] };
+  return { ...map, layer: at?.id ?? null, trail: map.trail ?? [] };
 }
 
 /** A block's area on a map: its own, else the nearest area above it. */
@@ -458,11 +413,11 @@ function mapped(graph: Graph, given: Leaf, title: "library" | "models",
     const fits = forced || chips(tried) <= most;
     const up = new Map(raised);
     let at = fits ? laid_out(tried, room, up) : null;
-    for (let round = 0; at && !forced && small(at).length && round < ROUNDS; round++) {
-      for (const n of small(at)) up.set(n.data.id, (up.get(n.data.id) ?? 1) * RAISE);
+    for (let round = 0; at && !forced && small(graph, at).length && round < ROUNDS; round++) {
+      for (const n of small(graph, at)) up.set(n.data.id, (up.get(n.data.id) ?? 1) * RAISE);
       at = laid_out(tried, room, up);
     }
-    if (at && (forced || !small(at).length)) {
+    if (at && (forced || !small(graph, at).length)) {
       [laid, raised] = [at, up];
       continue;
     }
@@ -531,10 +486,20 @@ function chips(tree: Leaf): number {
 }
 
 /** The chips of a laid tree laid smaller than legible (`FLOOR`). */
-function small(laid: Tiled<Leaf>): Tiled<Leaf>[] {
+function small(graph: Graph, laid: Tiled<Leaf>): Tiled<Leaf>[] {
   return laid.leaves().filter((n) => n.depth > 0 && !n.data.panel
-    && (n.x1 - n.x0 < FLOOR.w || n.y1 - n.y0 < FLOOR.h));
+    && (n.x1 - n.x0 < Math.max(FLOOR.w, named_w(label_of(graph, n.data)))
+        || n.y1 - n.y0 < FLOOR.h));
 }
+
+/** **Keep names visible**: the least width that shows a chip's name — whole, or its first
+ *  `READ` characters — at the least name size, beside its padding and icon. */
+function named_w(name: string): number {
+  return CHIP.side * 2 + Math.min(name.length, READ) * NAME.least * NAMED.char;
+}
+
+/** How many of a name's characters a chip shows at least before it is laid too small. */
+const READ = 10;
 
 /** **The tree as a treemap** its room's size — the canvas, less what sits round it, never larger
  *  (grouping keeps every view within its budget) — squarified at `1/K` width and stretched back:
@@ -548,8 +513,8 @@ function laid_out(tree: Leaf, room: { w: number; h: number },
   const root = hierarchy<Leaf>(tree, (n) => (n.kids?.length ? n.kids : undefined));
   const least = (root.sum((n) => (n.kids?.length ? 0 : n.value ?? 0)).value ?? 0) * SHARES
     / budget(room);
-  root.sum((n) => (n.kids?.length ? 0 : Math.max(least, n.value ?? 0) * (raised.get(n.id) ?? 1)))
-    .sort((a, b) => (b.value ?? 0) - (a.value ?? 0));
+  /** **Order is explicit**: siblings keep their given order, sized by weight, never sorted by it. */
+  root.sum((n) => (n.kids?.length ? 0 : Math.max(least, n.value ?? 0) * (raised.get(n.id) ?? 1)));
   const [w, h] = [Math.max(320, room.w), Math.max(240, room.h)];
   const laid = treemap<Leaf>().tile(treemapSquarify.ratio(1.6))
     .size([w / K, h])
@@ -681,13 +646,16 @@ function head_h(size: number): number {
 function well(graph: Graph, held: readonly Held[], room: { w: number; h: number }): InnerTile[] {
   const by = new Map(held.map((h) => [h.id, h]));
   const weigh = (id: Id) => by.get(id)!.weight;
-  const order = [...held].sort((a, b) => b.weight - a.weight).map((h) => h.id);
+  /** The heaviest are shown first, laid in their given order. */
+  const heaviest = [...held].sort((a, b) => b.weight - a.weight).map((h) => h.id);
+  const order = (k: number) => held.map((h) => h.id).filter((id) => heaviest.slice(0, k)
+    .includes(id));
   /** The most cells that could each hold a legible name, then the most that do. */
-  let [lo, hi] = [0, Math.min(order.length, Math.floor((room.w * room.h) / LEAST_CELL))];
+  let [lo, hi] = [0, Math.min(held.length, Math.floor((room.w * room.h) / LEAST_CELL))];
   let best: InnerTile[] = [];
   while (lo < hi) {
     const k = Math.ceil((lo + hi) / 2);
-    const laid = well_laid(graph, order.slice(0, k), order.length - k, room, weigh,
+    const laid = well_laid(graph, order(k), held.length - k, room, weigh,
                            (id) => by.get(id)!.label);
     if (laid.legible) [lo, best] = [k, laid.tiles];
     else hi = k - 1;
@@ -701,7 +669,7 @@ const MIN_CHARS = 4;
 const LEAST_CELL = (NAMED.least * (NAMED.char * MIN_CHARS + NAMED.pad + NAMED.icon) + NAMED.right)
   * NAMED.least * NAMED.line;
 
-/** **A well laid**: `shown` by weight, then a *+N more* cell for the `more` left out, as heavy
+/** **A well laid**: `shown` in their order, sized by weight, then a *+N more* cell for the `more` left out, as heavy
  *  as the lightest shown; legible where every cell's name shows `MIN_CHARS` at least at the least
  *  size, a longer name shrunk to fit, else cut short — the *+N more* whole. */
 function well_laid(graph: Graph, shown: readonly Id[], more: number, room: { w: number; h: number },
@@ -711,10 +679,9 @@ function well_laid(graph: Graph, shown: readonly Id[], more: number, room: { w: 
   const MORE = "+more";
   type Item = { id: Id; kids?: Item[] };
   const kids = [...shown.map((id) => ({ id })), ...(more ? [{ id: MORE }] : [])];
-  const least = shown.length ? weigh(shown[shown.length - 1]!) : 1;
+  const least = shown.length ? Math.min(...shown.map(weigh)) : 1;
   const root = hierarchy<Item>({ id: "", kids }, (n) => n.kids)
-    .sum((n) => (n.kids ? 0 : n.id === MORE ? least : weigh(n.id)))
-    .sort((a, b) => (b.value ?? 0) - (a.value ?? 0));
+    .sum((n) => (n.kids ? 0 : n.id === MORE ? least : weigh(n.id)));
   const laid = treemap<Item>().tile(treemapSquarify.ratio(1.6)).size([w / K, h])
     .paddingInner(2 / K)(root);
   let legible = true;
@@ -739,6 +706,7 @@ function well_laid(graph: Graph, shown: readonly Id[], more: number, room: { w: 
     const swatch = swatch_of(graph, id);
     return { id, ...at, cell: cell_of(graph, id, members(graph, id).length > 0),
              role: role_of(graph, id), ...(swatch ? { swatch } : {}),
+             ...(look_of(graph, id).icon ? { icon: look_of(graph, id).icon } : {}),
              tint: tint_attrs(look_of(graph, id)) };
   });
   return { tiles, legible };

@@ -137,7 +137,10 @@ function conferred(trait: Id): Statement[] {
 export function statements(graph: Graph, id: Id | undefined): Statement[] {
   const traits = traits_stated(graph, id);
   const out: Statement[] = [];
+  const over = graph.blocks[graph.root]?.overrides;
   for (const link of links_of(graph, id)) {
+    /** The workspace's look for an imported definition, nearer than the definition's own. */
+    if (over?.[link.id]) out.push({ from: graph.root, settings: over[link.id]! });
     if (link.settings) out.push({ from: link.id, settings: link.settings });
     if (link.id === traits.from) for (const t of traits.ids) out.push(...conferred(t));
   }
@@ -417,11 +420,31 @@ export function name_taken(graph: Graph, pkg: Id, name: string, except?: Id): bo
 
 /** Every package root: `base` first, the workspace's last, the rest by name between. */
 export function packages(graph: Graph): Block[] {
-  /** Read once per set of blocks: every lookup of a named component asks for them. */
+  /** Read once per set of blocks: every lookup of a named component asks for them. **The
+   *  workspace's `package_order` first**, then the default: `base`, imports by name, its own. */
+  const said = graph.blocks[graph.root]?.package_order ?? [];
+  const at = (b: Block) => (said.includes(b.id) ? said.indexOf(b.id) : said.length);
   const rank = (b: Block) => (b.id === BASE_PACKAGE ? 0 : b.id === graph.root ? 2 : 1);
   return [...kept(graph, `packages|${graph.root}`, () => Object.values(graph.blocks)
     .filter((b) => b.parent === null)
-    .sort((a, z) => rank(a) - rank(z) || (a.name ?? a.id).localeCompare(z.name ?? z.id)))];
+    .sort((a, z) => at(a) - at(z) || rank(a) - rank(z)
+      || (a.name ?? a.id).localeCompare(z.name ?? z.id)))];
+}
+
+/** A viewer's own choice of packages shown or hidden, overriding the workspace's. */
+export type Toggled = Readonly<Record<Id, boolean>>;
+
+/** **Whether a map draws a package** (2026-11-21): the workspace's own always, an import where
+ *  the workspace root's `shown` lists it — `base` hidden unless listed — the viewer's `toggled`
+ *  over both. A hidden package still resolves every name; it is only not drawn. */
+export function is_shown(graph: Graph, pkg: Id, toggled: Toggled = {}): boolean {
+  if (pkg in toggled) return toggled[pkg]!;
+  return pkg === graph.root || !!graph.blocks[graph.root]?.shown?.includes(pkg);
+}
+
+/** The packages a map draws, in order (`is_shown`). */
+export function shown_packages(graph: Graph, toggled: Toggled = {}): Block[] {
+  return packages(graph).filter((p) => is_shown(graph, p.id, toggled));
 }
 
 /** The packages a package uses: worked out from every definition, type and tag its blocks and

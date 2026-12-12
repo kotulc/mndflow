@@ -7,12 +7,13 @@ import {
   useStore,
 } from "@xyflow/react";
 import type { Point, Spot } from "@mnd/core";
-import { box_of, extent, nearest_seat, routes_of, taken_on, DRAWN_BY, FRAME, UNIT,
+import { box_of, extent, lines_drawn, nearest_seat, routes_of, taken_on, ACROSS, DRAWN_BY, FRAME, UNIT,
          type BoxNode } from "@mnd/views";
 import { NamingContext } from "@mnd/theme";
 import { CellsContext, DRAGGED, NODE_TYPES } from "./nodes";
 import { PickedContext, picked_by } from "./picked";
-import { CardsContext, EDGE_TYPES, Heads, RunsContext } from "./Wire";
+import { CardsContext, EDGE_TYPES, Heads, HopsContext, NamesContext, NowContext,
+         RunsContext } from "./Wire";
 import type { Adjust, FlowViewProps, Gesture, Landing } from "./gestures";
 import { BAND, MIN_ZOOM } from "./arrays";
 import { useDrag } from "./drag";
@@ -21,17 +22,22 @@ import { Grips } from "./Grips";
 import { kind_of, spread, LINES } from "./pointer";
 import { paged, useCamera, useFit, useRoom, type Shot } from "./room";
 import { Sweeping } from "./Sweeping";
-import { Traced } from "./Traced";
 import { useSync } from "./sync";
 
 export type { Adjust, FlowViewProps, Gesture, Landing };
 export { DRAGGED };
 
+/** No step drawing now. */
+const NONE: readonly string[] = [];
+
+/** Where the step now is drawn: over every card and line. */
+const NOW_Z = 1000;
+
 function Canvas(props: FlowViewProps) {
   const { scene, picked = [], onGesture, onRelate, onSweep, onAdjust, onPick, onDrop,
           said, chrome = true, lattice = false, frame: framed = true,
           scroll: paging = false, focus = null, reach: wide = null, widest = null,
-          most = null, onLand, trace = null, steps = null } = props;
+          most = null, onLand, now = NONE } = props;
   const flow = useReactFlow();
   /** What a double-click's first click was on. The camera may fly off under the pointer between
    *  the two, so the second is about the first's target, not whatever has moved beneath it. */
@@ -172,9 +178,44 @@ function Canvas(props: FlowViewProps) {
   const runs = useMemo(() => routes_of({ ...scene, nodes, ...(frame ? { frame } : {}) }),
                        [scene, nodes, frame]);
 
+  /** **Nothing is cut through**: the frame, as drawn, holds every line routed inside it — grown
+   *  past a line turned back over its top — where no line ends on its walls, so no port moves.
+   *  A line to what is across the frame runs out of it by design, and never grows it. */
+  const held = useMemo(() => {
+    const at = nodes.findIndex((n) => n.id === FRAME);
+    /** A line ending on the frame or one of its own ports pins the walls where they are. */
+    const wall = new Set([FRAME, ...(scene.frame?.ports ?? []).map((p) => p.id)]);
+    const walled = scene.edges.some((e) => wall.has(e.source) || wall.has(e.target));
+    if (at < 0 || walled || !runs.size) return nodes;
+    const b = box_of(nodes[at]!);
+    const pts = [...runs].filter(([id]) => !id.startsWith(ACROSS)).flatMap(([, run]) => run);
+    const [x0, y0] = [Math.min(b.x, ...pts.map((q) => q.x - UNIT)), Math.min(b.y, ...pts.map((q) => q.y - UNIT))];
+    const [x1, y1] = [Math.max(b.x + b.w, ...pts.map((q) => q.x + UNIT)),
+                      Math.max(b.y + b.h, ...pts.map((q) => q.y + UNIT))];
+    if (x0 === b.x && y0 === b.y && x1 === b.x + b.w && y1 === b.y + b.h) return nodes;
+    const grown = { ...nodes[at]!, position: { x: x0, y: y0 }, width: x1 - x0, height: y1 - y0 };
+    return nodes.map((n, i) => (i === at ? grown : n));
+  }, [nodes, runs, scene.edges]);
+
   /** Every card as it stands, which the lines' names keep clear of. */
   const cards = useMemo(() => nodes.filter((n) => n.type === "card" || n.type === "note")
     .map(box_of), [nodes]);
+
+  /** **Every line's name placed together**, in order, each clear of the cards and the names
+   *  before it (views `lines_drawn`), so no two names cover each other. */
+  const drawn = useMemo(() => lines_drawn({ ...scene, nodes: held }, runs, cards),
+                        [scene, held, runs, cards]);
+  const names = useMemo(() => new Map(drawn.flatMap((l) => (l.name ? [[l.id, l.name] as const]
+    : []))), [drawn]);
+  /** Where each line hops the lines it crosses, from the same geometry. */
+  const hops = useMemo(() => new Map(drawn.map((l) => [l.id, l.hops] as const)), [drawn]);
+
+  /** **The step now is raised** over every other line and card, so it reads where lines
+   *  overlap. */
+  const now_set = useMemo(() => new Set(now), [now]);
+  const raised = useMemo(() => (now_set.size
+    ? edges.map((e) => (now_set.has(e.id) ? { ...e, zIndex: NOW_Z } : e)) : edges),
+  [edges, now_set]);
 
   /** What lights as picked: the host's pick, read by every node and line. */
   const lit = useMemo(() => picked_by(picked, props.stands_for), [picked, props.stands_for]);
@@ -183,12 +224,15 @@ function Canvas(props: FlowViewProps) {
     <PickedContext.Provider value={lit}>
     <RunsContext.Provider value={runs}>
     <CardsContext.Provider value={cards}>
+    <NamesContext.Provider value={names}>
+    <HopsContext.Provider value={hops}>
+    <NowContext.Provider value={now_set}>
     <ReactFlow
       className={["mnd-flow", framed ? "" : "frameless", scene.areas ? "map" : "",
                   cut ? "cut" : "", cut || fresh ? "fresh" : ""].filter(Boolean).join(" ")}
       style={{ "--zoom": String(zoom) } as React.CSSProperties}
-      nodes={nodes}
-      edges={edges}
+      nodes={held}
+      edges={raised}
       nodeTypes={NODE_TYPES}
       edgeTypes={EDGE_TYPES}
       onNodesChange={changed}
@@ -319,10 +363,6 @@ function Canvas(props: FlowViewProps) {
           </svg>
         </ViewportPortal>
       ) : null}
-      {/* A presentation's steps; a path traced. */}
-      {steps ? <ViewportPortal><Traced trace={steps} as="steps" /></ViewportPortal> : null}
-      {trace ? <ViewportPortal><Traced trace={trace} /></ViewportPortal>
-        : null}
       {/* The ends of what is picked, and the berths near it. */}
       <Grips scene={scene} picked={picked} frame={frame} at={at}
              onAdjust={onAdjust} onGesture={onGesture} />
@@ -337,6 +377,9 @@ function Canvas(props: FlowViewProps) {
       ) : null}
       {chrome && !scroll ? <Controls showInteractive={false} fitViewOptions={fit} /> : null}
     </ReactFlow>
+    </NowContext.Provider>
+    </HopsContext.Provider>
+    </NamesContext.Provider>
     </CardsContext.Provider>
     </RunsContext.Provider>
     </PickedContext.Provider>

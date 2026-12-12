@@ -45,6 +45,7 @@
     "@mnd/core": "*",
     "@mnd/defs": "*",
     "@mnd/explorer": "*",
+    "@mnd/glyphs": "*",
     "@mnd/stage": "*",
     "@mnd/theme": "*",
     "@mnd/tray": "*",

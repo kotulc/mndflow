@@ -1,13 +1,12 @@
-/** **What a person sees as broken, counted**: over a scene and its routed
- *  runs, the lines through cards they do not end on, the names over cards or each other, the runs
- *  two lines share, and the gaps too narrow for the lines they carry. Pure; drawn as the stage
- *  draws it — libavoid's run where there is one, else `route`'s — names placed by `name_box`. */
+/** **What a person sees as broken, counted**: over a scene and its routed runs, the lines
+ *  crossing each other, the lines through cards they do not end on, the names over cards, lines
+ *  or each other, the runs two lines share, and the gaps too narrow for the lines they carry.
+ *  Pure; drawn as the stage draws it — libavoid's run where there is one, else `route`'s —
+ *  names placed by `name_box`. */
 
 import type { Id } from "@mnd/core";
-import { avoided_run } from "./avoid";
-import { end_of } from "./ends";
-import { line_shows } from "./line";
-import { name_box, route } from "./route";
+import { ACROSS } from "./across";
+import { lines_drawn } from "./drawn";
 import { box_of, FRAME, type Scene } from "./scene";
 import { SEAT } from "./size";
 
@@ -15,8 +14,8 @@ type Point = { x: number; y: number };
 type Rect = { x: number; y: number; w: number; h: number };
 
 /** The counts, and what each found, for reading one out. */
-export type Measure = { crossings: number; covered: number; shared: number; tight: number;
-                        wrong: number; lines: number; found: string[] };
+export type Measure = { crossings: number; through: number; covered: number; shared: number;
+                        tight: number; wrong: number; loose: number; lines: number; found: string[] };
 
 /** What a line goes round and a name must not cover: cards and notes, never a holder. */
 const SOLID = new Set(["card", "note"]);
@@ -31,31 +30,46 @@ const ALONG = SEAT;
 export function measure(scene: Scene, routes: ReadonlyMap<Id, readonly Point[]>): Measure {
   const cards = scene.nodes.filter((n) => SOLID.has(n.type ?? ""))
     .map((n) => ({ id: n.id, box: box_of(n), label: n.data.label }));
-  const runs = runs_of(scene, routes, cards.map((c) => c.box));
+  const runs = lines_drawn(scene, routes, cards.map((c) => c.box));
   const found: string[] = [];
   const said = (n: Id) => cards.find((c) => c.id === n)?.label ?? n;
 
-  /** A leg through a card it does not end on. */
+  /** **Two lines crossing** (2026-11-21: paths read in a presentation): legs of different
+   *  lines meeting square, away from either's ends. */
   let crossings = 0;
+  runs.forEach((a, i) => {
+    for (const b of runs.slice(i + 1)) {
+      const n = legs(a.run).reduce((k, [p, q]) =>
+        k + legs(b.run).filter(([s, t]) => cross(p, q, s, t)).length, 0);
+      if (!n) continue;
+      crossings += n;
+      found.push(`crosses   ${a.label || a.id} with ${b.label || b.id}${n > 1 ? ` ×${n}` : ""}`);
+    }
+  });
+
+  /** A leg through a card it does not end on. */
+  let over = 0;
   for (const r of runs) {
     for (const c of cards) {
       if (c.id === r.from || c.id === r.to) continue;
       if (legs(r.run).some(([p, q]) => through(p, q, shrunk(c.box, INSIDE)))) {
-        crossings++;
-        found.push(`crosses   ${r.label || r.id} over ${c.label}`);
+        over++;
+        found.push(`through   ${r.label || r.id} over ${c.label}`);
       }
     }
   }
 
-  /** A name over a card, or over another name. */
+  /** A name over a card, another name, or another line. */
   const names = runs.filter((r) => r.name).map((r) => ({ r, box: r.name! }));
   let covered = 0;
   names.forEach(({ r, box }, i) => {
     const card = cards.find((c) => overlaps(box, c.box));
     const other = names.slice(i + 1).find((o) => overlaps(box, o.box));
-    if (card || other) {
+    const line = runs.find((o) => o !== r && legs(o.run).some(([p, q]) => through(p, q, box)));
+    if (card || other || line) {
       covered++;
-      found.push(`covers    ${r.label} over ${card ? card.label : other!.r.label}`);
+      found.push(`covers    ${r.label} over ${card ? card.label : other ? other.r.label
+        : `the line ${line!.label || line!.id}`}`);
     }
   });
 
@@ -108,33 +122,16 @@ export function measure(scene: Scene, routes: ReadonlyMap<Id, readonly Point[]>)
     }
   }
 
-  return { crossings, covered, shared, tight, wrong, lines: runs.length, found };
-}
-
-/** Every drawn line's run, ends and name box — never a guide nobody picks, as a lifeline —
- *  libavoid's where it still meets its ends, else `route`'s; its name where it shows, clear of
- *  the cards where it can be. */
-function runs_of(scene: Scene, routes: ReadonlyMap<Id, readonly Point[]>, boxes: readonly Rect[]) {
-  const out: { id: Id; from: Id; to: Id; label: string; run: Point[]; name?: Rect }[] = [];
-  for (const e of scene.edges.filter((x) => !x.hidden && x.selectable !== false)) {
-    const a = end_of(e, "from", scene.nodes, scene.perches, scene.frame);
-    const b = end_of(e, "to", scene.nodes, scene.perches, scene.frame);
-    if (!a || !b) continue;
-    const given = e.data?.points && e.data.points.length > 1 ? [...e.data.points] : null;
-    const routed = given ? null : avoided_run(routes.get(e.id), a, b);
-    const run = given ?? routed ?? route(a, a.face, b, b.face, e.data?.fan, e.data?.module === "tie",
-                                               boxes);
-    const fan = given || routed ? undefined : e.data?.fan;
-    const label = [e.label ? String(e.label) : "", e.data?.alias ?? ""].filter(Boolean).join(" ");
-    const chars = label.length + (e.data?.times ? `×${e.data.times}`.length : 0);
-    const box = chars ? name_box(run, chars, fan, e.data?.level, boxes)
-      : undefined;
-    /** Shown as the stage shows it, from the laid run. */
-    const shown = box && line_shows(length_of(run), box.w).name;
-    out.push({ id: e.id, from: e.source, to: e.target, label, run,
-               ...(shown ? { name: box } : {}) });
+  /** **A loose block** (2026-11-21): one drawn across the frame that no line reaches. */
+  let loose = 0;
+  for (const n of scene.nodes.filter((x) => x.id.startsWith(ACROSS))) {
+    if (scene.edges.some((e) => e.source === n.id || e.target === n.id)) continue;
+    loose++;
+    found.push(`loose     ${n.data.label} across the frame, no line reaches it`);
   }
-  return out;
+
+  return { crossings, through: over, covered, shared, tight, wrong, loose,
+           lines: runs.length, found };
 }
 
 /** The gap between two cards facing each other across it: its box, how wide, and whether the
@@ -209,6 +206,17 @@ function through(p: Point, q: Point, b: Rect): boolean {
   return x1 > b.x && x0 < b.x + b.w && y1 > b.y && y0 < b.y + b.h;
 }
 
+/** Whether a level leg and an upright one cross inside both, clear of their ends. */
+function cross(p: Point, q: Point, s: Point, t: Point): boolean {
+  const [h, v] = p.y === q.y && s.x === t.x ? [[p, q], [s, t]]
+    : p.x === q.x && s.y === t.y ? [[s, t], [p, q]] : [null, null];
+  if (!h || !v) return false;
+  const [x0, x1] = [Math.min(h[0]!.x, h[1]!.x), Math.max(h[0]!.x, h[1]!.x)];
+  const [y0, y1] = [Math.min(v[0]!.y, v[1]!.y), Math.max(v[0]!.y, v[1]!.y)];
+  const [x, y] = [v[0]!.x, h[0]!.y];
+  return x > x0 + 1 && x < x1 - 1 && y > y0 + 1 && y < y1 - 1;
+}
+
 /** Whether two square legs lie on one run for longer than `ALONG`. */
 function along(p: Point, q: Point, s: Point, t: Point): boolean {
   const level = p.y === q.y && s.y === t.y && Math.abs(p.y - s.y) < 1;
@@ -236,6 +244,3 @@ function near(p: Point, q: Point): boolean {
 }
 
 /** A run's length. */
-function length_of(run: readonly Point[]): number {
-  return run.slice(1).reduce((n, q, i) => n + Math.hypot(q.x - run[i]!.x, q.y - run[i]!.y), 0);
-}

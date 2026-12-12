@@ -1,18 +1,24 @@
 /** The headless app: folds, acts, projects and checks without React. */
 
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
-import { fileURLToPath } from "node:url";
-import { lens_of, NAMED_VIEWS, all_defs, alias_of, check, children, collect, domain_of, fold,
-         read, review, say, session, shown_name, wanted, write, type Collected, type Fault,
-         type Graph, type Id, type Leaf, type Log, type Storage } from "@mnd/core";
+import { parse, stringify } from "yaml";
+import { lens_of, NAMED_VIEWS, all_defs, alias_of, check, children, diagram_kind,
+         domain_of, fold, is_model, package_of, path, read, review, say, session, setting_of, shown_name, write, type Fault,
+         type Graph, type Id, type Log, type Storage } from "@mnd/core";
 import { FLOOR } from "@mnd/defs";
 import { fixture, graph_file, GRAPH_NAMES, NAMES } from "@mnd/fixtures";
 import { draw, draw_svg, faults, outline, project } from "@mnd/views";
 import { measured, scaled } from "./measure";
-import { diagram_file, draft, presentations } from "./tools";
+import { deck_of } from "./deck";
+import { define, inline_home, kept_units, write_defined } from "./define";
+import { python_fact, is_python } from "./python";
+import { diagram_file, draft, lines_in, played, presentations, tour } from "./tools";
+import { held_in, is_facts, outside_of, selection_from } from "./from_facts";
 import { node_net } from "./ports";
 import { as_file, from_sysml, shape_of, to_sysml } from "./sysml";
+import { CATALOGUE, gathered, in_source, package_root } from "./folders";
+import { apply, set_list, type Brief } from "./sets";
 
 const USAGE = `mnd — the headless harness
 
@@ -21,7 +27,7 @@ const USAGE = `mnd — the headless harness
   mnd project <source> [layer] --svg  project a layer and draw it as SVG
   mnd outline <source> [layer]         list what a projection holds
   mnd measure <source> [layer]         lay out and route each diagram as the app does; count
-                                       lines over cards, covered names, shared runs, tight gaps;
+                                       lines crossing, lines over cards, covered names, shared runs, tight gaps;
                                        --views: the scale check of every tree view
   mnd check <source | folder>          run the door, print faults; a folder is collected first
   mnd review <source> [layer]          ask what the definitions wanted
@@ -34,17 +40,45 @@ const USAGE = `mnd — the headless harness
   tools (docs/tools/): plain commands a person or an agent composes models with
   mnd fact <name> <project> [--unit u] [--from m.fn] [--at m.fn] [--of name] [--depth n]
                             [--run "<command>"]  (trace)
-                                       one question of a project's source, as JSON: entries,
-                                       edges, runtimes, units, calls, data, workflows, schema,
-                                       trace
-  mnd draw <kind> <selection.json> [out.yaml] [--force]
+                                       one question of a project's source, as JSON. TypeScript:
+                                       entries, edges, runtimes, units, calls, data, workflows,
+                                       schema, trace. Python: units, imports, classes, entries,
+                                       calls, trace. --unit targets a part, --depth the detail
+  mnd look <folder>                    every block by the hue its look resolves to: a highlight
+                                       checked without the app
+  mnd define <picked.json> <folder> [--keep a,b,…] [--force]
+                                       the library from what was picked out of the facts: units
+                                       as block files, relations as dependencies, classes as
+                                       definitions; adds new files and keeps those already
+                                       there (edited), unless --force replaces them
+  mnd draw <kind> <selection.json|facts.json> [out.yaml] [--name n] [--description d]
+           [--keep a,b,…] [--force]
                                        a diagram file of one kind from a selection (a diagram
-                                       file's map as JSON); warns below the floor, never
-                                       overwrites a file unless --force
+                                       file's map as JSON) or from a fact answer, pruned:
+                                       sequence and flow from calls or trace, context from
+                                       imports, class and entity from classes, overview from
+                                       units; into a source folder, lifted to its library;
+                                       --keep only those parts (names or paths); warns below
+                                       the floor, never overwrites unless --force
   mnd presentation list <model.yaml>   a model's presentations and their stops
+  mnd presentation draft <folder> [--force]
+                                       the whole model's tour: each model file's own, and the
+                                       overview's leading into each; kept unless --force
   mnd presentation draft <model.yaml> --from <diagram.yaml> [--as name] [--dry]
                                        a presentation seeded from a flow or sequence, added
   mnd presentation check <model.yaml>  collect its package and say what does not resolve
+  mnd presentation deck <model.yaml> [presentation] [--out deck.json]
+                                       a presentation as an mndmap deck: each stop a slide laid
+                                       out and routed as the app does, each step a build
+  mnd set list                         the model sets: each one's models and diagrams
+  mnd set apply <set> <project> <folder> [--brief brief.yaml] [--dry] [--force]
+                [--budget n] [--wide n] [--focus a,b] [--pick a,b]
+                                       a set's models written from the project's facts: the
+                                       library opened by density, every diagram drawn (or
+                                       skipped, said why), the tours drafted; --dry plans only.
+                                       The brief says the system, scope and each model
+                                       (docs/tools/set.md); the dials change the density, open
+                                       units first, or pick the paths
   mnd collect <folder> [out.json]      a folder as a package: package.json, a .json file per
                                        definition, diagram files and markdown cards
                         [--bare]       keep the ids it says, as base's are kept
@@ -62,12 +96,15 @@ const USAGE = `mnd — the headless harness
 
 /** A fixture of either kind, an exported file, a raw log, or a source folder collected as the
  *  workspace — what it could not read or find said on the way. */
-function load(source: string): { log: Log; faults: Fault[] } {
+function load(source: string): { log: Log; faults: Fault[]; notes?: string[] } {
   if (NAMES.includes(source as never)) return { log: fixture(source), faults: [] };
   if (existsSync(source) && statSync(source).isDirectory()) {
     const got = gathered(source, true);
     for (const n of got.notes) console.error(`  ${n}`);
-    return read(got.text, FLOOR);
+    return { ...read(got.text, FLOOR), notes: got.notes };
+  }
+  if (!GRAPH_NAMES.includes(source as never) && !existsSync(source)) {
+    throw new Error(`no file or folder ${source} (paths are read from ${process.cwd()})`);
   }
   const text = GRAPH_NAMES.includes(source as never)
     ? graph_file(source)
@@ -128,7 +165,8 @@ function flag(args: string[], name: string): string | undefined {
 
 /** The flags that take the argument after them. */
 const VALUED = ["--how", "--layer", "--from", "--with", "--unit", "--at", "--of", "--depth",
-                "--as", "--run"];
+                "--as", "--run", "--name", "--description", "--keep", "--brief", "--budget",
+                "--wide", "--focus", "--pick", "--out"];
 
 /** The positional arguments. */
 function loose(args: string[]): string[] {
@@ -156,60 +194,30 @@ function pairs(args: string[]): Record<string, unknown> {
   return out;
 }
 
-/** Every file under a folder, by its path from it, skipping what is hidden. */
-function leaves(folder: string, at = folder): Leaf[] {
-  return readdirSync(at).flatMap((name): Leaf[] => {
-    if (name.startsWith(".") || name === "node_modules") return [];
-    const full = join(at, name);
-    if (statSync(full).isDirectory()) return leaves(folder, full);
-    return [{ path: relative(folder, full).split(sep).join("/"), text: readFileSync(full, "utf8") }];
-  });
-}
 
-/** A source folder collected, with every package it imports loaded first: a catalogue name from
- *  beside the catalogue, a path from the folder — itself a package file or a folder. */
-function gathered(folder: string, workspace: boolean, bare = false,
-                  seen = new Set<string>()): Collected {
-  /** A folder importing itself, or two importing each other, is read once. */
-  seen.add(resolve(folder));
-  const files = leaves(folder);
-  let over = fold([], FLOOR);
-  const notes: string[] = [];
-  for (const want of wanted(files)) {
-    const at = want.startsWith("./") ? resolve(folder, want)
-      : join(dirname(CATALOGUE), `${want}.json`);
-    if (seen.has(resolve(at))) continue;
-    const text = !existsSync(at) ? undefined
-      : statSync(at).isDirectory() ? gathered(at, false, false, seen).text
-      : readFileSync(at, "utf8");
-    if (text) over = joined(over, text);
-    else notes.push(`${want}: no such package; its names become plain definitions`);
-  }
-  const got = collect(basename(resolve(folder)), files, over,
-                      { bare, ...(workspace ? { root: over.root } : {}) });
-  return { ...got, notes: [...notes, ...got.notes] };
-}
-
-
-/** A package file's blocks and relations beside what a graph holds; an id already there stays. */
-function joined(graph: Graph, text: string): Graph {
-  const file = JSON.parse(text) as { graph?: Partial<Graph> };
-  return { ...graph, blocks: { ...file.graph?.blocks, ...graph.blocks },
-           edges: { ...file.graph?.edges, ...graph.edges } };
-}
-
-/** Where the packages catalogue lives, at the repo root. */
-const CATALOGUE = resolve(dirname(fileURLToPath(import.meta.url)),
-                          "../../../public/packages/index.json");
 
 async function main(argv: string[]): Promise<void> {
   const [verb, source, ...rest] = argv;
+  /** `--help` anywhere asks for the usage, never a source named so. */
+  if (argv.includes("--help") || argv.includes("-h")) {
+    console.log(USAGE);
+    return;
+  }
   if (!verb || !source) {
     console.log(USAGE);
     process.exit(verb ? 1 : 0);
   }
 
-  if (verb === "fact" || verb === "draw" || verb === "presentation") {
+  if (verb === "look") {
+    if (!source) throw new Error("mnd look <folder>");
+    console.log(looks(JSON.parse(gathered(resolve(source!), true).text).graph).join("\n"));
+    return;
+  }
+  if (verb === "set") {
+    sets(source!, rest);
+    return;
+  }
+  if (verb === "fact" || verb === "draw" || verb === "presentation" || verb === "define") {
     await tool(verb, source, rest);
     return;
   }
@@ -227,7 +235,7 @@ async function main(argv: string[]): Promise<void> {
     return;
   }
 
-  const { log, faults: reading } = load(source);
+  const { log, faults: reading, notes: collected = [] } = load(source);
   const how = flag(rest, "how");
   const plain = loose(rest);
   /** Everything but `check` prints a headline of what the door said. */
@@ -239,10 +247,15 @@ async function main(argv: string[]): Promise<void> {
       return;
 
     /** A file fixture's faults are the door's on the way in; a log is checked here. */
+    /** A folder's collection notes (a name that resolves to nothing) fail it as faults do. */
     case "check": {
       const found = reading.length ? reading : check(log, FLOOR).faults;
-      console.log(found.length ? say(found) : "clean");
-      for (const f of found) console.log(`  ${f.kind}: ${f.what}`);
+      const head = [found.length ? `${found.length} read past (the files are unchanged: fix each)`
+        : "", collected.length
+        ? `${collected.length} ${collected.length === 1 ? "note" : "notes"} from collecting` : ""];
+      console.log(head.filter(Boolean).join("; ") || "clean");
+      for (const f of found) console.log(`  ${f.what}`);
+      if (found.length || collected.length) process.exitCode = 1;
       return;
     }
 
@@ -383,6 +396,49 @@ async function tool(verb: string, first: string, rest: string[]): Promise<void> 
     process.exit(code);
   };
   try {
+    if (verb === "define") {
+      const [folder] = loose(rest);
+      if (!folder) fail("mnd define <picked.json> <folder> [--force]", 2);
+      // A top unit lands in the deepest folder there already named for what holds it
+      const under = (unit: string) => {
+        const steps = unit.split(".").slice(0, -1);
+        for (let k = steps.length; k > 0; k--) {
+          const dir = steps.slice(0, k).join("/");
+          if (existsSync(join(folder!, dir)) && statSync(join(folder!, dir)).isDirectory()) return dir;
+        }
+        return "";
+      };
+      const keep = flag(rest, "keep")?.split(",").map((k) => k.trim()).filter(Boolean);
+      const read_in = JSON.parse(readFileSync(first, "utf8"));
+      const picked = !keep?.length ? read_in : Array.isArray(read_in) ? kept_units(read_in, keep)
+        : { ...read_in, units: kept_units(read_in.units ?? [], keep),
+            // A class is kept where `--keep` names it or a unit holding it
+            ...(read_in.classes ? { classes: (read_in.classes as { name: string; unit?: string }[])
+              .filter((c) => keep.some((k) => c.name === k || (c.unit ?? "") === k
+                || (c.unit ?? "").endsWith(`.${k}`) || (c.unit ?? "").includes(`.${k}.`)
+                || (c.unit ?? "").startsWith(`${k}.`))) } : {}) };
+      // A package already written inline in its holder's file is re-translated through it
+      if (!rest.includes("--force")) {
+        const tops = (Array.isArray(picked) ? picked : picked.units ?? []) as
+          { unit?: string; kind?: string; parts?: unknown[]; source?: { file: string } }[];
+        for (const t of tops) {
+          const home = t.kind === "package" && t.parts?.length && t.source
+            ? inline_home(folder!, t.source.file) : null;
+          if (home) fail(`${t.unit} sits inline in ${home}: re-translate the unit that file holds `
+            + "at a finer --depth (its new parts merge in), or pass --force to rewrite");
+        }
+      }
+      const defined = define(picked, under);
+      for (const n of defined.notes) console.error(`  note: ${n}`);
+      const done = write_defined(folder!, defined, rest.includes("--force"));
+      console.log(JSON.stringify(done, null, 2));
+      return;
+    }
+    if (verb === "fact" && is_python(resolve(loose(rest)[0] ?? "."))) {
+      const [project] = loose(rest);
+      process.stdout.write(python_fact(first, resolve(project!), rest));
+      return;
+    }
     if (verb === "fact") {
       /** The source reader (ts-morph) loads only for a fact. */
       const { fact, FACTS } = await import("@mnd/ts");
@@ -402,42 +458,254 @@ async function tool(verb: string, first: string, rest: string[]): Promise<void> 
     }
     if (verb === "draw") {
       const [selection, out] = loose(rest);
-      if (!selection) fail("mnd draw <kind> <selection.json> [out.yaml]", 2);
-      const drawn = diagram_file(first, JSON.parse(readFileSync(selection!, "utf8")));
+      if (!selection) fail("mnd draw <kind> <selection.json|facts.json> [out.yaml]", 2);
+      // A fact answer is turned into the kind's selection first; a name and description join it
+      const input: unknown = JSON.parse(readFileSync(selection!, "utf8"));
+      const said = { ...(flag(rest, "name") ? { name: flag(rest, "name") } : {}),
+                     ...(flag(rest, "description") ? { description: flag(rest, "description") } : {}) };
+      // Drawn into a source folder, its library sets the scale facts are lifted to
+      const held = out && in_source(out) && is_facts(input) ? held_in(JSON.parse(gathered(
+        package_root(resolve(out)), true).text).graph) : undefined;
+      const keep = flag(rest, "keep")?.split(",").map((k) => k.trim()).filter(Boolean);
+      const fed = is_facts(input) ? selection_from(first, input, held, keep) : undefined;
+      if (fed?.left.length) {
+        console.error(`  left out, the library holds none of: ${fed.left.slice(0, 8).join(", ")}`
+          + `${fed.left.length > 8 ? ` and ${fed.left.length - 8} more` : ""}`);
+      }
+      if (fed && first === "context" && outside_of(input).length) {
+        console.error(`  across, for the model holding it as externals: `
+          + outside_of(input).slice(0, 8).join(", "));
+      }
+      const picked = fed?.selection ?? input as Record<string, unknown>;
+      const drawn = diagram_file(first, { ...said, ...picked });
       for (const w of drawn.warnings) console.error(`  warning: ${w}`);
       if (!out) { process.stdout.write(drawn.text); return; }
       if (existsSync(out) && !rest.includes("--force")) {
         fail(`${out} exists: a diagram file is edited by hand once written; --force replaces it`);
       }
+      mkdirSync(dirname(resolve(out)), { recursive: true });
       writeFileSync(out, drawn.text);
+      // What was written, counted, so a run says it worked
+      const map = parse(drawn.text) as Record<string, unknown[] | undefined>;
+      /** A group holds parts and is none; a typed group of lines counts its lines. */
+      const parts = [...(map["participants"] ?? []), ...(map["blocks"] ?? [])]
+        .filter((b) => (b as { type?: string })?.type !== "group").length;
+      console.log(`wrote ${out}: ${first}, ${parts} parts, `
+        + `${lines_in(map["relations"]) + lines_in(map["records"])} lines`);
+      // Written into a source folder, it is checked there at once: what it says, said now
+      const notes = in_source(out) ? model_notes(out) : [];
+      for (const note of notes) console.error(`  ${note}`);
+      if (notes.length) {
+        console.error(`${notes.length} to fix in ${out} (check says the same)`);
+        process.exitCode = 1;
+      }
       return;
     }
     const [model] = loose(rest);
     if (!model) fail("mnd presentation <list|draft|check> <model.yaml>", 2);
-    if (first === "list") console.log(JSON.stringify(presentations(model!), null, 2));
-    else if (first === "draft") {
+    if (first === "list") console.log(played(model!));
+    else if (first === "deck") {
+      const graph = fold(read(gathered(package_root(resolve(model!)), true).text, FLOOR).log, FLOOR);
+      const name = (parse(readFileSync(model!, "utf8")) as { name?: string })?.name
+        ?? basename(model!).replace(/^\d+-|\.ya?ml$/g, "");
+      const id = Object.keys(graph.blocks).find((b) => is_model(graph, b)
+        && package_of(graph, b) === graph.root && graph.blocks[b]!.name === name);
+      if (!id) fail(`no model called "${name}" in its package`);
+      const text = JSON.stringify(await deck_of(graph, id!, loose(rest)[1]), null, 2) + "\n";
+      const out = flag(rest, "out");
+      if (out) writeFileSync(out, text);
+      else process.stdout.write(text);
+    }
+    else if (first === "draft" && statSync(model!).isDirectory()) {
+      /** **The whole model's tour** (2026-11-21), each model file's drafted and checked; any
+       *  that adds faults is taken back, every file left as it was. */
+      const files = tour(model!, rest.includes("--force"));
+      const before = files.map((f) => [f.file, readFileSync(f.file, "utf8")] as const);
+      const had = files.flatMap((f) => model_notes(f.file));
+      for (const f of files) writeFileSync(f.file, f.text);
+      const notes = files.flatMap((f) => model_notes(f.file)).filter((n) => !had.includes(n));
+      if (notes.length) {
+        for (const [file, text] of before) writeFileSync(file, text);
+        for (const n of notes) console.log(`  ${n}`);
+        console.log(`not written, ${notes.length} to fix`);
+        process.exit(1);
+      }
+      for (const f of files) console.log(`drafted ${relative(process.cwd(), f.file)}: `
+        + presentations(f.file).map((x) => `${x.name} (${x.stops.length} stops)`).join(", "));
+    } else if (first === "draft") {
       const from = flag(rest, "from");
       if (!from) fail("draft asks --from <diagram.yaml>", 2);
       const text = draft(model!, from!, flag(rest, "as"));
-      if (rest.includes("--dry")) process.stdout.write(text);
-      else writeFileSync(model!, text);
+      /** A dry draft says only the presentation it adds; a written one is checked at once. */
+      if (rest.includes("--dry")) {
+        const all = (parse(text) as { presentations?: unknown[] }).presentations ?? [];
+        process.stdout.write(stringify(all.slice(-1), { lineWidth: 0 }));
+        return;
+      }
+      // A draft that adds faults is taken back, the model file left as it was
+      const before = readFileSync(model!, "utf8");
+      const had = model_notes(model!);
+      writeFileSync(model!, text);
+      const notes = model_notes(model!).filter((n) => !had.includes(n));
+      if (notes.length) {
+        writeFileSync(model!, before);
+        for (const n of notes) console.log(`  ${n}`);
+        console.log(`not written, ${notes.length} to fix: --as names the diagram as this model `
+          + "holds it (a block of the model whose type is the diagram)");
+        process.exit(1);
+      }
     } else if (first === "check") {
-      const root = package_root(resolve(model!));
-      const said = relative(root, resolve(model!)).split(sep).join("/");
-      const notes = gathered(root, true).notes.filter((n) => n.startsWith(`${said}:`));
-      for (const n of notes) console.log(`  ${n}`);
-      console.log(notes.length ? `${notes.length} to fix` : "clean");
-      if (notes.length) process.exit(1);
-    } else fail(`no presentation command ${first}: list, draft, check`, 2);
+      /** A folder checks each model file in it (round 6: it was refused). */
+      const files = statSync(model!).isDirectory() ? model_files(model!) : [model!];
+      let faults = 0;
+      for (const file of files) {
+        const notes = model_notes(file);
+        faults += notes.length;
+        if (files.length > 1) console.log(relative(process.cwd(), file).split(sep).join("/"));
+        for (const n of notes) console.log(`  ${n}`);
+        for (const w of [...unvisited(file), ...on_treemap(file), ...below_bar(file)]) {
+          console.log(`  warning: ${w}`);
+        }
+      }
+      console.log(faults ? `${faults} to fix` : "clean");
+      if (faults) process.exit(1);
+    } else fail(`no presentation command ${first}: list, draft, check, deck`, 2);
   } catch (e) { fail(e); }
 }
 
-/** The source folder a file sits in: the nearest folder above it holding a `package.json`. */
-function package_root(file: string): string {
-  for (let at = dirname(file); ; at = dirname(at)) {
-    if (existsSync(join(at, "package.json"))) return at;
-    if (dirname(at) === at) throw new Error(`${file} is in no source folder`);
+/** **`set list|apply`** (sets-plan.md): the sets, or one applied to a project; the report
+ *  printed, and a `check` of the folder after. */
+function sets(sub: string, rest: string[]): void {
+  if (sub === "list") {
+    console.log(set_list());
+    return;
+  }
+  const [name, project, folder] = loose(rest);
+  if (sub !== "apply" || !name || !project || !folder) {
+    console.error("  mnd set list | mnd set apply <set> <project> <folder> [--brief b.yaml] [--dry]");
+    process.exit(2);
+  }
+  const list = (k: string) => flag(rest, k)?.split(",").map((x) => x.trim()).filter(Boolean);
+  /** A dial's number; one that is no whole number above 0 refused (review: NaN opened nothing). */
+  const num = (k: string) => {
+    const said = flag(rest, k);
+    if (said === undefined) return undefined;
+    if (!/^[1-9]\d*$/.test(said)) {
+      console.error(`  --${k} takes a whole number above 0, not "${said}"`);
+      process.exit(2);
+    }
+    return Number(said);
+  };
+  const brief = flag(rest, "brief");
+  try {
+    const report = apply(name!, project!, folder!, {
+      ...(brief ? { brief: read_brief(brief) } : {}),
+      budget: num("budget"), wide: num("wide"), focus: list("focus"), pick: list("pick"),
+      force: rest.includes("--force"), dry: rest.includes("--dry") },
+      (f) => JSON.parse(gathered(resolve(f), true).text).graph as Graph);
+    console.log(report.join("\n"));
+    if (rest.includes("--dry")) return;
+    // The folder checked at once: what check would say, said now
+    const said = gathered(resolve(folder!), true).notes;
+    for (const n of said) console.log(`  ${n}`);
+    console.log(said.length ? `${said.length} to fix (check says the same)` : "check: clean");
+    if (said.length) process.exitCode = 1;
+  } catch (e) {
+    console.error(`  ${e instanceof Error ? e.message : String(e)}`);
+    process.exit(1);
   }
 }
 
-void main(process.argv.slice(2));
+/** A brief file, its YAML error said with the usual cause. */
+function read_brief(file: string): Brief {
+  try {
+    return (parse(readFileSync(file, "utf8")) ?? {}) as Brief;
+  } catch (e) {
+    throw new Error(`${file} is no YAML brief: ${e instanceof Error ? e.message.split("\n")[0] : e}`
+      + ` (a value holding ": " is quoted: description: "a: b")`);
+  }
+}
+
+/** The model files of a folder (`type: model`), in collect's order. */
+function model_files(folder: string): string[] {
+  return readdirSync(folder).filter((f) => /\.ya?ml$/.test(f))
+    .map((f) => join(folder, f))
+    .filter((f) => (parse(readFileSync(f, "utf8")) as { type?: string } | null)?.type === "model");
+}
+
+/** **A line stepped on a treemap** (2026-11-22): a stop showing no diagram plays on the model's
+ *  treemap, which draws no lines, so its relation steps only ring their ends; a warning. */
+function on_treemap(model: string): string[] {
+  return presentations(model).flatMap((p) => p.stops
+    .filter((s) => !s.show && ((s.steps ?? []) as { relation?: string }[]).some((t) => t.relation))
+    .map((s) => `${p.name} › ${s.title}: steps lines on the treemap, which draws none; `
+      + "show a diagram (the context) for them, or mark the parts"));
+}
+
+/** **The quality bar** (iteration-plan.md *Presentations first*): what a tour a new user plays
+ *  should have, each miss a warning. A drafted sentence (`a → b: name.`) is still to be written;
+ *  a stop says something step by step unless it leads `into` another tour; its summary says more
+ *  than its title; a tour opens at least one diagram. */
+function below_bar(model: string): string[] {
+  const out: string[] = [];
+  for (const p of presentations(model)) {
+    if (p.stops.length && !p.stops.some((s) => s.show)) out.push(`${p.name}: shows no diagram`);
+    for (const s of p.stops) {
+      const at = `${p.name} › ${s.title}`;
+      const steps = (s.steps ?? []) as { text?: string }[];
+      if (!steps.length && !s.into) out.push(`${at}: no steps, and leads into no tour`);
+      if (s.summary && s.title && s.summary.trim().toLowerCase().replace(/\.$/, "")
+          === s.title.trim().toLowerCase()) out.push(`${at}: its summary repeats its title`);
+      const drafted = steps.filter((t) => / → .*\.$/.test(t.text ?? "")).length;
+      if (drafted) out.push(`${at}: ${drafted} step${drafted > 1 ? "s" : ""} still in drafted `
+        + "words (`a → b: name.`); say what each lights");
+    }
+  }
+  return out;
+}
+
+/** What collecting a model's package says of that model's file. */
+function model_notes(model: string): string[] {
+  const root = package_root(resolve(model));
+  const said = relative(root, resolve(model)).split(sep).join("/");
+  return gathered(root, true).notes.filter((n) => n.startsWith(`${said}:`));
+}
+
+/** **A diagram no tour visits** (the user, 2026-11-21): each diagram of the model a file holds
+ *  that no stop of any presentation in its package shows, directly or through a usage. A
+ *  warning: whoever drafts the tour decides what it skips. **Only the model's own diagrams**
+ *  (round 6): a use of a library part, which reads through as its drawing, is no diagram here. */
+function unvisited(model: string): string[] {
+  const graph = fold(read(gathered(package_root(resolve(model)), true).text, FLOOR).log, FLOOR);
+  const name = (parse(readFileSync(model, "utf8")) as { name?: string })?.name
+    ?? basename(model).replace(/^\d+-|\.ya?ml$/g, "");
+  const shown = new Set(Object.values(graph.blocks).flatMap((b) => (b.presentations ?? [])
+    .flatMap((p) => p.stops.flatMap((s) => (s.show ? [s.show, graph.blocks[s.show]?.type ?? ""]
+      : [])))));
+  const own = (id: string) => package_of(graph, graph.blocks[id]?.type ?? "") !== graph.root;
+  return [...new Set(Object.keys(graph.blocks).filter((id) => package_of(graph, id) === graph.root
+    && !!diagram_kind(graph, id) && !is_model(graph, id) && own(id) && !shown.has(id)
+    && path(graph, id).some((b) => is_model(graph, b.id) && b.name === name))
+    .map((id) => `${shown_name(graph, id)} is in no tour: no stop shows it`))];
+}
+
+/** **What each hue reaches** (2026-11-20): every block of the workspace by the hue its look
+ *  resolves to — its own, or one its definition chain or the workspace's `overrides` gives it —
+ *  so a highlight is seen without the app. */
+function looks(graph: Graph): string[] {
+  const by = new Map<string, string[]>();
+  for (const b of Object.values(graph.blocks)) {
+    if (!b.parent || package_of(graph, b.id) !== graph.root || b.type === "folder") continue;
+    const hue = setting_of(graph, b.id, "style")["hue"];
+    if (hue === undefined) continue;
+    const key = `hue ${String(hue)}`;
+    by.set(key, [...(by.get(key) ?? []), `${shown_name(graph, b.id)}${b.def ? " (definition)" : ""}`]);
+  }
+  return [...by].map(([hue, names]) => `${hue}: ${[...new Set(names)].sort().join(", ")}`);
+}
+
+// Anything thrown is said in one line, never as a trace
+main(process.argv.slice(2)).catch((e: unknown) => {
+  console.error(e instanceof Error ? e.message : String(e));
+  process.exit(1);
+});

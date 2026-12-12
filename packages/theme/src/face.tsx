@@ -10,7 +10,8 @@ import { type CSSProperties, type ReactNode } from "react";
 import type { FactsData } from "./facts";
 import { Header } from "./header";
 import type { SwatchAttrs } from "./swatch";
-import { Icon, known, mark_icon, role_icon } from "./icons";
+import { known, mark_icon, role_icon } from "@mnd/glyphs";
+import { Icon } from "./icons";
 import { Markdown } from "./markdown";
 
 export type FaceProps = {

@@ -10,6 +10,14 @@ export {
   empty_graph, new_id,
 } from "@mnd/core";
 
+/** The vocabulary as it draws, data only, for other apps (mndmap, mndsite) to draw with: every
+ *  icon by name on its grid, the icon each role and system mark wears, the heads a line may
+ *  draw, and the closed sets a look names (heads, border styles, colour families). From
+ *  `glyphs`, which holds no React. */
+export { GRID, HEAD_SHAPES, known, MARK_ICON, mark_icon, names, PATHS, paths, ROLE_ICON,
+         role_icon, WEIGHT, type IconName } from "@mnd/glyphs";
+export { ARROWS, BORDERS, FAMILIES } from "@mnd/core";
+
 /** Files. An envelope holding a graph, in and out. */
 export { type Opened, hash, open, unmet, write } from "@mnd/core";
 

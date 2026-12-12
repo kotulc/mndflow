@@ -2,19 +2,21 @@
  *  band, rows on shared columns, an empty element's one sentence, the tab's filter rows, and the
  *  left column — the card, then what the tab puts under it. */
 
-import type { KeyboardEvent, ReactNode } from "react";
+import { type KeyboardEvent, type ReactNode } from "react";
 import { owner_of, shown_name, type Graph, type Id } from "@mnd/core";
 import { entry_look, kind_of, tint_attrs, wire_of, wire_tint } from "@mnd/views";
 import { Faces } from "./Faces";
 import { Scope } from "./Where";
 
 /** **A section names itself**, semibold in the body's ink, with an *i* whose tip says what it is.
- *  It carries no count: its lists do. `parts`: its body holds parts set apart, not one list. */
-export function Section({ name, about, parts = false, children }: {
-  name: string; about: string; parts?: boolean; children: ReactNode }) {
+ *  It carries no count: its lists do. `parts`: its body holds parts set apart, not one list.
+ *  **Never folds, never ruled off** (the user, 2026-11-22): sections stand apart by space alone.
+ *  `head` takes the name's place. */
+export function Section({ name, about, parts = false, head, children }: {
+  name: string; about: string; parts?: boolean; head?: ReactNode; children?: ReactNode }) {
   return (
     <section className={parts ? "sec parts" : "sec"}>
-      <h5 className="sec-name">{name}<i className="sec-about" title={about}>i</i></h5>
+      <h5 className="sec-name">{head ?? <>{name}<i className="sec-about" title={about}>i</i></>}</h5>
       <div className="sec-body">{children}</div>
     </section>
   );
@@ -112,11 +114,13 @@ export function Lead({ graph, id, lit, children }: {
 
 /** **Its card**, one for every element: a line's ends; a block's face; the workspace's or a
  *  package's, its own map (`Scope`). */
-export function Card({ graph, id, lit }: { graph: Graph; id: Id; lit?: readonly string[] }) {
+export function Card({ graph, id, lit, most }: { graph: Graph; id: Id; lit?: readonly string[];
+                                                most?: number }) {
   if (graph.edges[id]) return <LineCard graph={graph} id={id} />;
   const b = graph.blocks[id];
   if (!b) return null;
-  return b.parent ? <Faces graph={graph} id={id} one {...(lit ? { lit } : {})} />
+  return b.parent ? <Faces graph={graph} id={id} one {...(lit ? { lit } : {})}
+                           {...(most ? { most } : {})} />
     : <Scope graph={graph} id={id} />;
 }
 

@@ -1,0 +1,8 @@
+{
+  "id": "type-alias",
+  "name": "type alias",
+  "type": "block",
+  "description": "A named data type (a type alias, a struct, a record, a dataclass): its fields are its attributes.",
+  "def": {},
+  "settings": { "card": { "icon": "code_type", "face": "table" }, "style": { "hue": 175 } }
+}

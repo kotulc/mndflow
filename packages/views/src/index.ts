@@ -11,11 +11,13 @@ export * from "./size";
 export * from "./arrange";
 export * from "./seat";
 export { drawn, middle_of, name_box, route, NAMED, STUB, type NameBox } from "./route";
+export { lines_drawn, type Drawn } from "./drawn";
 export { measure, type Measure } from "./measure";
 export { scale_of, type Scale } from "./scale";
 export { avoided_run, load_avoid, routes_of } from "./avoid";
-export { hop_trace, on_map, picked_trace, trace_of, type Leg, type Trace } from "./trace";
+export { on_map, picked_trace, type MapLit } from "./picked";
 export * from "./svg";
+export { drawing_of, type DeckEdge, type DeckNode, type Drawing } from "./deck";
 export * from "./text";
 
 export { project, type Config } from "./block";
@@ -39,3 +41,5 @@ export { entries_of, matrix_of, registry_scene, MOST, type Entry, type Line as M
          type User } from "./registry";
 export { read_through } from "./through";
 export { line_shows, type Shows } from "./line";
+export { ACROSS } from "./across";
+export { headed } from "./records";

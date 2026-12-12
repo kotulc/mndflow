@@ -132,7 +132,7 @@
 | **touched** | what a selection reaches elsewhere — its lines' far ends, its stand-ins — lit in the relation colour wherever drawn |
 | **card** | a block as drawn. **A definition always draws as a card** — on the canvas an outline, a usage filled; its structure is listed in the library and drawn through its usages |
 | **shape** | what a card is drawn as: `card.shape` — `box` (the plain card), `round` (a state), `diamond` (a decision), `dot` (a start), `ring` (an end). A kind casts its parts' shape by `diagram.shape` |
-| **overview** | every block's first tab: a picture of what helps most — what it connects to (lines in on the left, out on the right), a folder's treemap, a note's words — beside why it matters, how it is used and where it lives |
+| **overview** | every block's first tab: a picture of what helps most — what it connects to (lines in on the left, out on the right), a folder's treemap, a note's words — beside its description, how it is used and where it lives; while a presentation plays, the stop |
 | **face** | how much of a card is drawn: **small** — the workspace card size, its corner, name, icon and marks — or **large** — sized to fit its content, or its definition's `card.size`. A card shows what it has: large where it has a table, body, records or picture, small where it is a name alone; a kind's `diagram.cards` forces either, never zoom; **which** large face by the definition's `card.face`: **table** (its attributes as a ruled table under its name, its body under that), **class** (its fields, then its behaviours' signatures), **document** (its body as markdown), **picture** (what its source points at), **text** (its name alone: a label). Naming none, the name is the whole card |
 | **table card** | a large face showing attributes: the name its title row, the card's border the table's, each column the width views measured it at. An entity's schema, keys marked PK, UK, FK |
 | **class card** | the `class` face: the name, its fields `name: type`, then under a rule its behaviours' signatures |
@@ -154,7 +154,7 @@
 | **placing** | how a diagram kind places what it holds, said by the kind (`diagram.placing`), never a block: `layered` (ranked by its relations: flows, states, models) or `treemap` (each block as large as what it holds, nested in its boxes); unsaid, **packed**: placed by its lines where they join its blocks, packed toward the canvas's shape where none do, in reading order. There is no `layout` setting (2026-11-06) |
 | **frame** / **wall** / **band** | a room's border, one of its four sides, and the margin the camera keeps round the focus |
 | **mark** | how a card or row reads, derived every draw: reference, missing, note, folder, interface, container, part (from a definition) |
-| **system mark** | what a card stands for, bottom right, at most two stacked: a stand-in's word (`Ref`, `Pkg`), **data** where it carries attributes or values |
+| **system mark** | bottom right, at most one: **data** where it carries attributes or values; a stand-in wears none of its own, only its target's (2026-11-21) |
 | **seat** / **anchor** | a place on a border a line may meet; a seat a relationship arrives at with no block behind it |
 
 

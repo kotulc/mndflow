@@ -1,6 +1,6 @@
 /** What a relationship looks like. */
 
-import { createContext, useContext, useState, type CSSProperties } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type CSSProperties } from "react";
 import { BaseEdge, EdgeLabelRenderer, Position, type EdgeProps } from "@xyflow/react";
 import { avoided_run, crossed, drawn, end_words, heads, line_shows, name_box, route, BARE, NAMED,
          UNIT, type LineEdge, type NameBox, type Wire as Look } from "@mnd/views";
@@ -66,6 +66,20 @@ export const RunsContext = createContext<ReadonlyMap<string, readonly { x: numbe
 export const CardsContext = createContext<readonly { x: number; y: number; w: number; h: number }[]>(
   []);
 
+/** Every line's name box, placed together so none covers another (views `lines_drawn`). */
+export const NamesContext = createContext<ReadonlyMap<string, NameBox>>(new Map());
+
+/** Where each line hops the lines it crosses (views `lines_drawn`). */
+export const HopsContext = createContext<ReadonlyMap<string, readonly { x: number; y: number }[]>>(
+  new Map());
+
+/** **The lines of a presentation's step now** (stage `Showing.now`): each haloed and drawn in
+ *  over the rest; on a dataflow a datum travels it (Stage `flows`). */
+export const NowContext = createContext<ReadonlySet<string>>(new Set());
+
+/** How long a step's line takes to draw, and its datum to travel it, in seconds. */
+const DRAW = 1;
+
 /** Where a name's box is set from, by the side of its leg it sits on. */
 const BESIDE: Record<NameBox["side"], (b: NameBox) => string> = {
   above: (b) => `translate(${b.at.x}px, ${b.at.y - NAMED.lift}px) translate(-50%, -50%)`,
@@ -113,6 +127,9 @@ export function Wire(props: EdgeProps<LineEdge>) {
   const naming = useNaming();
   const runs = useContext(RunsContext);
   const cards = useContext(CardsContext);
+  const names = useContext(NamesContext);
+  const hops = useContext(HopsContext);
+  const now = useContext(NowContext).has(id);
   /** A wall's handle faces into the room; the end a line from outside meets faces out
    *  (views `LineData.outer`). */
   const facing = (way: "from" | "to", at: Position) => (data?.outer === way ? TURNED[at] : at);
@@ -130,7 +147,8 @@ export function Wire(props: EdgeProps<LineEdge>) {
                       { x: targetX, y: targetY }, facing("to", targetPosition),
                       data?.fan, data?.module === "tie", cards);
   const fan = given || routed ? undefined : data?.fan;
-  const path = drawn(run, BEND);
+  /** Hops only where the run is the one they were found on. */
+  const path = drawn(run, BEND, given || routed ? hops.get(id) ?? [] : []);
   const look = data?.wire ?? BARE;
   /** **Its anchors**: a head where it has one, else a short bar where it meets the card; a tie
    *  none. */
@@ -145,18 +163,22 @@ export function Wire(props: EdgeProps<LineEdge>) {
   const times = data?.times ? `×${data.times}` : "";
   /** Beside its longest leg clear of the cards (views `name_box`): above or below it where it is
    *  level, right or left of it where it is upright. */
-  const box = name_box(run, middle.length + times.length, fan, data?.level, cards);
+  const placed = names.get(id);
+  const box = placed && on_run(run, placed.at) ? placed
+    : name_box(run, middle.length + times.length, fan, data?.level, cards);
   const beside = BESIDE[box.side](box);
-  const shows = line_shows(length_of(run), (middle.length + times.length) * NAMED.glyph);
+  const shows = line_shows(length_of(run), box.w);
   const loud = hot || !!selected;
   const named = shows.name || loud || naming.id === id;
   const ends = shows.ends || loud;
 
   return (
     <>
-      <g className={["mnd-wire", loud ? "hot" : "", selected ? "picked" : ""]
+      <g className={["mnd-wire", loud ? "hot" : "", selected ? "picked" : "", now ? "now" : ""]
            .filter(Boolean).join(" ")} {...attrs} style={tint}
          onMouseEnter={() => set_hot(true)} onMouseLeave={() => set_hot(false)}>
+        {/* The step now: a halo of the ground under it, so it reads across what it overlaps. */}
+        {now ? <path className="mnd-wire-halo" d={path} /> : null}
         <BaseEdge id={id} path={path} style={style}
                   {...(shows.anchors || loud
                     ? { markerStart: head_url(anchor(end.from)),
@@ -164,6 +186,12 @@ export function Wire(props: EdgeProps<LineEdge>) {
         {/* A double line is two strokes, not a thicker one. */}
         {look.border_style === "double"
           ? <path className="mnd-wire-core" d={path} /> : null}
+        {now ? (
+          <>
+            <path className="mnd-wire-now" d={path} pathLength={1} />
+            <Datum path={path} />
+          </>
+        ) : null}
         {(["from", "to"] as const).filter((way) => crossed(data, way)).map((way) => (
           <path key={way} className="mnd-wire-cross"
                 d={cross_at(run, way)} />
@@ -198,8 +226,32 @@ export function Wire(props: EdgeProps<LineEdge>) {
   );
 }
 
+/** **The datum travelling the step now**, started as it mounts: the edges' drawing outlives it,
+ *  so its timeline began long before. */
+function Datum({ path }: { path: string }) {
+  const motion = useRef<SVGAnimateMotionElement>(null);
+  useEffect(() => { motion.current?.beginElement(); }, []);
+  return (
+    <circle className="mnd-wire-datum" r={4}>
+      <animateMotion ref={motion} dur={`${DRAW}s`} path={path} begin="indefinite" fill="freeze" />
+    </circle>
+  );
+}
+
 /** The heads live in the theme, shared with the tray's preview. */
 export { Heads };
 
 /** One type, keyed by the name a projection asks for. */
 export const EDGE_TYPES = { wire: Wire } as const;
+
+/** Whether a point lies on a run, within a pixel: a name placed together still sits on it. */
+function on_run(run: readonly { x: number; y: number }[], p: { x: number; y: number }): boolean {
+  return run.slice(1).some((q, i) => {
+    const a = run[i]!;
+    const [lx, hx, ly, hy] = [Math.min(a.x, q.x), Math.max(a.x, q.x), Math.min(a.y, q.y),
+                              Math.max(a.y, q.y)];
+    const cross = (q.x - a.x) * (p.y - a.y) - (q.y - a.y) * (p.x - a.x);
+    return p.x >= lx - 1 && p.x <= hx + 1 && p.y >= ly - 1 && p.y <= hy + 1
+      && Math.abs(cross) <= Math.hypot(q.x - a.x, q.y - a.y);
+  });
+}

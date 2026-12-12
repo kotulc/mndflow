@@ -12,15 +12,17 @@ const ALLOWED: Record<string, readonly string[]> = {
   core: [],
   defs: ["core"],
   fixtures: ["core", "defs"],
-  theme: [],
+  /** The icon set and line heads as data, shared by the drawing and other apps. */
+  glyphs: [],
+  theme: ["glyphs"],
   /** Sizing, placement and the notation, in one package. */
-  views: ["core"],
+  views: ["core", "glyphs"],
   /** A row's colour edge and count are data its host hands it (2026-10-31). */
   explorer: ["core", "theme"],
   /** The drawing, and the components it draws with. */
   stage: ["core", "views", "theme"],
   /** The seam: may reach everything, since it only re-exports. The tray's tabs go out read only. */
-  kit: ["core", "defs", "explorer", "views", "stage", "theme", "tray"],
+  kit: ["core", "defs", "explorer", "glyphs", "views", "stage", "theme", "tray"],
   tray: ["core", "views", "theme"],
 };
 

@@ -45,7 +45,7 @@ export function ScopeAnswers({ graph, id, onAct = NOOP }: { graph: Graph; id: Id
   const defs = all_defs(graph).filter((d) => within(d.id)).length;
   return (
     <>
-      <Section name="why it matters" about="What it is for, in its own words">
+      <Section name="description" about="What it is for, in its own words">
         {readonly ? (
           <>
             {b.description ? <p className="why">{b.description}</p> : <Empty>no description yet</Empty>}
@@ -65,7 +65,7 @@ export function ScopeAnswers({ graph, id, onAct = NOOP }: { graph: Graph; id: Id
               </Line>
               <Line label="about" tip="What this workspace is for, in a line.">
                 <Entry key={`${id}:about`} value={b.description ?? ""} label="about"
-                       blank placeholder="what it is for"
+                       blank wrap placeholder="what it is, what it does and for whom"
                        onCommit={(to) => onAct("describe", { id, description: to })} />
               </Line>
               <Line label="tags" tip="Tags that say what this is like. A new word makes a tag.">

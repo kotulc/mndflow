@@ -1,17 +1,18 @@
 {
   "schema": "1.0",
-  "id": "ts",
+  "id": "code",
   "graph": {
-    "root": "ts",
+    "root": "code",
     "blocks": {
-      "ts": {
-        "id": "ts",
+      "code": {
+        "id": "code",
         "parent": null,
-        "name": "ts",
+        "name": "code",
+        "description": "What a TypeScript codebase is made of: the kinds a translator writes a project in.",
         "library": {
           "tags": [
             {
-              "id": "ts.tag.entry",
+              "id": "code.tag.entry",
               "name": "entry",
               "description": "Where a reader starts: a module the project says runs it (a manifest, a Dockerfile, a framework's file), or a barrel the rest is reached through.",
               "settings": {
@@ -21,7 +22,7 @@
               }
             },
             {
-              "id": "ts.tag.shared",
+              "id": "code.tag.shared",
               "name": "shared",
               "description": "The foundation: a module most of its package imports.",
               "settings": {
@@ -33,37 +34,34 @@
           ]
         }
       },
-      "ts.actor": {
-        "id": "ts.actor",
-        "parent": "ts.dir.blocks",
+      "code.actor": {
+        "id": "code.actor",
+        "parent": "code.dir.blocks",
         "name": "actor",
         "type": "block",
         "def": {},
         "description": "What the system reaches at its edge: the file system, a command it runs, the framework hosting it. Drawn where a path's units touch it.",
         "order": 1,
         "settings": {
+          "card": {
+            "icon": "role_actor"
+          },
           "style": {
             "hue": 30
           }
         }
       },
-      "ts.class": {
-        "id": "ts.class",
-        "parent": "ts.dir.blocks",
+      "code.class": {
+        "id": "code.class",
+        "parent": "code.dir.blocks",
         "name": "class",
         "type": "block",
-        "def": {
-          "attributes": [
-            {
-              "name": "methods",
-              "type": "text"
-            }
-          ]
-        },
+        "def": {},
         "description": "A class: its fields are its attributes, its methods said by their signatures, what it extends is its type.",
         "order": 2,
         "settings": {
           "card": {
+            "icon": "code_class",
             "face": "table"
           },
           "style": {
@@ -71,9 +69,9 @@
           }
         }
       },
-      "ts.component": {
-        "id": "ts.component",
-        "parent": "ts.dir.blocks",
+      "code.component": {
+        "id": "code.component",
+        "parent": "code.dir.blocks",
         "name": "component",
         "type": "block",
         "def": {
@@ -81,7 +79,7 @@
             {
               "name": "runs",
               "type": "text",
-              "note": "where it runs: node or browser"
+              "note": "where it runs: a server, a browser, a worker"
             },
             {
               "name": "entered",
@@ -127,22 +125,39 @@
         "description": "A group of modules that import mostly each other, found from the import graph: its modules, or its own components, are its parts.",
         "order": 3,
         "settings": {
+          "card": {
+            "icon": "code_component"
+          },
           "style": {
             "hue": 235
           }
         }
       },
-      "ts.dir.blocks": {
-        "id": "ts.dir.blocks",
-        "parent": "ts",
+      "code.database": {
+        "id": "code.database",
+        "parent": "code.dir.blocks",
+        "name": "database",
+        "type": "external",
+        "def": {},
+        "description": "A store outside the code that keeps its records: drawn across the context's edge like any external, wearing the database's mark.",
+        "order": 4,
+        "settings": {
+          "card": {
+            "icon": "data"
+          }
+        }
+      },
+      "code.dir.blocks": {
+        "id": "code.dir.blocks",
+        "parent": "code",
         "name": "blocks",
         "type": "folder",
         "order": 1,
         "tree": "definitions"
       },
-      "ts.function": {
-        "id": "ts.function",
-        "parent": "ts.dir.blocks",
+      "code.function": {
+        "id": "code.function",
+        "parent": "code.dir.blocks",
         "name": "function",
         "type": "block",
         "def": {
@@ -158,23 +173,27 @@
           ]
         },
         "description": "A function a module declares: what it takes and gives back, said by its signature.",
-        "order": 4,
+        "order": 5,
         "settings": {
+          "card": {
+            "icon": "code_function"
+          },
           "style": {
             "hue": 150
           }
         }
       },
-      "ts.interface": {
-        "id": "ts.interface",
-        "parent": "ts.dir.blocks",
+      "code.interface": {
+        "id": "code.interface",
+        "parent": "code.dir.blocks",
         "name": "interface",
         "type": "block",
         "def": {},
-        "description": "A shape of data: its fields are its attributes, what it extends is its type.",
-        "order": 5,
+        "description": "A shape of data with no behaviour of its own (an interface, a protocol, a trait): its fields are its attributes, what it extends is its type.",
+        "order": 6,
         "settings": {
           "card": {
+            "icon": "code_interface",
             "face": "table"
           },
           "style": {
@@ -182,9 +201,9 @@
           }
         }
       },
-      "ts.module": {
-        "id": "ts.module",
-        "parent": "ts.dir.blocks",
+      "code.module": {
+        "id": "code.module",
+        "parent": "code.dir.blocks",
         "name": "module",
         "type": "block",
         "def": {
@@ -192,7 +211,7 @@
             {
               "name": "runs",
               "type": "text",
-              "note": "where it runs: node or browser"
+              "note": "where it runs: a server, a browser, a worker"
             },
             {
               "name": "entered",
@@ -235,17 +254,20 @@
             }
           ]
         },
-        "description": "A source file: its functions and values are its parts, the types it declares are definitions in the library, and its imports are its dependencies.",
-        "order": 6,
+        "description": "A source file (a module, a compilation unit): its functions and values are its parts, the types it declares are definitions in the library, and its imports are its dependencies.",
+        "order": 7,
         "settings": {
+          "card": {
+            "icon": "code_module"
+          },
           "style": {
             "hue": 260
           }
         }
       },
-      "ts.package": {
-        "id": "ts.package",
-        "parent": "ts.dir.blocks",
+      "code.package": {
+        "id": "code.package",
+        "parent": "code.dir.blocks",
         "name": "package",
         "type": "block",
         "def": {
@@ -256,9 +278,12 @@
             }
           ]
         },
-        "description": "A package of the project: the modules under its source folder, and what it imports from other packages.",
-        "order": 7,
+        "description": "A package of the project (a package, a crate, a namespace, a Django app): the modules under its folder, and what it imports from other packages.",
+        "order": 8,
         "settings": {
+          "card": {
+            "icon": "code_package"
+          },
           "diagram": {
             "placing": "layered"
           },
@@ -267,16 +292,17 @@
           }
         }
       },
-      "ts.type-alias": {
-        "id": "ts.type-alias",
-        "parent": "ts.dir.blocks",
+      "code.type-alias": {
+        "id": "code.type-alias",
+        "parent": "code.dir.blocks",
         "name": "type alias",
         "type": "block",
         "def": {},
-        "description": "A named object type: its fields are its attributes.",
-        "order": 8,
+        "description": "A named data type (a type alias, a struct, a record, a dataclass): its fields are its attributes.",
+        "order": 9,
         "settings": {
           "card": {
+            "icon": "code_type",
             "face": "table"
           },
           "style": {
@@ -284,9 +310,9 @@
           }
         }
       },
-      "ts.value": {
-        "id": "ts.value",
-        "parent": "ts.dir.blocks",
+      "code.value": {
+        "id": "code.value",
+        "parent": "code.dir.blocks",
         "name": "value",
         "type": "block",
         "def": {
@@ -302,8 +328,11 @@
           ]
         },
         "description": "A constant or variable a module declares, and its type.",
-        "order": 9,
+        "order": 10,
         "settings": {
+          "card": {
+            "icon": "code_value"
+          },
           "style": {
             "hue": 45
           }

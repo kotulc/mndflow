@@ -8,7 +8,8 @@
 import type { CSSProperties } from "react";
 import type { FactsData } from "./facts";
 import { Header } from "./header";
-import { Icon, role_icon } from "./icons";
+import { known, role_icon } from "@mnd/glyphs";
+import { Icon } from "./icons";
 import { Swatch, type SwatchAttrs } from "./swatch";
 
 /** A colour alone, as the card table reads it. */
@@ -24,7 +25,9 @@ export type ChipTile = { id: string; label: string; x: number; y: number; w: num
                          more?: boolean;
                          /** What sort of thing it is: the icon right of its name, or, a relation
                           *  definition, its swatch. */
-                         role?: string; swatch?: SwatchAttrs };
+                         role?: string; swatch?: SwatchAttrs;
+                         /** The icon its definition names, worn over its role's. */
+                         icon?: string };
 
 /** What a chip draws. */
 export type ChipData = {
@@ -38,8 +41,6 @@ export type ChipData = {
   well?: number; tiles?: readonly ChipTile[];
   /** A box of a model's overview, closed here: a click on its toggle opens it. */
   toggle?: "open" | "closed";
-  /** Its links in words, at its foot, and the rows they take. */
-  links?: string; links_rows?: number;
 };
 
 export type ChipFaceProps = { data: ChipData; w: number; h: number;
@@ -53,12 +54,11 @@ export function ChipFace({ data, w, h, picked = false, lit = [] }: ChipFaceProps
   const cell = data.cell ?? "leaf";
   const tint = data.tint ?? null;
   return (
-    <div className={["mnd-chip", cell, picked ? "picked" : "", data.links ? "linked" : ""]
+    <div className={["mnd-chip", cell, picked ? "picked" : ""]
            .filter(Boolean).join(" ")}
          {...(tint ? { "data-family": tint["data-family"] } : {})}
          style={{ ...(tint?.style ?? {}), "--name-size": `${data.size ?? 13}px`,
-                  "--w": `${w}px`, "--h": `${h}px`,
-                  ...(data.links ? { "--links-rows": data.links_rows ?? 1 } : {}) } as CSSProperties}>
+                  "--w": `${w}px`, "--h": `${h}px` } as CSSProperties}>
       <Header name={<span className="mnd-chip-name">{data.label}</span>}
               {...(data.kind && cell !== "actor" && cell !== "external" ? { kind: data.kind } : {})}
               hued={cell === "diagram"} {...(data.facts ? { facts: data.facts } : {})}
@@ -68,8 +68,6 @@ export function ChipFace({ data, w, h, picked = false, lit = [] }: ChipFaceProps
       {data.well !== undefined && data.tiles?.length ? (
         <Well top={data.well} cell={cell} tiles={data.tiles} lit={lit} />
       ) : null}
-      {data.links ? <span className="mnd-chip-links" title={data.links}>{data.links}</span>
-        : null}
     </div>
   );
 }
@@ -96,7 +94,8 @@ function Well({ top, cell, tiles, lit }: { top: number; cell: ChipCell;
                          ...(t.tint?.style ?? {}) } as CSSProperties}>
             {t.label ? <span className="mnd-well-name">{t.label}</span> : null}
             {t.label && t.swatch ? <Swatch {...t.swatch} className="mnd-well-icon" />
-              : t.label && t.role ? <Icon name={role_icon(t.role)} className="mnd-well-icon" />
+              : t.label && (t.icon || t.role) ? <Icon className="mnd-well-icon"
+                  name={t.icon && known(t.icon) ? t.icon : role_icon(t.role)} />
               : null}
           </span>
         ))}

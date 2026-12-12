@@ -162,9 +162,9 @@ fieldset.fields { padding: 0; }
    same width on every tab that has one. One column under 560 px. */
 .tray-body {
   container-type: inline-size;
-  --pad: 12px;
-  --gap: 16px;
-  --stack: 8px;
+  --pad: 18px;
+  --gap: 28px;
+  --stack: 16px;
 }
 .panel, .reads, .ov { --lead: clamp(220px, 26cqi, 320px); }
 @container (max-width: 559px) {
@@ -458,15 +458,17 @@ fieldset.fields { padding: 0; }
 .ov-card { grid-area: card; display: grid; gap: var(--stack); align-content: start; min-width: 0; }
 .ov-pic { grid-area: pic; display: flex; flex-direction: column; gap: var(--stack); min-width: 0;
           min-height: 0; position: relative; }
-/* Over a picture, its open and read sit in its top corner, so the picture keeps the room. */
-.ov-pic:has(> .where-pic) > .opens { position: absolute; top: 3px; right: 3px; }
 .ov-answers { grid-area: answers; }
-.ov .opens { display: flex; gap: 6px; justify-content: flex-end; }
+/* Its text reads as the other answers do: flush, its gap a quiet row like any other. */
+.ov-answers .content.text { padding: 0; }
+.ov-answers .content.text > .read { padding: 0; }
+.ov-answers .content.text > .read > .empty { padding: 3px 8px; border-radius: 2px;
+  background: var(--band); color: var(--faint); font-size: 12px; font-style: normal; }
+/* **One picture height in one column** (2026-11-22): every element's map the same size, so
+   the answers start at the same place; past one column it takes the room the card leaves. */
+.ov-pic > .where-pic.room { flex: none; height: 132px; }
+@container (min-width: 560px) { .ov-pic > .where-pic.room { flex: 1 1 0; height: auto; } }
 /* What its hover card says but its card, under its path. */
-.ov .glance { display: grid; gap: var(--stack); }
-.ov .make { display: flex; flex-wrap: wrap; gap: 4px; }
-.ov .make .faint { width: 100%; }
-.ov .make .chip { display: inline-flex; align-items: center; gap: 4px; }
 .ov .why { margin: 0; line-height: 1.45; }
 /* A gap is a quiet filled row, never an outline: the editor's alone. */
 .ov .gap { margin: 0; padding: 3px 8px; border-radius: 2px; background: var(--band);
@@ -482,6 +484,9 @@ fieldset.fields { padding: 0; }
 .ov .stat { display: flex; flex-wrap: wrap; gap: 14px; color: var(--muted);
             font-variant-numeric: tabular-nums; }
 .ov .stat b { color: var(--text); font-weight: 600; }
+.ov .place .faint { margin-right: 4px; }
+/* What follows a section's lists — the way across, its sides — stands a little apart. */
+.ov .sec-body > .sec-body + .chips { margin-top: 6px; }
 .ov .place .chip:disabled { opacity: 0.35; cursor: default; }
 .ov-text { font-size: 12px; line-height: 1.5; }
 /* A line's card: its ends joined by its swatch, its type quieter under it. */
@@ -510,3 +515,95 @@ fieldset.fields { padding: 0; }
               text-align: left; }
 .records td { padding: 3px 12px 3px 0; border-bottom: 1px solid var(--divider); }
 .records tr:hover td { background: var(--raised); }
+
+/* **The player** (the user, 2026-11-22): its controls a bar at the tray's foot (`.tray-foot`);
+   while it plays, the stop in the overview's answers column. */
+.deck-row { display: flex; align-items: center; gap: 2px; min-width: 0; min-height: 36px;
+            padding: 0 12px 0 8px; }
+.deck-row button { display: inline-flex; align-items: center; justify-content: center;
+                   min-width: 28px; height: 28px; border: 0; border-radius: 3px; background: none;
+                   color: var(--text); cursor: pointer; font: inherit; }
+.deck-row button.main { color: var(--accent); }
+.deck-row button:disabled { color: var(--faint); cursor: default; }
+.deck-row button:not(:disabled):hover { color: var(--accent); background: var(--hover, transparent); }
+.deck-name { flex: 1; display: flex; align-items: baseline; gap: 8px; min-width: 0; margin: 0 8px;
+             overflow: hidden; white-space: nowrap; }
+.deck-name > b { overflow: hidden; text-overflow: ellipsis; }
+.deck-at { color: var(--muted); font-variant-numeric: tabular-nums; }
+.deck-from { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--muted);
+             font-size: 11px; }
+.deck-row select { font: inherit; color: var(--text); background: var(--surface);
+                   border: 1px solid var(--divider); border-radius: 3px; padding: 1px 2px; }
+.deck-name > select { min-width: 0; max-width: 50%; font-weight: 600; }
+/* The stop: the presentation's stops, its title, summary and every step. */
+.deck { grid-column: 1 / -1; display: grid; gap: 12px; align-content: start; }
+.deck > .band { display: flex; justify-content: space-between; color: var(--muted);
+                font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; }
+.deck-stops { display: flex; flex-wrap: wrap; gap: 5px; }
+.deck-stops button { min-width: 24px; height: 22px; padding: 0 5px; border: 1px solid var(--divider);
+                     border-radius: 2px; background: none; color: var(--muted); cursor: pointer;
+                     font: inherit; font-size: 11px; font-variant-numeric: tabular-nums; }
+.deck-stops button.on { border-color: var(--accent); color: var(--accent); }
+.deck-title { margin: 4px 0 0; font-size: 14px; font-weight: 600; }
+/* Every step of the stop: those shown read, the one shown lit, those to come faint. */
+.deck-summary { margin-left: -12px; padding: 4px 10px; border-left: 2px solid transparent;
+                line-height: 1.65; font-size: 13px; color: var(--muted); }
+.deck-summary > p { margin: 0; }
+.deck-steps { margin: 0; padding-left: 34px; display: grid; line-height: 1.6; font-size: 12.5px; }
+.deck-steps li { padding: 2px 10px; border-left: 2px solid transparent; }
+.deck-steps li.later { opacity: 0.45; }
+/* The one lit: its accent at the left, as a picked row's, on a light wash. */
+.deck-summary.on, .deck-steps li.on { color: var(--text); border-left-color: var(--accent);
+  background: color-mix(in oklch, var(--accent) 9%, transparent); }
+
+/* ── **The tray's rhythm, on every tab** (the user, 2026-11-22: the overview's look, everywhere).
+   Room before everything else: sections apart by space alone, never folded or ruled off; a
+   name clear of its body; reading type a size up with open leading; rows and chips that
+   breathe. ── */
+.ov, .reads, .panel { padding-bottom: 40px; }
+.tray-body .lists { row-gap: 22px; }
+.ov-answers > .trail { padding-bottom: 2px; }
+.tray-body .sec { gap: 12px; }
+.tray-body .sec-name { font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }
+/* Its *i* waits for the pointer: a column of them read as noise. */
+.tray-body .sec-about { opacity: 0; transition: opacity 0.15s; }
+.tray-body .sec-name:hover .sec-about, .tray-body .sec-about:focus { opacity: 1; }
+.tray-body .sec-body { column-gap: 16px; row-gap: 2px; }
+.tray-body .sec-body > * + .chips, .tray-body .why + .chips { margin-top: 4px; }
+.tray-body .why { font-size: 13px; line-height: 1.65; }
+.tray-body .gap { padding: 6px 10px; }
+.tray-body .chips { gap: 6px; }
+.tray-body .chip-like, .tray-body .chips .chip { min-height: 22px; padding: 1px 8px; }
+.tray-body .list + .list { margin-top: 20px; }
+/* One soft rule a boundary: a list's band and rows go soft, and its last row draws none. */
+.tray-body .list > .band { padding-bottom: 6px; margin-bottom: 2px; font-size: 10px;
+  font-weight: 500; border-bottom-color: color-mix(in oklch, var(--border) 50%, transparent); }
+.tray-body .list > .item { min-height: 28px; padding-block: 3px; font-size: 12.5px;
+  border-bottom-color: color-mix(in oklch, var(--border) 40%, transparent); }
+.tray-body .list > .item:last-child { border-bottom-color: transparent; }
+.ov .trail { font-size: 12.5px; gap: 0 8px; }
+.ov-answers .content.text > .read > .empty { padding: 6px 10px; }
+/* The editing tabs alike: a rail's head as a section's name; key rows and table rows as list
+   rows, their labels and heads as a list's band. */
+.tray-body .rail > h5 { margin: 0 0 12px; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }
+.tray-body .rows { font-size: 12.5px; }
+.tray-body .rows > .row { min-height: 34px; padding-block: 4px;
+  border-bottom-color: color-mix(in oklch, var(--border) 40%, transparent); }
+.tray-body .rows > .row:last-child { border-bottom-color: transparent; }
+.tray-body .rows > .row > label { color: var(--muted); font-size: 10px; font-weight: 500; }
+.tray-body .contents-table { font-size: 12.5px; }
+.tray-body .contents-table th { padding-block: 0 6px; color: var(--muted); font-size: 10px;
+  font-weight: 500; border-bottom-color: color-mix(in oklch, var(--border) 50%, transparent); }
+.tray-body .contents-table td { padding-block: 6px;
+  border-bottom-color: color-mix(in oklch, var(--border) 40%, transparent); }
+/* Past one column the choices stand off the card column as the answers do. */
+@container (min-width: 560px) {
+  .panel.element > .side { padding-left: var(--gap); border-left: 1px solid var(--divider); }
+}
+/* No card (the workspace): no room kept for one. */
+.ov:not(:has(> .ov-card)) { grid-template-areas: "pic" "answers"; }
+@container (min-width: 560px) {
+  .ov:not(:has(> .ov-card)) { grid-template-areas: "pic answers" "pic answers"; }
+  /* Past one column the answers keep a reading measure, on every tab. */
+  .ov > .ov-answers > *, .reads > .lists > .sec { max-width: 720px; }
+}

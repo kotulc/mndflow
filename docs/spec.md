@@ -116,6 +116,7 @@ The envelope, the canonical layout and the door are core's `engine.md`.
 | `validate` | what a graph violates. **Mending it stays the engine's** |
 | `write` · `write_package` | a workspace, or the workspace as a package, out in the canonical layout |
 | `project` · `draw` · `draw_svg` | a layer as a Scene, as text, as a standalone drawing |
+| the vocabulary as it draws | every icon by name (`PATHS`), the icon each role and mark wears (`ROLE_ICON`, `MARK_ICON`), the line heads (`HEAD_SHAPES`) and the closed sets a look names (`ARROWS`, `BORDERS`, `FAMILIES`). **Data, no React**, from `glyphs` and `core`: mndmap and mndsite draw with it and keep no set of their own (2026-12-07) |
 | `Viewer` | the same layer as an **interactive** artifact — walkable, and not editable |
 | `Explorer` | the section chain. **Emits intent, never change** |
 | `Tray` · `useTray` · `useDisplay` | the context tray, and the state every shell keeps for it and for the drawing. **Read only without `onAct`** |
