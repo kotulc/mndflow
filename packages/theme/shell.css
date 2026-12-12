@@ -333,6 +333,8 @@ input:focus { outline: none; border-color: var(--mnd-accent); }
   z-index: 2;
   flex: none;
   display: flex;
+  /* Never cut: a strip too narrow for its tabs wraps them onto a second row. */
+  flex-wrap: wrap;
   align-items: flex-end;
   gap: 2px;
   /* Back out through the body's gutter, so the strip reaches both edges. */
@@ -343,6 +345,8 @@ input:focus { outline: none; border-color: var(--mnd-accent); }
 }
 
 .tray-tabs > button {
+  /* A tool's target, as the suite sizes one (`.mnd-tool`). */
+  min-height: var(--mnd-target);
   margin-bottom: -1px;
   padding: 2px 10px;
   border: 1px solid transparent;

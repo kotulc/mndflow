@@ -17,10 +17,12 @@ const VIEWS: Record<string, (page: Page) => Promise<void>> = {
   "library map": async (page) => {
     await page.getByText("library", { exact: true }).first().click();
   },
-  "block definition": async (page) => {
+  "component definition": async (page) => {
     await page.getByText("library", { exact: true }).first().click();
     await page.waitForTimeout(1000);
-    await chip(page, "block").dblclick({ force: true });
+    await chip(page, "blocks").dblclick({ force: true });
+    await page.waitForTimeout(1200);
+    await chip(page, "component").dblclick({ force: true });
   },
   "Storefront diagram": async (page) => {
     await chip(page, "Storefront").dblclick({ force: true });
@@ -55,7 +57,8 @@ function surfaces(page: Page): Promise<{ kind: string, sel: string }[]> {
     const tiles = [...tiled].map((e) => ({
       kind: "tile:" + (e.className.split(" ")[1] || "card"),
       sel: `[data-tile="${CSS.escape(e.dataset.tile ?? "")}"]` }));
-    return [...nodes, ...tiles].filter((s) => s.kind !== "frame");
+    /** About's notes are plain text, never lit (presentations.md *The overview*). */
+    return [...nodes, ...tiles].filter((s) => s.kind !== "frame" && s.kind !== "about");
   });
 }
 
@@ -106,8 +109,10 @@ describe("a picked surface", () => {
     for (const [kind, items] of Object.entries(by_kind)) {
       for (const { sel } of items!.slice(0, EACH)) {
         await go(page, view);
-        const plain = kind.startsWith("tile") || kind === "group";
-        const target = page.locator(kind === "group" ? `${sel} .mnd-group-title` : sel).first();
+        const plain = kind.startsWith("tile") || kind === "group" || kind === "box";
+        /** A group and a map's box are taken by their titles (design.md *letting go*). */
+        const title = { group: ".mnd-group-title", box: ".mnd-box-title" }[kind];
+        const target = page.locator(title ? `${sel} ${title}` : sel).first();
         if (!(await target.isVisible())) continue;
         /** A place's box (`def@place`) is clicked on its title: its middle may be a use's tile. */
         const place = kind === "tile:group" && sel.includes("@");
