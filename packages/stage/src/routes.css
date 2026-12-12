@@ -26,7 +26,7 @@
 }
 .mnd-wire-name:hover { color: var(--mnd-ink); }
 /* How many lines it stands for, after its name: quieter, and never edited with it. */
-.mnd-wire-times { margin-left: 4px; color: var(--mnd-faint); cursor: default; }
+.mnd-wire-times { margin-left: 4px; color: var(--mnd-dim); cursor: default; }
 
 /* What an end means, beside it: its role and multiplicity, quieter than the name. */
 .mnd-wire-end {

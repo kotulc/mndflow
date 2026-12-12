@@ -135,7 +135,9 @@ export function drawing_of(graph: Graph, scene: Scene, flow = false): Drawing {
   });
   const boxes = boxes_of(scene);
   return { nodes: [...frame_nodes(scene),
-                   ...scene.nodes.filter((n) => !n.hidden).map((n) => node_of(n, boxes))],
+                   /** About's notes are the app's (▶ entries, its library), never a slide's. */
+                   ...scene.nodes.filter((n) => !n.hidden && n.type !== "about")
+                     .map((n) => node_of(n, boxes))],
            edges, lines };
 }
 

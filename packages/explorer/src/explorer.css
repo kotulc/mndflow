@@ -42,7 +42,7 @@
   padding: 0 4px;
   border: none;
   background: none;
-  color: var(--mnd-faint);
+  color: var(--mnd-dim);
   cursor: pointer;
 }
 
@@ -186,7 +186,7 @@
 .explorer .tree .count {
   flex: none;
   margin-left: auto;
-  color: var(--mnd-faint);
+  color: var(--mnd-dim);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
@@ -196,7 +196,7 @@
   display: inline-flex;
   margin-left: 4px;
   padding: 0;
-  color: var(--mnd-faint);
+  color: var(--mnd-dim);
   background: none;
   border: none;
   cursor: pointer;
@@ -228,8 +228,8 @@
 /* A part of a definition seen through a usage: dimmed, with the link glyph after its name. */
 .explorer .tree li.part .label,
 .explorer .tree li.part .mark { opacity: 0.6; }
-.explorer .tree .stamp { display: inline-flex; flex: none; margin-left: 4px; color: var(--mnd-faint); }
-.explorer .tree li.part .from { display: inline-flex; margin-left: 4px; color: var(--mnd-faint); }
+.explorer .tree .stamp { display: inline-flex; flex: none; margin-left: 4px; color: var(--mnd-dim); }
+.explorer .tree li.part .from { display: inline-flex; margin-left: 4px; color: var(--mnd-dim); }
 
 .explorer .tree .alias {
   flex: none;

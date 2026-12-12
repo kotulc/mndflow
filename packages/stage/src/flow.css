@@ -69,7 +69,7 @@
 [data-align="right"] > .mnd-note-text { text-align: right; }
 /* A part of a definition seen through a usage: dimmed, as its explorer row is. */
 .mnd-card.part { opacity: 0.6; }
-.mnd-card.part .mnd-label::after { content: " \2197"; color: var(--mnd-faint); }
+.mnd-card.part .mnd-label::after { content: " \2197"; color: var(--mnd-dim); }
 
 /* A note is its text, so the text is the whole body of the card: as many whole lines as it holds,
    never one cut through, clear of the icon in its corner. */
@@ -649,7 +649,7 @@
 }
 .mnd-about-group { display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
                    min-width: 0; }
-.mnd-about-name { color: var(--mnd-faint); font-size: 10px; letter-spacing: 0.06em;
+.mnd-about-name { color: var(--mnd-dim); font-size: 10px; letter-spacing: 0.06em;
                   text-transform: uppercase; line-height: 22px; }
 .mnd-about-item {
   max-width: 100%;
@@ -683,7 +683,7 @@
   border-left: 3px solid transparent;
 }
 .mnd-records-row[data-family] { border-left-color: var(--card-edge, var(--card-line)); }
-.mnd-records-row.head { color: var(--mnd-faint); font-size: 10px; letter-spacing: 0.06em;
+.mnd-records-row.head { color: var(--mnd-dim); font-size: 10px; letter-spacing: 0.06em;
                         text-transform: uppercase; border-bottom-color: var(--wall); }
 .mnd-records-row .cell { overflow-wrap: anywhere; line-height: 16px; padding: 5px 8px 5px 0; }
 .mnd-records-heading { height: 24px; line-height: 28px; padding-left: 11px; color: var(--mnd-dim);
