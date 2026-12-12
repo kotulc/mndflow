@@ -10,7 +10,7 @@ import { FLOOR } from "@mnd/defs";
 import { fixture, graph_file, GRAPH_NAMES, NAMES } from "@mnd/fixtures";
 import { draw, draw_svg, faults, outline, project } from "@mnd/views";
 import { measured, scaled } from "./measure";
-import { deck_of } from "./deck";
+import { deck_file } from "./deck";
 import { define, inline_home, kept_units, write_defined } from "./define";
 import { python_fact, is_python } from "./python";
 import { diagram_file, draft, lines_in, played, presentations, tour } from "./tools";
@@ -511,7 +511,7 @@ async function tool(verb: string, first: string, rest: string[]): Promise<void> 
       const id = Object.keys(graph.blocks).find((b) => is_model(graph, b)
         && package_of(graph, b) === graph.root && graph.blocks[b]!.name === name);
       if (!id) fail(`no model called "${name}" in its package`);
-      const text = JSON.stringify(await deck_of(graph, id!, loose(rest)[1]), null, 2) + "\n";
+      const text = JSON.stringify(await deck_file(graph, id!, loose(rest)[1]), null, 2) + "\n";
       const out = flag(rest, "out");
       if (out) writeFileSync(out, text);
       else process.stdout.write(text);

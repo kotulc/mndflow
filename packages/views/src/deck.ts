@@ -2,9 +2,12 @@
  *  every node and line at the place this projection gave it, so the player draws it as given.
  *  The format is mndmap's (its docs/format.md); the vocabulary its keys name is `glyphs`. */
 
-import { shown_name, type Graph, type Id } from "@mnd/core";
+import { diagram_kind, path, presentations_of, shown_name, type Graph, type Id,
+         type Stop } from "@mnd/core";
 import { box_of, heads, type BoxNode, type Scene } from "./scene";
 import { routes_of } from "./avoid";
+import { layer_map, opened } from "./map";
+import { layer_scene } from "./layer";
 import { laid_line } from "./svg";
 
 /** One node, placed: absolute `at` and size in pixels, and the holder it sits in. */
@@ -83,4 +86,65 @@ export function drawing_of(graph: Graph, scene: Scene): Drawing {
   });
   return { nodes: scene.nodes.filter((n) => !n.hidden).map((n) => node_of(n, scene)), edges,
            lines };
+}
+
+
+/** One step as a build: what it rings, and its sentence. */
+export type Build = { mark: string[]; text: string };
+
+/** One stop as a slide: its drawing, its summary the slide's line, a build per step. */
+export type Slide = Omit<Drawing, "lines"> & { title: string; text: string; builds: Build[];
+                                              focus?: string[] };
+
+/** A presentation as an mndmap deck. */
+export type Deck = { title: string; pace?: number; slides: Slide[] };
+
+/** **The nearest drawn**: the block itself where the drawing has it, else its closest holder that
+ *  is drawn (a part inside a closed treemap box rings the box). */
+function drawn_as(graph: Graph, id: Id, drawing: Drawing): Id | null {
+  const ids = new Set(drawing.nodes.map((n) => n.id));
+  return [...path(graph, id)].reverse().map((b) => b.id).find((b) => ids.has(b)) ?? null;
+}
+
+/** What a step lights: its line where the drawing has it, else both ends (a treemap draws no
+ *  lines); a marked block, or its nearest drawn holder. */
+function lit(graph: Graph, step: NonNullable<Stop["steps"]>[number], drawing: Drawing): string[] {
+  if (step.relation) {
+    const line = drawing.lines[step.relation];
+    if (line) return [line];
+    const r = graph.edges[step.relation];
+    return r ? [r.from, r.to].map((id) => drawn_as(graph, id, drawing)).filter((x): x is Id => !!x)
+      : [];
+  }
+  const at = step.mark ? drawn_as(graph, step.mark, drawing) : null;
+  return at ? [at] : [];
+}
+
+/** **One stop as a slide**: what it shows — its diagram, else the model's treemap with the stop's
+ *  boxes open — laid out and routed as the app does; a build per step; its `fit` the focus. */
+async function slide_of(graph: Graph, model: Id, stop: Stop): Promise<Slide> {
+  const on = stop.show ?? model;
+  const scene = diagram_kind(graph, on)
+    ? await layer_scene(graph, on, "internal")
+    : layer_map(graph, on, stop.open ?? opened(graph, on, model));
+  const drawing = drawing_of(graph, scene);
+  const builds = (stop.steps ?? []).map((t) => ({ mark: lit(graph, t, drawing), text: t.text }));
+  const focus = (stop.fit ?? []).map((id) => drawn_as(graph, id, drawing))
+    .filter((x): x is Id => !!x);
+  const { lines: _, ...drawn } = drawing;
+  return { title: stop.title, text: stop.summary, ...drawn, builds,
+           ...(focus.length ? { focus } : {}) };
+}
+
+/** **A model's presentation as a deck** (mndflow lays out, mndmap plays): the one named, else its
+ *  first, laid out at the canvas the views are set to. A stop leading `into` another tour is a
+ *  slide like any other; the host swaps in the deck of the tour it leads into. */
+export async function deck_of(graph: Graph, model: Id, name?: string): Promise<Deck> {
+  const all = presentations_of(graph, model);
+  const p = name ? all.find((x) => x.name === name) : all[0];
+  if (!p) throw new Error(name ? `no presentation called "${name}": ${all.map((x) => x.name)
+    .join(", ") || "none"}` : "the model has no presentation");
+  const slides: Slide[] = [];
+  for (const stop of p.stops) slides.push(await slide_of(graph, model, stop));
+  return { title: p.name, ...(p.pace !== undefined ? { pace: p.pace } : {}), slides };
 }
