@@ -9,7 +9,7 @@ const ROOT = join(__dirname, "../..");
 /** How many of each surface kind are clicked. */
 const EACH = 3;
 /** Where a node's picked look is drawn, inside the node. */
-const FACE = ".mnd-card, .mnd-chip, .mnd-box, .mnd-group, .mnd-tile, .mnd-seat";
+const FACE = ".mnd-card, .mnd-map-chip, .mnd-box, .mnd-group, .mnd-tile, .mnd-seat";
 
 /** The views swept, each reached from a fresh load. */
 const VIEWS: Record<string, (page: Page) => Promise<void>> = {
@@ -68,7 +68,7 @@ function wears(page: Page, sel: string): Promise<string> {
 
     // The accent as this face resolves it, so the check holds under every theme
     const probe = face.appendChild(document.createElement("i"));
-    probe.style.color = "var(--accent)";
+    probe.style.color = "var(--mnd-accent)";
     const accent = getComputedStyle(probe).color;
     probe.remove();
 

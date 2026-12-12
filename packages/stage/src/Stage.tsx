@@ -549,7 +549,7 @@ function made_at(scene: Scene, at: { x: number; y: number }) {
 }
 
 /** The hover look, as a style rule so lighting never rebuilds the arrays. */
-export function lit_rules(ids: readonly string[], colour = "var(--accent)"): string {
+export function lit_rules(ids: readonly string[], colour = "var(--mnd-accent)"): string {
   const at = (kind: string, inner: string) =>
     ids.map((id) => `.react-flow [data-testid="rf__${kind}-${CSS.escape(id)}"]${inner}`).join(",");
   /** Two pixels on screen at any zoom: a shadow, since a border or outline under a pixel is

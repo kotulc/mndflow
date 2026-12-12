@@ -38,8 +38,10 @@
   height: 100%;
   display: flex;
   flex-direction: column;
+  /* The suite's card (`mndmap/theme.css`), compact: the layout sized it, so padding and size are
+     the drawing's, and its parts keep their own spacing. */
+  gap: 0;
   padding: 6px 8px;
-  border-radius: 3px;
   font: inherit;
   /* Held to the text band on the canvas (`flow.css` `--text-k`); 1 everywhere else. */
   font-size: calc(13px * var(--text-k, 1));
@@ -48,36 +50,35 @@
 }
 
 /* ── **The header**, cards, chips and boxes alike (`header.tsx`) ──
-   Always two lines: the name, one line cut short with an ellipsis, over the meta line, whose items
-   flow into the width left and wrap out of sight whole where they do not fit, last first. The
-   kind's square icon at the right, as tall as both lines. The name's size is the form's
-   (`--name-size`: a card's 13px, a chip's grown with its cell). */
-.mnd-header {
+   The suite's head row — the kind's icon on the left, as tall as the name's line, the name cut
+   short with an ellipsis, its kind word on the right — over a facts line whose items flow into the
+   width and wrap out of sight whole where they do not fit, last first. The name's size is the
+   form's (`--name-size`: a card's 13px, a chip's grown with its cell). */
+.mnd-head {
   --hd-k: var(--text-k, 1);
   --hd-name: calc(var(--name-size, 13px) * var(--hd-k));
   --hd-meta: calc(15px * var(--hd-k));
   --hd-gap: calc(3px * var(--hd-k));
-  --hd-h: calc(var(--hd-name) * 1.25 + var(--hd-gap) + var(--hd-meta));
+  --hd-line: calc(var(--hd-name) * 1.25);
+  --hd-h: calc(var(--hd-line) + var(--hd-gap) + var(--hd-meta));
   flex: none;
-  display: flex;
-  align-items: flex-start;
-  gap: calc(10px * var(--hd-k));
-  min-width: 0;
-}
-.mnd-header-text {
-  flex: 1 1 auto;
-  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--hd-gap);
+  min-width: 0;
 }
-.mnd-header-text > :first-child {
-  display: block;
-  font-size: var(--hd-name);
-  line-height: 1.25;
-  font-weight: 600;
+.mnd-head > .mnd-card-head { gap: calc(6px * var(--hd-k)); }
+.mnd-head .mnd-card-title { font-size: var(--hd-name); line-height: 1.25; }
+.mnd-head .mnd-card-title > * { display: block; overflow: hidden; text-overflow: ellipsis; }
+.mnd-head .mnd-card-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(5px * var(--hd-k));
+  font-size: calc(11px * var(--hd-k));
+  white-space: nowrap;
 }
-.mnd-meta {
+.mnd-card-meta.hued { color: var(--card-edge, var(--mnd-dim)); }
+.mnd-card-facts {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -88,48 +89,47 @@
   font-size: calc(11px * var(--hd-k));
   font-weight: 400;
   line-height: var(--hd-meta);
-  color: var(--muted);
+  color: var(--mnd-dim);
   white-space: nowrap;
 }
-.mnd-meta > * { flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-/* Plain items are parted by a dot; a tag and a badge are their own shape. */
-.mnd-meta > span:not(.mnd-meta-tag, .mnd-badge) ~ span:not(.mnd-meta-tag, .mnd-badge)::before {
+.mnd-card-facts > * { flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+/* Plain items are parted by a dot; a tag is its own shape. */
+.mnd-card-facts > span:not(.mnd-fact-tag) ~ span:not(.mnd-fact-tag)::before {
   content: "·";
   margin-right: calc(7px * var(--hd-k));
 }
-.mnd-meta-kind.hued { color: var(--card-edge, var(--muted)); }
 /* A header's ▶: a button that plays (2026-11-21), the accent's, ringed on hover. */
-.mnd-meta-plays { display: inline-flex; align-items: center; gap: 2px; padding: 0 4px;
-                  color: var(--accent); font: inherit; font-weight: 600; cursor: pointer;
-                  background: color-mix(in oklch, var(--accent) 14%, transparent);
-                  border: 1px solid color-mix(in oklch, var(--accent) 45%, transparent);
+.mnd-fact-plays { display: inline-flex; align-items: center; gap: 2px; padding: 0 4px;
+                  color: var(--mnd-accent); font: inherit; font-weight: 600; cursor: pointer;
+                  background: color-mix(in oklch, var(--mnd-accent) 14%, transparent);
+                  border: 1px solid color-mix(in oklch, var(--mnd-accent) 45%, transparent);
                   border-radius: 3px; pointer-events: auto; }
-.mnd-meta-plays:hover { background: color-mix(in oklch, var(--accent) 28%, transparent); }
-.mnd-meta-tag {
+.mnd-fact-plays:hover { background: color-mix(in oklch, var(--mnd-accent) 28%, transparent); }
+.mnd-fact-tag {
   padding: 0 calc(5px * var(--hd-k));
   border-radius: 2px;
   line-height: calc(14px * var(--hd-k));
-  background: color-mix(in oklch, var(--card-edge, var(--muted)) 30%, transparent);
-  color: var(--text);
+  background: color-mix(in oklch, var(--card-edge, var(--mnd-dim)) 30%, transparent);
+  color: var(--mnd-ink);
 }
-/* The icon: the kind's own, square, as tall as both lines; lit where it holds parts. */
-.mnd-header-icon {
-  flex: none;
-  width: var(--hd-h);
-  height: var(--hd-h);
-  color: var(--text);
+/* The icon: the kind's own, square, the name's line tall; lit where it holds parts. */
+.mnd-head .mnd-card-icon {
+  width: var(--hd-line);
+  height: var(--hd-line);
+  color: var(--mnd-ink);
   pointer-events: none;
 }
-.mnd-header-icon > svg { display: block; width: 100%; height: 100%; }
+.mnd-card-icon > svg { display: block; width: 100%; height: 100%; }
 /* A relation definition wears its swatch where its icon would be (theme `swatch.tsx`). */
-.mnd-header-icon > .swatch { display: block; width: 100%; margin-top: calc(50% - 1px); }
+.mnd-card-icon > .swatch { display: block; width: 100%; margin-top: calc(50% - 1px); }
 
 /* **A relation's swatch**: a short stroke in its type's colour and dash, worn in place of an
    icon by its explorer row, its header and its well cell alike (views `look.ts` `swatch_of`). */
 .swatch { display: inline-block; width: 14px; height: 0;
-          border-top: 2px var(--card-border-style, solid) var(--card-edge, var(--muted)); }
-.mnd-header-icon path { vector-effect: non-scaling-stroke; stroke-width: 1.5px; }
-.mnd-header-icon[data-holds] { color: var(--accent); }
+          border-top: 2px var(--card-border-style, solid) var(--card-edge, var(--mnd-dim)); }
+
+.mnd-card-icon path { vector-effect: non-scaling-stroke; stroke-width: 1.5px; }
+.mnd-card-icon[data-holds] { color: var(--mnd-accent); }
 
 /* One line, always: a card is a wide bar, and a name wrapped over two lines in one is a different
    shape from its neighbours. */
@@ -143,23 +143,24 @@
   cursor: text;
 }
 
-/* **Keep names visible** (2026-11-20): where the meta line says nothing, the name takes both
+/* **Keep names visible** (2026-11-20): where the facts line says nothing, the name takes both
    lines of the header, so the card keeps its shape and a step's name reads whole. */
-.mnd-header-text:has(> .mnd-meta:empty) > .mnd-label {
+.mnd-head:has(> .mnd-card-facts:empty) > .mnd-card-head { align-items: flex-start; }
+.mnd-head:has(> .mnd-card-facts:empty) .mnd-card-title > * {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   white-space: normal;
   overflow-wrap: anywhere;
 }
-.mnd-header-text > .mnd-meta:empty { display: none; }
+.mnd-head > .mnd-card-facts:empty { display: none; }
 
 /* Nobody has named it, so what it reads is its type and the handle it was handed. */
-.mnd-card.unnamed .mnd-header-text > .mnd-label { opacity: 0.55; font-style: italic; }
+.mnd-card.unnamed .mnd-card-title > .mnd-label { opacity: 0.55; font-style: italic; }
 
 /* Which end the name reads from. */
-[data-align="center"] .mnd-header-text { text-align: center; }
-[data-align="right"] .mnd-header-text { text-align: right; }
+[data-align="center"] .mnd-card-title { text-align: center; }
+[data-align="right"] .mnd-card-title { text-align: right; }
 
 /* The icon in the top corner: what this card is, said without being read. */
 .mnd-role {
@@ -169,11 +170,11 @@
   height: var(--corner-h);
   display: inline-flex;
   align-items: center;
-  color: var(--text);
+  color: var(--mnd-ink);
   pointer-events: none;
 }
 /* A card holding blocks lights its icon: the colour, and only that, says so. */
-.mnd-role[data-holds] { color: var(--accent); }
+.mnd-role[data-holds] { color: var(--mnd-accent); }
 
 /* The system marks, in the bottom corner: quiet, so the icon above is the one that speaks. */
 .mnd-marks {
@@ -182,7 +183,7 @@
   right: var(--corner-x);
   display: inline-flex;
   gap: 2px;
-  color: var(--muted);
+  color: var(--mnd-dim);
   opacity: 0.5;
   pointer-events: none;
 }
@@ -216,7 +217,7 @@
 /* ── The large face: its name on one line, then its table, then its markdown ── */
 
 /* The divider, drawn only under a header: a card that is its markdown alone has nothing over it. */
-.mnd-header + .mnd-face-body {
+.mnd-head + .mnd-face-body {
   margin-top: 3px;
   padding-top: 3px;
   border-top: 1px solid currentColor;
@@ -258,7 +259,7 @@
 
 /* The header row: padded as a card is, ruled under. The marks end the last row, in the room views
    left them there (views `face.ts` `PAD.title`). */
-.mnd-card.large.tabled > .mnd-header {
+.mnd-card.large.tabled > .mnd-head {
   box-sizing: content-box;
   height: var(--hd-h);
   padding: 5px 8px;
@@ -299,7 +300,7 @@
 .mnd-card.tabled > .mnd-face-body { padding: 3px 21px 3px 8px; }
 
 /* A link reads as one, and answers ctrl+click; a plain click is the card's. */
-.md-link { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.md-link { color: var(--mnd-accent); text-decoration: underline; text-underline-offset: 2px; }
 
 /* A class card's second compartment, its behaviours, starts under a full rule. */
 .mnd-face-table tr.mnd-split td { border-top: 1px solid var(--card-line); }
@@ -307,7 +308,7 @@
 /* The `text` face: its name alone — no border, ground, icon or marks. A label draws so. */
 .card-face[data-face="text"] { border-color: transparent; background: none; }
 .card-face[data-face="text"] { padding: 0; }
-.card-face[data-face="text"] :is(.mnd-marks, .mnd-meta, .mnd-header-icon) { display: none; }
+.card-face[data-face="text"] :is(.mnd-marks, .mnd-card-facts, .mnd-card-meta, .mnd-card-icon) { display: none; }
 /* Its one line, sized to fit it: never wrapped. */
 .card-face[data-face="text"] .card-name { white-space: nowrap; }
 
@@ -356,7 +357,7 @@
 }
 .mnd-card.card-face:is([data-shape="dot"], [data-shape="ring"], [data-shape="diamond"])
   .mnd-marks { display: none; }
-.mnd-card.card-face:is([data-shape="dot"], [data-shape="ring"]) > .mnd-header { display: none; }
+.mnd-card.card-face:is([data-shape="dot"], [data-shape="ring"]) > .mnd-head { display: none; }
 
 /* A decision's diamond: drawn behind the card by two layers, its edge and its ground, so the
    family's colours still paint it. The name sits in its middle. */
@@ -382,9 +383,9 @@
 }
 /* In a diamond the header is its words alone, centred in its middle band. */
 .mnd-card.card-face[data-shape="diamond"] { justify-content: center; }
-.mnd-card.card-face[data-shape="diamond"] .mnd-header-icon { display: none; }
-.mnd-card.card-face[data-shape="diamond"] .mnd-header-text { text-align: center; }
-.mnd-card.card-face[data-shape="diamond"] .mnd-meta { justify-content: center; }
+.mnd-card.card-face[data-shape="diamond"] .mnd-card-icon { display: none; }
+.mnd-card.card-face[data-shape="diamond"] .mnd-card-title { text-align: center; }
+.mnd-card.card-face[data-shape="diamond"] .mnd-card-facts { justify-content: center; }
 
 
 /* ── Where a definition is used, and what a block holds (`uses.tsx`) ── */
@@ -392,7 +393,7 @@
 .mnd-uses { display: grid; gap: 4px; }
 .mnd-uses > h4 {
   margin: 0;
-  color: var(--muted);
+  color: var(--mnd-dim);
   font-size: 9.5px;
   font-weight: 500;
   letter-spacing: 0.08em;
@@ -402,13 +403,13 @@
   display: grid;
   gap: 3px;
   padding: 3px 0 3px 7px;
-  border-left: 2px solid var(--card-edge, var(--line));
+  border-left: 2px solid var(--card-edge, var(--mnd-line));
 }
-.mnd-used-place > span:first-child { color: var(--muted); font-size: 10px; }
+.mnd-used-place > span:first-child { color: var(--mnd-dim); font-size: 10px; }
 .mnd-names { display: flex; flex-wrap: wrap; gap: 3px; }
 .mnd-names > span {
   padding: 1px 4px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--mnd-line);
   border-radius: 2px;
   font-size: 10px;
 }
@@ -428,12 +429,12 @@
 /* A count's box is quiet and the same on every element, so it never reads as a child chip. */
 .mnd-fact {
   padding: 1px 4px;
-  border: calc(1px / var(--zoom, 1)) solid var(--line);
+  border: calc(1px / var(--zoom, 1)) solid var(--mnd-line);
   border-radius: 2px;
-  color: var(--muted);
+  color: var(--mnd-dim);
   font-variant-numeric: tabular-nums;
 }
-.mnd-fact > b { color: var(--text); font-weight: 500; }
+.mnd-fact > b { color: var(--mnd-ink); font-weight: 500; }
 /* **Tags: dots in their colours, named beside the dot where the line has room.** Together they are
    laid as their dots and grow into what room the line leaves, up to their whole names; the last
    give up room first (`facts.tsx`). A name that does not fit whole wraps to a second line, out of
@@ -457,7 +458,7 @@
   max-width: max-content;
   height: 1lh;
   overflow: hidden;
-  color: var(--muted);
+  color: var(--mnd-dim);
 }
 .mnd-fact-tag::before {
   flex: none;
@@ -467,8 +468,13 @@
   margin-block: calc((1lh - var(--dot)) / 2);
   content: "";
   border-radius: 50%;
-  background: var(--card-edge, var(--muted));
+  background: var(--card-edge, var(--mnd-dim));
 }
 /* Named always, where the form is made to read (the hover card, the tray head). */
 .mnd-fact-tags.named { flex: none; min-width: auto; max-width: none; }
 .mnd-fact-tags.named > .mnd-fact-tag { flex: none; max-width: none; }
+
+/* A drawn shape has no left side to wear the identity edge: its border goes all round. */
+.mnd-card.card-face:is([data-shape="dot"], [data-shape="ring"], [data-shape="diamond"]) {
+  border-left: var(--mnd-card-width) var(--mnd-card-style) var(--mnd-card-border);
+}

@@ -54,7 +54,7 @@ export function ChipFace({ data, w, h, picked = false, lit = [] }: ChipFaceProps
   const cell = data.cell ?? "leaf";
   const tint = data.tint ?? null;
   return (
-    <div className={["mnd-chip", cell, picked ? "picked" : ""]
+    <div className={["mnd-map-chip", cell, picked ? "picked" : ""]
            .filter(Boolean).join(" ")}
          {...(tint ? { "data-family": tint["data-family"] } : {})}
          style={{ ...(tint?.style ?? {}), "--name-size": `${data.size ?? 13}px`,

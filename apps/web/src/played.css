@@ -1,5 +1,5 @@
-/* The embedded player fills the canvas's place, as `.stage` does. Its colours are mndflow's
-   ramp, through mndmap's tokens; nothing inside it is restyled. */
+/* The embedded player fills the canvas's place, as `.stage` does. Its colours follow the suite's
+   tokens by themselves (`mndmap/theme.css`); nothing inside it is restyled. */
 .mnd-played {
   position: relative;
   width: 100%;
@@ -9,13 +9,3 @@
   overflow: hidden;
 }
 .mnd-played > .mm-player { height: 100%; }
-.mnd-played .mm-player {
-  --mm-ground: var(--bg);
-  --mm-fill: var(--surface);
-  --mm-node: var(--card-fill);
-  --mm-line: var(--line);
-  --mm-stroke: var(--s-neutral-stroke);
-  --mm-ink: var(--text);
-  --mm-dim: var(--muted);
-  --mm-accent: var(--accent);
-}

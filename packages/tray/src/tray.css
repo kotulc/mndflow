@@ -17,9 +17,9 @@
 
 .contents-table th {
   padding: 3px 8px;
-  border-bottom: 1px solid var(--divider);
-  background: var(--surface);
-  color: var(--faint);
+  border-bottom: 1px solid var(--mnd-line);
+  background: var(--mnd-surface);
+  color: var(--mnd-faint);
   font-size: 9px;
   font-weight: normal;
   letter-spacing: 0.06em;
@@ -29,18 +29,18 @@
 
 .contents-table td {
   padding: 3px 8px;
-  border-bottom: 1px solid var(--divider);
-  color: var(--text);
+  border-bottom: 1px solid var(--mnd-line);
+  color: var(--mnd-ink);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.contents-table td.kind, .contents-table td.type { color: var(--muted); }
+.contents-table td.kind, .contents-table td.type { color: var(--mnd-dim); }
 /* A table runs the tray's width, its first and last columns on the tab's air. */
 .contents-table :is(th, td):first-child { padding-left: var(--pad); }
 .contents-table :is(th, td):last-child { padding-right: var(--pad); }
-.contents-table td.what { color: var(--muted); }
+.contents-table td.what { color: var(--mnd-dim); }
 
 /* The row that answers a different question than the rest: set above them and ruled off.
    **Not the head's own ground** — `--surface` is what `th` is painted with, so a lead row
@@ -48,22 +48,22 @@
    accent wash the tree already uses to say the same thing. Standing look first, so hovering and
    picking a lead row read the way they read on every other row. */
 .contents-table tr.lead td {
-  background: var(--tint);
-  border-bottom: 1px solid var(--border);
+  background: var(--mnd-wash);
+  border-bottom: 1px solid var(--mnd-line);
 }
 
 /* Hovering a row lights that thing on the stage; clicking selects it. */
-.contents-table tbody tr:hover td { background: var(--hover); color: var(--text); }
+.contents-table tbody tr:hover td { background: var(--mnd-raised); color: var(--mnd-ink); }
 .contents-table tbody tr { cursor: pointer; }
 .contents-table tbody tr.add { cursor: default; }
 
 .contents-table tr.picked td {
-  background: var(--hover);
-  color: var(--accent);
+  background: var(--mnd-raised);
+  color: var(--mnd-accent);
 }
-.contents-table tr.picked td:first-child { box-shadow: inset 2px 0 0 var(--accent); }
+.contents-table tr.picked td:first-child { box-shadow: inset 2px 0 0 var(--mnd-accent); }
 
-.contents-table tr.empty td { color: var(--faint); font-style: italic; cursor: default; }
+.contents-table tr.empty td { color: var(--mnd-faint); font-style: italic; cursor: default; }
 .contents-table tr.empty:hover td { background: none; }
 
 /* ── What a block holds as text, over its contents table ───────────────────── */
@@ -72,18 +72,18 @@
   min-height: 6em;
   resize: vertical;
   padding: 6px 8px;
-  border: 1px solid var(--divider);
+  border: 1px solid var(--mnd-line);
   border-radius: 2px;
   /* The 3% wash every box that is typed into wears, as against the band its head sits on. */
-  background: var(--band);
-  color: var(--text);
+  background: var(--mnd-fill);
+  color: var(--mnd-ink);
   font: inherit;
   font-size: 12px;
 }
-.content > textarea:focus { outline: none; border-color: var(--accent); }
+.content > textarea:focus { outline: none; border-color: var(--mnd-accent); }
 
 /* A value read rather than set. */
-.rows > .row > .line > .read { color: var(--muted); }
+.rows > .row > .line > .read { color: var(--mnd-dim); }
 
 /* What acts on a row sits right, in one compact column: its chips, then remove. */
 .contents-table td.drop { padding: 0 4px; }
@@ -97,7 +97,7 @@
 .contents-table td .acts .tag {
   flex: none;
   padding: 0 6px;
-  color: var(--faint);
+  color: var(--mnd-faint);
   font-size: 10px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -106,16 +106,16 @@
 /* The tray's chip, wherever one is offered: an action on what is beside it. */
 .tray .chip {
   padding: 0 6px;
-  border: 1px solid var(--accent);
+  border: 1px solid var(--mnd-accent);
   border-radius: 2px;
-  background: var(--tint);
-  color: var(--accent);
+  background: var(--mnd-wash);
+  color: var(--mnd-accent);
   font: inherit;
   font-size: 11px;
   cursor: pointer;
 }
 
-.tray-body > .empty { color: var(--muted); padding: var(--pad); margin: 0; }
+.tray-body > .empty { color: var(--mnd-dim); padding: var(--pad); margin: 0; }
 
 /* ── The element and style tabs: the drawing left, its rows right ── */
 
@@ -176,10 +176,10 @@ fieldset.fields { padding: 0; }
 .card-record pre {
   margin: 0;
   padding: 6px 8px;
-  border: 1px solid var(--divider);
+  border: 1px solid var(--mnd-line);
   border-radius: 2px;
-  background: var(--band);
-  color: var(--muted);
+  background: var(--mnd-fill);
+  color: var(--mnd-dim);
   font-size: 11px;
   line-height: 1.5;
   white-space: pre-wrap;
@@ -188,22 +188,22 @@ fieldset.fields { padding: 0; }
 
 /* The attributes table: what a definition inherits reads faint, and a link names its target. */
 .attributes { padding: 4px 10px 10px; }
-.contents-table tr.inherited td { color: var(--faint); }
-.contents-table td .type { color: var(--muted); }
-.contents-table td .type.link { color: var(--accent); }
+.contents-table tr.inherited td { color: var(--mnd-faint); }
+.contents-table td .type { color: var(--mnd-dim); }
+.contents-table td .type.link { color: var(--mnd-accent); }
 /* A library type wears its own colour, read down its chain, as a chip for it does. */
-.contents-table td .type.typed { color: var(--card-edge, var(--muted)); }
-.contents-table td .faint { color: var(--faint); font-style: italic; }
+.contents-table td .type.typed { color: var(--card-edge, var(--mnd-dim)); }
+.contents-table td .faint { color: var(--mnd-faint); font-style: italic; }
 
 /* The workspace's answers and its settings, the display every room draws by. */
 .ov .stat { display: flex; gap: 12px; }
 .display { padding: var(--pad); }
 .ov .answers section { display: flex; flex-direction: column; gap: 5px; }
-.ov .answers h5 { margin: 0; color: var(--muted); font-size: 10px; font-weight: 400;
+.ov .answers h5 { margin: 0; color: var(--mnd-dim); font-size: 10px; font-weight: 400;
                   text-transform: uppercase; letter-spacing: 0.08em; }
 
 /* The key: what the warmth means, on the chip bar's far end. */
-.heat-key { display: inline-flex; align-items: center; gap: 2px; color: var(--faint); font-size: 10px; }
+.heat-key { display: inline-flex; align-items: center; gap: 2px; color: var(--mnd-faint); font-size: 10px; }
 .heat-key > i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; }
 .heat-key > i:first-of-type { margin-left: 4px; }
 .heat-key > i:last-of-type { margin-right: 4px; }
@@ -222,7 +222,7 @@ fieldset.fields { padding: 0; }
 }
 @container (min-width: 560px) {
   .reads { grid-template-columns: var(--lead) minmax(0, 1fr); }
-  .reads > .lists { padding-left: var(--gap); border-left: 1px solid var(--divider); }
+  .reads > .lists { padding-left: var(--gap); border-left: 1px solid var(--mnd-line); }
 }
 /* **Each column scrolls on its own**, past one column: a tab takes the tray's height, and its
    card column and its lists each scroll inside it, so the card stays in view. */
@@ -240,7 +240,7 @@ fieldset.fields { padding: 0; }
 }
 
 .lead { display: grid; gap: var(--stack); align-content: start; min-width: 0; }
-.lead-cap { color: var(--faint); font-size: 10.5px; }
+.lead-cap { color: var(--mnd-faint); font-size: 10.5px; }
 
 .lists { display: grid; gap: var(--gap); align-content: start; min-width: 0; }
 
@@ -252,8 +252,8 @@ fieldset.fields { padding: 0; }
 .fgroup-label {
   padding: 0 8px 3px;
   margin-bottom: 2px;
-  border-bottom: 1px solid var(--divider);
-  color: var(--faint);
+  border-bottom: 1px solid var(--mnd-line);
+  color: var(--mnd-faint);
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -267,27 +267,27 @@ fieldset.fields { padding: 0; }
   padding: 2px 8px 2px 10px;
   border: 0;
   background: none;
-  color: var(--text);
+  color: var(--mnd-ink);
   font: inherit;
   font-size: 12px;
   text-align: left;
   cursor: pointer;
 }
-.frow:hover { background: var(--hover); }
-.frow.on { color: var(--accent); background: color-mix(in oklch, var(--accent) 18%, transparent); }
+.frow:hover { background: var(--mnd-raised); }
+.frow.on { color: var(--mnd-accent); background: color-mix(in oklch, var(--mnd-accent) 18%, transparent); }
 .frow.on .fname { font-weight: 600; }
 .frow.edged::before {
   position: absolute; top: 5px; bottom: 5px; left: 3px; width: 2px;
   content: ""; background: var(--card-edge);
 }
 .frow > .fmark { flex: none; display: inline-flex; justify-content: center; width: 14px;
-                 color: var(--muted); }
+                 color: var(--mnd-dim); }
 .frow > .fname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .frow > .fsub { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-                color: var(--faint); font-size: 11px; }
-.frow > .fcount { flex: none; margin-left: auto; color: var(--faint); font-size: 11px;
+                color: var(--mnd-faint); font-size: 11px; }
+.frow > .fcount { flex: none; margin-left: auto; color: var(--mnd-faint); font-size: 11px;
                   font-variant-numeric: tabular-nums; }
-.frow.on > .fcount { color: var(--accent); }
+.frow.on > .fcount { color: var(--mnd-accent); }
 
 /* **Where it lives**, under the overview's card (`Where`): the map itself at the card's width,
    in the room under it (`room`, never more, so the tray is never scrolled to it) — quiet: boxes
@@ -295,23 +295,23 @@ fieldset.fields { padding: 0; }
    every mini map, a box it is lit as a frame only. */
 .where-pic { min-width: 0; }
 .where-pic.room { flex: 1 1 0; min-height: 64px; }
-.where-map { position: relative; overflow: hidden; border: 1px solid var(--divider);
-             border-radius: 2px; background: var(--bg); }
+.where-map { position: relative; overflow: hidden; border: 1px solid var(--mnd-line);
+             border-radius: 2px; background: var(--mnd-ground); }
 .where-box { position: absolute; box-sizing: border-box; overflow: hidden; border-radius: 2px;
-             border: 1px solid color-mix(in oklch, var(--divider) 55%, transparent); }
-.where-box.chip { border: 0; background: var(--surface); }
-.where-box.on { border-color: var(--divider); }
-.where-box.lit { border: 1px solid color-mix(in oklch, var(--accent) 60%, transparent);
-                 background: color-mix(in oklch, var(--accent) 16%, var(--bg)); }
+             border: 1px solid color-mix(in oklch, var(--mnd-line) 55%, transparent); }
+.where-box.chip { border: 0; background: var(--mnd-surface); }
+.where-box.on { border-color: var(--mnd-line); }
+.where-box.lit { border: 1px solid color-mix(in oklch, var(--mnd-accent) 60%, transparent);
+                 background: color-mix(in oklch, var(--mnd-accent) 16%, var(--mnd-ground)); }
 .where-box.lit.holds { background: none; }
-.where-name { display: block; padding: 0 2px; color: var(--faint); font-size: 9px;
+.where-name { display: block; padding: 0 2px; color: var(--mnd-faint); font-size: 9px;
               line-height: 11px; white-space: nowrap; }
-.where-box.on > .where-name { color: var(--muted); }
+.where-box.on > .where-name { color: var(--mnd-dim); }
 
 /* **Its path**, heading the overview's answers: where it is filed, its own name last. */
-.ov .trail { display: flex; flex-wrap: wrap; gap: 0 6px; color: var(--muted); font-size: 12px; }
-.ov .trail > span::after { content: "›"; margin-left: 6px; color: var(--faint); }
-.ov .trail > b { color: var(--text); font-weight: 600; }
+.ov .trail { display: flex; flex-wrap: wrap; gap: 0 6px; color: var(--mnd-dim); font-size: 12px; }
+.ov .trail > span::after { content: "›"; margin-left: 6px; color: var(--mnd-faint); }
+.ov .trail > b { color: var(--mnd-ink); font-weight: 600; }
 
 /* **A section names itself**: semibold, the body's ink, an *i* for what it is; no count. */
 .sec { display: grid; gap: 6px; align-content: start; min-width: 0; }
@@ -320,16 +320,16 @@ fieldset.fields { padding: 0; }
   gap: 6px;
   align-items: center;
   margin: 0;
-  color: var(--text);
+  color: var(--mnd-ink);
   font-size: 12px;
   font-weight: 600;
 }
 .sec-about {
   width: 13px;
   height: 13px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--mnd-line);
   border-radius: 50%;
-  color: var(--muted);
+  color: var(--mnd-dim);
   font-size: 9px;
   font-style: italic;
   font-weight: 600;
@@ -348,7 +348,7 @@ fieldset.fields { padding: 0; }
 /* A section of parts set apart (the walk's controls, its step, its lists): a gap between each. */
 .sec.parts > .sec-body { row-gap: var(--gap); }
 .sec.parts .list + .list { margin-top: 0; }
-.sec-empty { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.sec-empty { grid-column: 1 / -1; margin: 0; color: var(--mnd-dim); font-size: 12px; line-height: 1.5; }
 
 /* **Every list opens on a band**: its label flush left, its count right, over a rule; then its rows
    on the section's shared columns, a rule under each. */
@@ -359,8 +359,8 @@ fieldset.fields { padding: 0; }
   display: flex;
   justify-content: space-between;
   padding: 0 8px 3px 0;
-  border-bottom: 1px solid var(--line);
-  color: var(--muted);
+  border-bottom: 1px solid var(--mnd-line);
+  color: var(--mnd-dim);
   font-size: 9.5px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -372,21 +372,21 @@ fieldset.fields { padding: 0; }
   align-items: center;
   min-height: 24px;
   padding: 2px 8px 2px 0;
-  border-bottom: 1px solid var(--divider);
+  border-bottom: 1px solid var(--mnd-line);
   font-size: 12px;
   cursor: default;
 }
-.list > .item:hover { background: var(--raised); }
-.list > .item.quiet .says { color: var(--faint); font-style: italic; }
+.list > .item:hover { background: var(--mnd-raised); }
+.list > .item.quiet .says { color: var(--mnd-faint); font-style: italic; }
 /* A row that is picked, as a filter row is: the one picked in the accent's wash. */
 .list > .item.picks { cursor: pointer; }
-.list > .item.on { color: var(--accent); background: color-mix(in oklch, var(--accent) 18%, transparent); }
+.list > .item.on { color: var(--mnd-accent); background: color-mix(in oklch, var(--mnd-accent) 18%, transparent); }
 .list > .item.on > .name { font-weight: 600; }
-.item > .mark { display: flex; justify-content: center; align-items: center; color: var(--muted); }
+.item > .mark { display: flex; justify-content: center; align-items: center; color: var(--mnd-dim); }
 .item > .name { white-space: nowrap; }
-.item > .kind { min-width: 0; overflow: hidden; color: var(--muted); font-size: 11px;
+.item > .kind { min-width: 0; overflow: hidden; color: var(--mnd-dim); font-size: 11px;
                 text-overflow: ellipsis; white-space: nowrap; }
-.item > .says { min-width: 0; color: var(--muted); font-size: 11.5px; text-align: right;
+.item > .says { min-width: 0; color: var(--mnd-dim); font-size: 11.5px; text-align: right;
                 white-space: nowrap; }
 /* A row's words and its action: the words give way, the action stays. */
 .item > .says:has(> .drop) { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
@@ -395,14 +395,14 @@ fieldset.fields { padding: 0; }
 /* A row taking a name to add: its field, then its button. */
 .add-row { display: flex; gap: 6px; align-items: center; }
 .add-row > input { flex: 1; min-width: 0; }
-.item .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--card-edge, var(--muted)); }
+.item .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--card-edge, var(--mnd-dim)); }
 .item .seat-mark { width: 9px; height: 9px; background: currentColor;
                    mask: var(--seat-mark) center / 100% 100% no-repeat; }
 .item .seat-mark.out { transform: rotate(180deg) scaleX(-1); }
 .item .seat-mark.both { mask-image: var(--seat-box); }
 
 /* A row lit from beside the card lights on the card. */
-.faces .mnd-face-table tr.lit td { background: color-mix(in oklch, var(--accent) 14%, transparent); }
+.faces .mnd-face-table tr.lit td { background: color-mix(in oklch, var(--mnd-accent) 14%, transparent); }
 /* **A card's seats**, half over its sides: the seat's square, its chevron pointing into the card
    for in and out of it for out; both ways a plain square. Lit, the accent and a soft ring. */
 .faces .seat {
@@ -412,8 +412,8 @@ fieldset.fields { padding: 0; }
   width: 10px;
   height: 10px;
   margin-top: -5px;
-  background: var(--surface);
-  color: var(--muted);
+  background: var(--mnd-surface);
+  color: var(--mnd-dim);
 }
 .faces .seat::after {
   position: absolute;
@@ -426,8 +426,8 @@ fieldset.fields { padding: 0; }
 .faces .seat.in { left: -5px; }
 .faces .seat.out { right: -5px; }
 .faces .seat.lit {
-  color: var(--accent);
-  box-shadow: 0 0 0 3px color-mix(in oklch, var(--accent) 25%, transparent);
+  color: var(--mnd-accent);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--mnd-accent) 25%, transparent);
 }
 
 /* The card tab's edits: second, under its keys. */
@@ -452,7 +452,7 @@ fieldset.fields { padding: 0; }
         align-items: stretch; grid-template-areas: "card answers" "pic answers";
         row-gap: var(--stack); }
   .ov > .ov-card { align-self: start; }
-  .ov > .ov-answers { padding-left: var(--gap); border-left: 1px solid var(--divider);
+  .ov > .ov-answers { padding-left: var(--gap); border-left: 1px solid var(--mnd-line);
                       min-height: 0; overflow-y: auto; }
 }
 .ov-card { grid-area: card; display: grid; gap: var(--stack); align-content: start; min-width: 0; }
@@ -463,7 +463,7 @@ fieldset.fields { padding: 0; }
 .ov-answers .content.text { padding: 0; }
 .ov-answers .content.text > .read { padding: 0; }
 .ov-answers .content.text > .read > .empty { padding: 3px 8px; border-radius: 2px;
-  background: var(--band); color: var(--faint); font-size: 12px; font-style: normal; }
+  background: var(--mnd-fill); color: var(--mnd-faint); font-size: 12px; font-style: normal; }
 /* **One picture height in one column** (2026-11-22): every element's map the same size, so
    the answers start at the same place; past one column it takes the room the card leaves. */
 .ov-pic > .where-pic.room { flex: none; height: 132px; }
@@ -471,19 +471,19 @@ fieldset.fields { padding: 0; }
 /* What its hover card says but its card, under its path. */
 .ov .why { margin: 0; line-height: 1.45; }
 /* A gap is a quiet filled row, never an outline: the editor's alone. */
-.ov .gap { margin: 0; padding: 3px 8px; border-radius: 2px; background: var(--band);
-           color: var(--faint); font-size: 12px; }
+.ov .gap { margin: 0; padding: 3px 8px; border-radius: 2px; background: var(--mnd-fill);
+           color: var(--mnd-faint); font-size: 12px; }
 .ov .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .ov .chips .chip { display: inline-flex; align-items: center; gap: 4px; }
 .ov .chip-like { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px;
-                 border: 1px solid var(--card-edge, var(--border)); border-radius: 2px;
+                 border: 1px solid var(--card-edge, var(--mnd-line)); border-radius: 2px;
                  font-size: 11px; }
-.ov .chip-like.dim { color: var(--muted); border-style: dashed; }
-.ov .painted { color: var(--card-edge, var(--muted)); }
-.ov .faint { color: var(--muted); font-size: 11px; }
-.ov .stat { display: flex; flex-wrap: wrap; gap: 14px; color: var(--muted);
+.ov .chip-like.dim { color: var(--mnd-dim); border-style: dashed; }
+.ov .painted { color: var(--card-edge, var(--mnd-dim)); }
+.ov .faint { color: var(--mnd-dim); font-size: 11px; }
+.ov .stat { display: flex; flex-wrap: wrap; gap: 14px; color: var(--mnd-dim);
             font-variant-numeric: tabular-nums; }
-.ov .stat b { color: var(--text); font-weight: 600; }
+.ov .stat b { color: var(--mnd-ink); font-weight: 600; }
 .ov .place .faint { margin-right: 4px; }
 /* What follows a section's lists — the way across, its sides — stands a little apart. */
 .ov .sec-body > .sec-body + .chips { margin-top: 6px; }
@@ -491,8 +491,8 @@ fieldset.fields { padding: 0; }
 .ov-text { font-size: 12px; line-height: 1.5; }
 /* A line's card: its ends joined by its swatch, its type quieter under it. */
 .line-card { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 10px 8px;
-             border: 1px solid var(--divider); border-radius: 3px; }
-.line-card > .line-kind { flex-basis: 100%; color: var(--muted); font-size: 11px; }
+             border: 1px solid var(--mnd-line); border-radius: 3px; }
+.line-card > .line-kind { flex-basis: 100%; color: var(--mnd-dim); font-size: 11px; }
 
 /* A relation's swatch (theme `face.css`) stretched between a line's two ends. */
 .swatch.long { flex: 1; }
@@ -504,17 +504,17 @@ fieldset.fields { padding: 0; }
   display: flex;
   justify-content: space-between;
   padding: 0 8px 3px 0;
-  border-bottom: 1px solid var(--line);
-  color: var(--muted);
+  border-bottom: 1px solid var(--mnd-line);
+  color: var(--mnd-dim);
   font-size: 9.5px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 .records table { border-collapse: collapse; font-size: 11.5px; }
-.records th { padding: 2px 12px 2px 0; color: var(--muted); font-size: 10px; font-weight: 400;
+.records th { padding: 2px 12px 2px 0; color: var(--mnd-dim); font-size: 10px; font-weight: 400;
               text-align: left; }
-.records td { padding: 3px 12px 3px 0; border-bottom: 1px solid var(--divider); }
-.records tr:hover td { background: var(--raised); }
+.records td { padding: 3px 12px 3px 0; border-bottom: 1px solid var(--mnd-line); }
+.records tr:hover td { background: var(--mnd-raised); }
 
 /* **The player** (the user, 2026-11-22): its controls a bar at the tray's foot (`.tray-foot`);
    while it plays, the stop in the overview's answers column. */
@@ -522,39 +522,39 @@ fieldset.fields { padding: 0; }
             padding: 0 12px 0 8px; }
 .deck-row button { display: inline-flex; align-items: center; justify-content: center;
                    min-width: 28px; height: 28px; border: 0; border-radius: 3px; background: none;
-                   color: var(--text); cursor: pointer; font: inherit; }
-.deck-row button.main { color: var(--accent); }
-.deck-row button:disabled { color: var(--faint); cursor: default; }
-.deck-row button:not(:disabled):hover { color: var(--accent); background: var(--hover, transparent); }
+                   color: var(--mnd-ink); cursor: pointer; font: inherit; }
+.deck-row button.main { color: var(--mnd-accent); }
+.deck-row button:disabled { color: var(--mnd-faint); cursor: default; }
+.deck-row button:not(:disabled):hover { color: var(--mnd-accent); background: var(--mnd-raised, transparent); }
 .deck-name { flex: 1; display: flex; align-items: baseline; gap: 8px; min-width: 0; margin: 0 8px;
              overflow: hidden; white-space: nowrap; }
 .deck-name > b { overflow: hidden; text-overflow: ellipsis; }
-.deck-at { color: var(--muted); font-variant-numeric: tabular-nums; }
-.deck-from { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--muted);
+.deck-at { color: var(--mnd-dim); font-variant-numeric: tabular-nums; }
+.deck-from { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--mnd-dim);
              font-size: 11px; }
-.deck-row select { font: inherit; color: var(--text); background: var(--surface);
-                   border: 1px solid var(--divider); border-radius: 3px; padding: 1px 2px; }
+.deck-row select { font: inherit; color: var(--mnd-ink); background: var(--mnd-surface);
+                   border: 1px solid var(--mnd-line); border-radius: 3px; padding: 1px 2px; }
 .deck-name > select { min-width: 0; max-width: 50%; font-weight: 600; }
 /* The stop: the presentation's stops, its title, summary and every step. */
 .deck { grid-column: 1 / -1; display: grid; gap: 12px; align-content: start; }
-.deck > .band { display: flex; justify-content: space-between; color: var(--muted);
+.deck > .band { display: flex; justify-content: space-between; color: var(--mnd-dim);
                 font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; }
 .deck-stops { display: flex; flex-wrap: wrap; gap: 5px; }
-.deck-stops button { min-width: 24px; height: 22px; padding: 0 5px; border: 1px solid var(--divider);
-                     border-radius: 2px; background: none; color: var(--muted); cursor: pointer;
+.deck-stops button { min-width: 24px; height: 22px; padding: 0 5px; border: 1px solid var(--mnd-line);
+                     border-radius: 2px; background: none; color: var(--mnd-dim); cursor: pointer;
                      font: inherit; font-size: 11px; font-variant-numeric: tabular-nums; }
-.deck-stops button.on { border-color: var(--accent); color: var(--accent); }
+.deck-stops button.on { border-color: var(--mnd-accent); color: var(--mnd-accent); }
 .deck-title { margin: 4px 0 0; font-size: 14px; font-weight: 600; }
 /* Every step of the stop: those shown read, the one shown lit, those to come faint. */
 .deck-summary { margin-left: -12px; padding: 4px 10px; border-left: 2px solid transparent;
-                line-height: 1.65; font-size: 13px; color: var(--muted); }
+                line-height: 1.65; font-size: 13px; color: var(--mnd-dim); }
 .deck-summary > p { margin: 0; }
 .deck-steps { margin: 0; padding-left: 34px; display: grid; line-height: 1.6; font-size: 12.5px; }
 .deck-steps li { padding: 2px 10px; border-left: 2px solid transparent; }
 .deck-steps li.later { opacity: 0.45; }
 /* The one lit: its accent at the left, as a picked row's, on a light wash. */
-.deck-summary.on, .deck-steps li.on { color: var(--text); border-left-color: var(--accent);
-  background: color-mix(in oklch, var(--accent) 9%, transparent); }
+.deck-summary.on, .deck-steps li.on { color: var(--mnd-ink); border-left-color: var(--mnd-accent);
+  background: color-mix(in oklch, var(--mnd-accent) 9%, transparent); }
 
 /* ── **The tray's rhythm, on every tab** (the user, 2026-11-22: the overview's look, everywhere).
    Room before everything else: sections apart by space alone, never folded or ruled off; a
@@ -577,9 +577,9 @@ fieldset.fields { padding: 0; }
 .tray-body .list + .list { margin-top: 20px; }
 /* One soft rule a boundary: a list's band and rows go soft, and its last row draws none. */
 .tray-body .list > .band { padding-bottom: 6px; margin-bottom: 2px; font-size: 10px;
-  font-weight: 500; border-bottom-color: color-mix(in oklch, var(--border) 50%, transparent); }
+  font-weight: 500; border-bottom-color: color-mix(in oklch, var(--mnd-line) 50%, transparent); }
 .tray-body .list > .item { min-height: 28px; padding-block: 3px; font-size: 12.5px;
-  border-bottom-color: color-mix(in oklch, var(--border) 40%, transparent); }
+  border-bottom-color: color-mix(in oklch, var(--mnd-line) 40%, transparent); }
 .tray-body .list > .item:last-child { border-bottom-color: transparent; }
 .ov .trail { font-size: 12.5px; gap: 0 8px; }
 .ov-answers .content.text > .read > .empty { padding: 6px 10px; }
@@ -588,17 +588,17 @@ fieldset.fields { padding: 0; }
 .tray-body .rail > h5 { margin: 0 0 12px; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }
 .tray-body .rows { font-size: 12.5px; }
 .tray-body .rows > .row { min-height: 34px; padding-block: 4px;
-  border-bottom-color: color-mix(in oklch, var(--border) 40%, transparent); }
+  border-bottom-color: color-mix(in oklch, var(--mnd-line) 40%, transparent); }
 .tray-body .rows > .row:last-child { border-bottom-color: transparent; }
-.tray-body .rows > .row > label { color: var(--muted); font-size: 10px; font-weight: 500; }
+.tray-body .rows > .row > label { color: var(--mnd-dim); font-size: 10px; font-weight: 500; }
 .tray-body .contents-table { font-size: 12.5px; }
-.tray-body .contents-table th { padding-block: 0 6px; color: var(--muted); font-size: 10px;
-  font-weight: 500; border-bottom-color: color-mix(in oklch, var(--border) 50%, transparent); }
+.tray-body .contents-table th { padding-block: 0 6px; color: var(--mnd-dim); font-size: 10px;
+  font-weight: 500; border-bottom-color: color-mix(in oklch, var(--mnd-line) 50%, transparent); }
 .tray-body .contents-table td { padding-block: 6px;
-  border-bottom-color: color-mix(in oklch, var(--border) 40%, transparent); }
+  border-bottom-color: color-mix(in oklch, var(--mnd-line) 40%, transparent); }
 /* Past one column the choices stand off the card column as the answers do. */
 @container (min-width: 560px) {
-  .panel.element > .side { padding-left: var(--gap); border-left: 1px solid var(--divider); }
+  .panel.element > .side { padding-left: var(--gap); border-left: 1px solid var(--mnd-line); }
 }
 /* No card (the workspace): no room kept for one. */
 .ov:not(:has(> .ov-card)) { grid-template-areas: "pic" "answers"; }

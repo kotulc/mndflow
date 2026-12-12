@@ -13,14 +13,14 @@
   min-width: 0;
   min-height: 30px;
   padding: 3px 8px;
-  border-bottom: 1px solid var(--divider);
+  border-bottom: 1px solid var(--mnd-line);
 }
 
 /* Wide enough for the longest word in it, which is *definition*. */
 .rows > .row > label {
   flex: none;
   width: 6.8em;
-  color: var(--faint);
+  color: var(--mnd-faint);
   font-size: 9px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -47,7 +47,7 @@
 .rows > .row.key > .line > .check:first-child { margin-right: 6px; }
 .rows > .row.card > .line > input { flex: 0 1 4.5em; min-width: 0; }
 .rows > .row.value > .line > input { flex: 1 1 auto; min-width: 0; }
-.rows > .row.value > .line > .form { color: var(--faint); font-size: 10px; }
+.rows > .row.value > .line > .form { color: var(--mnd-faint); font-size: 10px; }
 .rows > .row.value > .line > select { flex: 0 0 6em; }
 .rows > .row.value > label > input { width: 100%; min-width: 0; box-sizing: border-box; }
 .rows > .row.add > .line > input { flex: 1 1 auto; min-width: 0; }
@@ -55,7 +55,7 @@
 .rows > .row.add > .line > select { flex: 0 0 8em; }
 .rows > .row > .line > .drop { flex: none; }
 /* What a row's answer means, said in full: a trait's description. */
-.rows > .row > .line > .about { flex: 1 1 auto; min-width: 0; color: var(--muted); font-size: 11px; }
+.rows > .row > .line > .about { flex: 1 1 auto; min-width: 0; color: var(--mnd-dim); font-size: 11px; }
 /* A row of chips, wrapping as they fill. */
 .rows > .row > .line > .picks {
   display: flex;
@@ -64,7 +64,7 @@
   gap: 4px;
   min-width: 0;
 }
-.rows > .empty { color: var(--faint); font-size: 11px; font-style: italic;
+.rows > .empty { color: var(--mnd-faint); font-size: 11px; font-style: italic;
                  margin: 0; padding: 4px 8px; }
 
 /* A ground, not a box, and it takes the whole answer column. */
@@ -78,7 +78,7 @@
   height: 22px;
   color: inherit;
   /* A 3% wash says type here. */
-  background: var(--band);
+  background: var(--mnd-fill);
   border: 1px solid transparent;
   border-radius: 2px;
   padding: 0 6px;
@@ -94,7 +94,7 @@
   padding: 3px 6px;
   border: 1px solid transparent;
   border-radius: 2px;
-  background: var(--band);
+  background: var(--mnd-fill);
   color: inherit;
   font: inherit;
   line-height: 1.45;
@@ -104,12 +104,12 @@
 /* Its label stands at its first line. */
 .rows > .row:has(> .line > textarea) { align-items: start; }
 .rows > .row:has(> .line > textarea) > label { padding-top: 4px; }
-.rows > .row > .line > textarea:hover { border-color: var(--divider); }
-.rows > .row > .line > textarea:focus { outline: none; border-color: var(--accent); }
+.rows > .row > .line > textarea:hover { border-color: var(--mnd-line); }
+.rows > .row > .line > textarea:focus { outline: none; border-color: var(--mnd-accent); }
 .rows > .row > .line > select:hover,
-.rows > .row > .line > input:hover { border-color: var(--divider); }
+.rows > .row > .line > input:hover { border-color: var(--mnd-line); }
 .rows > .row > .line > select:focus,
-.rows > .row > .line > input:focus { outline: none; border-color: var(--accent); }
+.rows > .row > .line > input:focus { outline: none; border-color: var(--mnd-accent); }
 .rows > .row > .line > select:disabled,
 .rows > .row > .line > input:disabled { opacity: 0.5; }
 
@@ -124,11 +124,11 @@
   padding: 0 4px;
   border: 1px solid transparent;
   border-radius: 2px;
-  background: var(--band);
+  background: var(--mnd-fill);
   color: inherit;
   font: inherit;
 }
-.contents-table td select:hover { border-color: var(--divider); }
+.contents-table td select:hover { border-color: var(--mnd-line); }
 
 /* The adding row: a name box and what it clashes with. */
 .contents-table td .adding { display: flex; align-items: center; gap: 6px; min-width: 0; }
@@ -140,27 +140,27 @@
   padding: 0 6px;
   border: 1px solid transparent;
   border-radius: 2px;
-  background: var(--band);
+  background: var(--mnd-fill);
   color: inherit;
   font: inherit;
 }
-.contents-table td .adding > input:focus { outline: none; border-color: var(--accent); }
-.contents-table td .adding > input:hover { border-color: var(--divider); }
+.contents-table td .adding > input:focus { outline: none; border-color: var(--mnd-accent); }
+.contents-table td .adding > input:hover { border-color: var(--mnd-line); }
 .contents-table td .adding > .warn { flex: none; color: var(--warn); font-size: 10px; }
 .contents-table td .drop {
   padding: 0 2px;
   border: none;
   background: none;
-  color: var(--muted);
+  color: var(--mnd-dim);
   cursor: pointer;
 }
-.contents-table td .drop:hover:not(:disabled) { color: var(--accent); }
+.contents-table td .drop:hover:not(:disabled) { color: var(--mnd-accent); }
 .contents-table td .drop:disabled { opacity: 0.35; cursor: default; }
-.contents-table td select:focus { outline: none; border-color: var(--accent); }
-.contents-table td select option { background: var(--surface); color: var(--text); }
+.contents-table td select:focus { outline: none; border-color: var(--mnd-accent); }
+.contents-table td select option { background: var(--mnd-surface); color: var(--mnd-ink); }
 
-.rows > .row > .line > .into { flex: none; color: var(--faint); font-size: 11px; }
-.rows > .row > .line > .alias { flex: none; color: var(--faint); font-size: 11px; }
+.rows > .row > .line > .into { flex: none; color: var(--mnd-faint); font-size: 11px; }
+.rows > .row > .line > .alias { flex: none; color: var(--mnd-faint); font-size: 11px; }
 
 /* A box, because it is a yes and a no. */
 .rows > .row > .line > .check {
@@ -169,14 +169,14 @@
   flex: none;
   white-space: nowrap;
   gap: 5px;
-  color: var(--muted);
+  color: var(--mnd-dim);
   font-size: 11px;
   cursor: pointer;
 }
 
-.rows > .row > .line > .check:hover { color: var(--text); }
+.rows > .row > .line > .check:hover { color: var(--mnd-ink); }
 
-.rows > .row > .line > .check input { margin: 0; accent-color: var(--accent); }
+.rows > .row > .line > .check input { margin: 0; accent-color: var(--mnd-accent); }
 
 /* Dead rather than refused: the tip says why. */
 .rows > .row > .line > .check[aria-disabled] { opacity: 0.4; cursor: not-allowed; }
@@ -192,21 +192,21 @@
 }
 .rows > .row > .line > .tags > .tag { display: inline-flex; align-items: center; gap: 3px; }
 /* A tag carried from the definition reads faint, and takes no click. */
-.rows > .row > .line > .tags > .tag.carried { color: var(--faint); border-style: dashed; }
-.rows > .row > .line > .tags > .tag.dropped { color: var(--faint); border-style: dashed; text-decoration: line-through; }
+.rows > .row > .line > .tags > .tag.carried { color: var(--mnd-faint); border-style: dashed; }
+.rows > .row > .line > .tags > .tag.dropped { color: var(--mnd-faint); border-style: dashed; text-decoration: line-through; }
 .rows > .row > .line > .tags > input {
   flex: 1 1 8ch;
   min-width: 8ch;
   box-sizing: border-box;
   height: 22px;
   color: inherit;
-  background: var(--band);
+  background: var(--mnd-fill);
   border: 1px solid transparent;
   border-radius: 2px;
   padding: 0 6px;
   font: inherit;
 }
-.rows > .row > .line > .tags > input:focus { outline: none; border-color: var(--accent); }
+.rows > .row > .line > .tags > input:focus { outline: none; border-color: var(--mnd-accent); }
 
 /* ── The card's and settings' keys, as a tab's filter rows are drawn: the key, its value at the
    right where a filter says its count; the lit one in the picked wash. Single-select. ── */
@@ -218,8 +218,8 @@
   line-height: 1.7;
 }
 /* A section's head: the keys under it are indented. */
-.yaml .section { display: block; margin-top: 6px; padding: 0 8px 3px; border-bottom: 1px solid var(--divider);
-                 color: var(--faint); font-size: 10px; text-transform: uppercase;
+.yaml .section { display: block; margin-top: 6px; padding: 0 8px 3px; border-bottom: 1px solid var(--mnd-line);
+                 color: var(--mnd-faint); font-size: 10px; text-transform: uppercase;
                  letter-spacing: 0.06em; }
 .yaml .pair {
   display: flex;
@@ -232,20 +232,20 @@
   outline: none;
 }
 /* A line under the pointer is one click from being lit. */
-.yaml .pair:hover { background: var(--hover); }
+.yaml .pair:hover { background: var(--mnd-raised); }
 .yaml .pair.lit,
 .yaml .pair.lit:hover {
-  color: var(--accent);
-  background: color-mix(in oklch, var(--accent) 18%, transparent);
+  color: var(--mnd-accent);
+  background: color-mix(in oklch, var(--mnd-accent) 18%, transparent);
 }
-.yaml .pair.lit > .key { color: var(--accent); font-weight: 600; }
+.yaml .pair.lit > .key { color: var(--mnd-accent); font-weight: 600; }
 /* The key, then its value at the right. */
-.yaml .pair > .key { flex: none; color: var(--text); }
+.yaml .pair > .key { flex: none; color: var(--mnd-ink); }
 /* One line a key: a value too long for the column ends in an ellipsis. */
-.yaml .pair > .value { min-width: 0; margin-left: auto; color: var(--muted); white-space: nowrap;
+.yaml .pair > .value { min-width: 0; margin-left: auto; color: var(--mnd-dim); white-space: nowrap;
                        overflow: hidden; text-overflow: ellipsis; }
 /* What is carried rather than said here reads faint. */
-.yaml .pair:not(.said) > .value { color: var(--faint); }
+.yaml .pair:not(.said) > .value { color: var(--mnd-faint); }
 /* A value that takes typing is underlined, so it reads as one before it is touched. */
 .yaml .pair > input {
   flex: 1 1 auto;
@@ -253,16 +253,16 @@
   text-align: right;
   padding: 0;
   border: 0;
-  border-bottom: 1px dotted var(--divider);
+  border-bottom: 1px dotted var(--mnd-line);
   background: none;
   color: inherit;
   font: inherit;
   cursor: text;
 }
 .yaml .pair > input { text-overflow: ellipsis; }
-.yaml .pair.lit > input { border-bottom-color: var(--accent); }
+.yaml .pair.lit > input { border-bottom-color: var(--mnd-accent); }
 .yaml .pair > input:focus { outline: none; border-bottom-style: solid; }
-.yaml input::placeholder { color: var(--faint); }
+.yaml input::placeholder { color: var(--mnd-faint); }
 /* A refusal is a comment after the value. */
 .yaml .pair > .warn { flex: none; color: var(--warn); font-size: inherit; }
 .yaml .pair > .warn::before { content: "# "; }
@@ -271,7 +271,7 @@
 .col.choices > .about {
   margin: 0;
   padding: 6px 8px;
-  color: var(--muted);
+  color: var(--mnd-dim);
   font-size: 11px;
   line-height: 1.5;
 }
@@ -282,7 +282,7 @@
   box-sizing: border-box;
   width: 100%;
   padding: 4px 6px;
-  border: 1px solid var(--divider);
+  border: 1px solid var(--mnd-line);
   border-radius: 2px;
   background: none;
   color: inherit;
@@ -291,13 +291,13 @@
   field-sizing: content;
   min-height: 3lh;
 }
-.col.choices > .whole > textarea:focus { outline: none; border-color: var(--accent); }
+.col.choices > .whole > textarea:focus { outline: none; border-color: var(--mnd-accent); }
 fieldset.asks { margin: 0; padding: 0; border: 0; min-width: 0; }
 .asks > .ask { display: flex; flex-direction: column; gap: 6px; padding: 6px 8px 8px; }
-.asks > .ask + .ask { border-top: 1px solid var(--divider); }
+.asks > .ask + .ask { border-top: 1px solid var(--mnd-line); }
 .asks > .ask > h6 {
   margin: 0;
-  color: var(--faint);
+  color: var(--mnd-faint);
   font-size: 9px;
   font-weight: normal;
   letter-spacing: 0.06em;
@@ -305,7 +305,7 @@ fieldset.asks { margin: 0; padding: 0; border: 0; min-width: 0; }
 }
 /* Chips gathered by where they live: the place, then its chips. */
 .asks .gathered { display: flex; flex-direction: column; gap: 3px; }
-.asks .gathered > .where { color: var(--faint); font-size: 10px; }
+.asks .gathered > .where { color: var(--mnd-faint); font-size: 10px; }
 .asks .chips { display: flex; flex-wrap: wrap; gap: 3px; }
 .asks .adding { display: flex; }
 .asks .adding > input {
@@ -316,11 +316,11 @@ fieldset.asks { margin: 0; padding: 0; border: 0; min-width: 0; }
   padding: 0 6px;
   border: 1px solid transparent;
   border-radius: 2px;
-  background: var(--band);
+  background: var(--mnd-fill);
   color: inherit;
   font: inherit;
 }
-.asks .adding > input:focus { outline: none; border-color: var(--accent); }
+.asks .adding > input:focus { outline: none; border-color: var(--mnd-accent); }
 .asks .adding > .warn { margin-left: 6px; color: var(--warn); font-size: 10px; }
 .col.choices > .verbs {
   flex-direction: row;
@@ -329,20 +329,20 @@ fieldset.asks { margin: 0; padding: 0; border: 0; min-width: 0; }
   flex-wrap: wrap;
   gap: 4px;
   padding: 8px;
-  border-top: 1px solid var(--divider);
+  border-top: 1px solid var(--mnd-line);
 }
-.asks > .empty { margin: 0; padding: 6px 8px; color: var(--faint); font-size: 11px; font-style: italic; }
+.asks > .empty { margin: 0; padding: 6px 8px; color: var(--mnd-faint); font-size: 11px; font-style: italic; }
 
 /* ── What a block holds as text, over the contents table ── */
 .content.text { padding: var(--pad) var(--pad) var(--stack); }
 .content.text > .read { padding: 4px 6px; border: 1px solid transparent; border-radius: 2px; cursor: text; }
-.content.text > .read:hover { border-color: var(--divider); }
-.content.text > .read:focus { outline: none; border-color: var(--accent); }
-.content.text > .read > .empty { margin: 0; color: var(--faint); font-style: italic; }
+.content.text > .read:hover { border-color: var(--mnd-line); }
+.content.text > .read:focus { outline: none; border-color: var(--mnd-accent); }
+.content.text > .read > .empty { margin: 0; color: var(--mnd-faint); font-style: italic; }
 .content.text > textarea { min-height: 10em; }
 
 /* The choices' head names its key in full, so it takes the width of its words. */
 .col.choices > .rail > h5 { width: auto; }
 /* A part of the drawing says no value: its key reads in ink where it says any setting. */
-.yaml .pair.part > .key { color: var(--faint); }
-.yaml .pair.part.said > .key { color: var(--text); }
+.yaml .pair.part > .key { color: var(--mnd-faint); }
+.yaml .pair.part.said > .key { color: var(--mnd-ink); }

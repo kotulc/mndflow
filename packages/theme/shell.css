@@ -1,6 +1,6 @@
 /* The shell: what a workspace is dressed in, and nothing that draws a model.
  *
- * The reset, the header, the optional `.app` grid, the one bar height, the crumbs, the strip
+ * The reset, the app bar's place, the optional `.app` grid, the one bar height, the crumbs, the strip
  * and the tray's frame — everything `WorkspaceHeader`, `TrayFrame` and `Crumbs` read. It is
  * `base.css`'s first import, so the app and every harness load it without naming it, and it
  * is the whole of `@mnd/kit/shell.css`, so a host that wants the chrome loads this and no
@@ -14,9 +14,9 @@ html, body, #root {
 }
 
 body {
-  background: var(--bg);
-  color: var(--text);
-  font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  background: var(--mnd-ground);
+  color: var(--mnd-ink);
+  font: var(--mnd-text-sm)/1.5 var(--mnd-font);
   overflow: hidden;
 }
 
@@ -30,9 +30,9 @@ button {
   cursor: pointer;
 }
 
-button:hover:not(:disabled) {
-  border-color: var(--border);
-  background: var(--hover);
+button:not(.mnd-tool):hover:not(:disabled) {
+  border-color: var(--mnd-line);
+  background: var(--mnd-raised);
 }
 
 button:disabled { opacity: 0.35; cursor: default; }
@@ -40,13 +40,13 @@ button:disabled { opacity: 0.35; cursor: default; }
 input {
   font: inherit;
   color: inherit;
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--mnd-surface);
+  border: 1px solid var(--mnd-line);
   border-radius: 3px;
   padding: 2px 6px;
 }
 
-input:focus { outline: none; border-color: var(--accent); }
+input:focus { outline: none; border-color: var(--mnd-accent); }
 
 /* ── The grid ── */
 
@@ -63,110 +63,32 @@ input:focus { outline: none; border-color: var(--accent); }
 .app[data-zone="explorer"] .explorer,
 .app[data-zone="canvas"] .stage,
 .app[data-zone="tray"] .tray {
-  outline: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--mnd-accent) 45%, transparent);
   outline-offset: -1px;
 }
 
-.app > header {
+/* **The app bar is the suite's** (`.mnd-appbar`, `mndmap/theme.css`), run compact: an editor's
+   bar is a tool row, not a site's masthead. */
+.app { --mnd-header: 40px; }
+.app > .mnd-appbar {
   grid-row: 1;
   grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 6px 10px;
-  /* The page's one strong rule, between the app and the work. */
-  border-bottom: 1px solid var(--border);
-  /* The page ground — the same step the explorer body shares. */
-  background: var(--bg);
   min-width: 0;
+  padding: 0 var(--mnd-space-3);
 }
 
-/* Identity yields under pressure; the tools never do. */
-.app > header .identity {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-}
+.mnd-appbar h1 { flex: none; margin: 0; font: inherit; }
+.mnd-appbar h1::before { content: "▚ "; color: var(--mnd-accent); }
 
-.app > header h1 {
-  flex: none;
-  margin: 0;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-}
-
-.app > header h1::before { content: "▚ "; color: var(--accent); }
-
-/* How much is under the session. */
-.app > header .where {
-  flex: none;
-  white-space: nowrap;
-  padding: 2px 4px;
-  border-color: transparent;
-  background: none;
-  color: var(--muted);
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  opacity: 0.55;
-}
-
-.app > header .where:hover { opacity: 1; color: var(--text); background: none; }
-
-.app > header .where.unsaved {
-  opacity: 1;
-  font-size: 11px;
-  font-weight: 600;
-  border-color: var(--error);
-  color: var(--error);
-}
-
-.app > header .where.unsaved:hover { background: var(--error); color: var(--on-loud); }
-
-.app > header .tools {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex: none;
-}
-
-/* One weight across the header. */
-.app > header .tools button { color: var(--muted); padding: 2px 6px; line-height: 1; }
-.app > header .tools button:hover:not(:disabled) { color: var(--text); }
-.app > header .tools button[aria-pressed="true"] {
-  color: var(--accent);
-  border-color: var(--accent);
-  background: var(--tint);
-}
-
-.app > header .tools select {
-  font: inherit;
-  font-size: 11px;
-  color: var(--muted);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 3px;
-  padding: 1px 4px;
-}
-
-/* Rare destructive acts read as words. */
-.app > header .tools button.word {
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
+/* How much is under the session: a quiet word that saves when pressed. */
+.mnd-identity > button.mnd-where { padding: 2px 4px; }
+.mnd-identity > button.mnd-where:hover { color: var(--mnd-ink); background: none; }
 
 /* The body row, below the header. */
 .app > .explorer, .app > main {
   grid-row: 2;
   /* The work begins here. */
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--mnd-line);
 }
 
 /* One line across the body row: the explorer's bar and the tray's own. */
@@ -179,8 +101,8 @@ input:focus { outline: none; border-color: var(--accent); }
   gap: 6px;
   min-height: var(--bar);
   padding: 0 8px;
-  border-bottom: 1px solid var(--divider);
-  background: var(--surface);
+  border-bottom: 1px solid var(--mnd-line);
+  background: var(--mnd-surface);
   min-width: 0;
   flex: none;
 }
@@ -223,7 +145,7 @@ input:focus { outline: none; border-color: var(--accent); }
   display: flex;
   align-items: center;
   overflow: hidden;
-  color: var(--muted);
+  color: var(--mnd-dim);
   /* The bar spans the canvas; only its steps take the pointer. */
   pointer-events: none;
 }
@@ -232,14 +154,14 @@ input:focus { outline: none; border-color: var(--accent); }
    the layer's own step gives up room last, to an ellipsis. */
 /* Each step on the canvas's ground, the steps touching, so the trail never reads over the
    drawing under it. */
-.crumbs > * { pointer-events: auto; padding-inline: 1px; background: var(--bg); }
+.crumbs > * { pointer-events: auto; padding-inline: 1px; background: var(--mnd-ground); }
 .crumbs > span { display: flex; align-items: center; flex-shrink: 0; min-width: 0; }
 .crumbs.tight > span:last-of-type { flex-shrink: 1; }
 .crumbs button { padding: 1px 4px; white-space: nowrap; min-width: 0; overflow: hidden;
                  text-overflow: ellipsis; }
-.crumbs button:hover { color: var(--accent); }
-.crumbs > span:last-of-type button { color: var(--text); }
-.crumbs b { color: var(--muted); font-weight: 400; white-space: pre; flex-shrink: 0; }
+.crumbs button:hover { color: var(--mnd-accent); }
+.crumbs > span:last-of-type button { color: var(--mnd-ink); }
+.crumbs b { color: var(--mnd-dim); font-weight: 400; white-space: pre; flex-shrink: 0; }
 .crumbs .up { margin-right: 4px; flex-shrink: 0; }
 
 /* One strip, and everything the app says goes to it. */
@@ -249,10 +171,10 @@ input:focus { outline: none; border-color: var(--accent); }
   gap: 10px;
   max-width: 80%;
   padding: 4px 10px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--mnd-line);
   border-radius: 3px;
-  background: var(--surface);
-  color: var(--text);
+  background: var(--mnd-surface);
+  color: var(--mnd-ink);
   box-shadow: 0 2px 10px rgb(0 0 0 / 0.25);
 }
 
@@ -266,8 +188,8 @@ input:focus { outline: none; border-color: var(--accent); }
   display: flex;
   flex-direction: column;
   min-height: 0;
-  border-top: 1px solid var(--border);
-  background: var(--surface);
+  border-top: 1px solid var(--mnd-line);
+  background: var(--mnd-surface);
 }
 
 .tray.open { height: 25%; }
@@ -285,9 +207,9 @@ input:focus { outline: none; border-color: var(--accent); }
   gap: 10px;
   min-height: var(--bar, 29px);
   padding: 0 8px 0 6px;
-  border-bottom: 1px solid var(--divider);
-  background: var(--surface);
-  color: var(--accent);
+  border-bottom: 1px solid var(--mnd-line);
+  background: var(--mnd-surface);
+  color: var(--mnd-accent);
   cursor: pointer;
 }
 
@@ -297,9 +219,9 @@ input:focus { outline: none; border-color: var(--accent); }
 .tray-context > .word {
   flex: none;
   padding: 0 5px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--mnd-line);
   border-radius: 3px;
-  color: var(--muted);
+  color: var(--mnd-dim);
   font-size: 10px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -307,12 +229,12 @@ input:focus { outline: none; border-color: var(--accent); }
 /* Bold in the body's ink, never the accent: the accent is the selected tab's. */
 .tray-context > .name {
   overflow: hidden;
-  color: var(--text);
+  color: var(--mnd-ink);
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.tray-context > .note { flex: none; color: var(--faint); font-size: 11px; font-style: italic; }
+.tray-context > .note { flex: none; color: var(--mnd-faint); font-size: 11px; font-style: italic; }
 
 /* **An element's identity row**: its colour edge, its name, its kind quieter after it, its role —
    a filled *definition* badge in its colour, or a quiet *use* — then its facts strip. **One line
@@ -325,9 +247,9 @@ input:focus { outline: none; border-color: var(--accent); }
   align-self: stretch;
   width: 3px;
   margin: 3px 0;
-  background: var(--card-edge, var(--line));
+  background: var(--card-edge, var(--mnd-line));
 }
-.tray-context > .kind { flex: none; color: var(--muted); font-size: 11px; }
+.tray-context > .kind { flex: none; color: var(--mnd-dim); font-size: 11px; }
 .tray-context > .role {
   flex: none;
   padding: 0 5px;
@@ -336,8 +258,8 @@ input:focus { outline: none; border-color: var(--accent); }
   line-height: 15px;
   letter-spacing: 0.04em;
 }
-.tray-context > .role.definition { background: var(--card-mark, var(--muted)); color: var(--on-loud); }
-.tray-context > .role.use { border: 1px solid var(--border); color: var(--muted); }
+.tray-context > .role.definition { background: var(--card-mark, var(--mnd-dim)); color: var(--on-loud); }
+.tray-context > .role.use { border: 1px solid var(--mnd-line); color: var(--mnd-dim); }
 .tray-context > .tray-facts { display: inline-flex; min-width: 0; overflow: hidden; }
 @container (width < 520px) {
   .tray-context { flex-wrap: nowrap; }
@@ -347,7 +269,7 @@ input:focus { outline: none; border-color: var(--accent); }
 }
 
 .tray-bar .holds {
-  color: var(--muted);
+  color: var(--mnd-dim);
   font-size: 11px;
   letter-spacing: 0.06em;
   flex: none;
@@ -364,11 +286,11 @@ input:focus { outline: none; border-color: var(--accent); }
   flex: none;
   display: flex;
   align-items: center;
-  color: var(--muted);
+  color: var(--mnd-dim);
   pointer-events: none;
 }
 
-.tray-bar:hover .tray-chevron { color: var(--accent); }
+.tray-bar:hover .tray-chevron { color: var(--mnd-accent); }
 
 .tray-tools button {
   width: 22px;
@@ -376,13 +298,13 @@ input:focus { outline: none; border-color: var(--accent); }
   padding: 0;
   border: none;
   background: none;
-  color: var(--muted);
+  color: var(--mnd-dim);
   font: inherit;
   cursor: pointer;
 }
 
-.tray-tools button:hover { color: var(--accent); }
-.tray-tools button.on { color: var(--accent); }
+.tray-tools button:hover { color: var(--mnd-accent); }
+.tray-tools button.on { color: var(--mnd-accent); }
 
 /* The body scrolls down, never sideways, and its tabs lay out by its width. A gutter each side
    holds what is under the tabs off the explorer; the tabs themselves span
@@ -395,14 +317,14 @@ input:focus { outline: none; border-color: var(--accent); }
   overflow: hidden;
   flex: 1;
   padding-inline: 10px;
-  background: var(--bg);
+  background: var(--mnd-ground);
 }
 
 /* The body scrolls rather than pushing content out of reach. */
 .tray.open .tray-body { overflow: auto; }
 
 /* **The tray's foot** (the player, 2026-11-22): held under the body on every tab. */
-.tray-foot { flex: none; border-top: 1px solid var(--divider); background: var(--surface); }
+.tray-foot { flex: none; border-top: 1px solid var(--mnd-line); background: var(--mnd-surface); }
 
 /* Tabs on the body's own ground. */
 .tray-tabs {
@@ -416,8 +338,8 @@ input:focus { outline: none; border-color: var(--accent); }
   /* Back out through the body's gutter, so the strip reaches both edges. */
   margin-inline: -10px;
   padding: 4px 10px 0;
-  border-bottom: 1px solid var(--divider);
-  background: var(--bg);
+  border-bottom: 1px solid var(--mnd-line);
+  background: var(--mnd-ground);
 }
 
 .tray-tabs > button {
@@ -427,19 +349,19 @@ input:focus { outline: none; border-color: var(--accent); }
   border-bottom: none;
   border-radius: 3px 3px 0 0;
   background: none;
-  color: var(--muted);
+  color: var(--mnd-dim);
   font: inherit;
   cursor: pointer;
 }
 
-.tray-tabs > button:hover:not(:disabled) { color: var(--text); }
+.tray-tabs > button:hover:not(:disabled) { color: var(--mnd-ink); }
 /* A tab that does not apply here: faint, inert, never hidden. */
-.tray-tabs > button.off { color: color-mix(in oklab, var(--muted) 45%, transparent); cursor: default; }
+.tray-tabs > button.off { color: color-mix(in oklab, var(--mnd-dim) 45%, transparent); cursor: default; }
 .tray-tabs > button.on {
   padding-bottom: 3px;
-  border-color: var(--divider);
-  background: var(--bg);
-  color: var(--accent);
+  border-color: var(--mnd-line);
+  background: var(--mnd-ground);
+  color: var(--mnd-accent);
 }
 
 /* One gap under the tabs, whichever tab is open. */
@@ -449,16 +371,16 @@ input:focus { outline: none; border-color: var(--accent); }
 .tab-tools { display: flex; align-items: center; gap: 4px; margin-left: auto; padding-bottom: 3px; }
 .tab-tools > .reset {
   padding: 1px 7px;
-  border: 1px solid var(--divider);
+  border: 1px solid var(--mnd-line);
   border-radius: 2px;
   background: none;
-  color: var(--muted);
+  color: var(--mnd-dim);
   font: inherit;
   font-size: 10px;
   cursor: pointer;
 }
-.tab-tools > .reset:hover:not(:disabled) { color: var(--accent); border-color: var(--accent); }
-.tab-tools > .reset.on { color: var(--accent); border-color: var(--accent); }
+.tab-tools > .reset:hover:not(:disabled) { color: var(--mnd-accent); border-color: var(--mnd-accent); }
+.tab-tools > .reset.on { color: var(--mnd-accent); border-color: var(--mnd-accent); }
 .tab-tools > .reset:disabled { opacity: 0.35; cursor: default; }
 
 /* **The tray beside a landscape canvas** (2026-11-08): open, it sits right of the stage rather than
@@ -468,6 +390,6 @@ input:focus { outline: none; border-color: var(--accent); }
   width: min(36%, 440px);
   height: auto;
   border-top: none;
-  border-left: 1px solid var(--border);
+  border-left: 1px solid var(--mnd-line);
 }
 .app > main.side > .tray.open.big { width: 100%; }

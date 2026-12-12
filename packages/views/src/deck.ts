@@ -2,7 +2,7 @@
  *  every node and line at the place this projection gave it, so the player draws it as given.
  *  The format is mndmap's (its docs/format.md); the vocabulary its keys name is `glyphs`. */
 
-import { diagram_kind, path, presentations_of, shown_name, type Graph, type Id,
+import { chain_of, diagram_kind, path, presentations_of, shown_name, type Graph, type Id,
          type Stop } from "@mnd/core";
 import { box_of, FRAME, heads, type BoxNode, type Scene } from "./scene";
 import { at_seat } from "./seat";
@@ -19,7 +19,7 @@ export type DeckNode = { id: Id; label: string; role?: string; kind?: string; ic
 /** One line, routed: its run and where its name sits. `id` is `from->to`, or `from->to: label`
  *  where a pair has more than one line. */
 export type DeckEdge = { id: string; from: Id; to: Id; label?: string; type?: string;
-                         heads: [string, string]; dash?: string; hue?: number;
+                         heads: [string, string]; dash?: string; hue?: number; flow?: boolean;
                          points: [number, number][]; label_at?: [number, number] };
 
 /** The drawing, and which deck line each relation drew as (a line standing for several says
@@ -77,8 +77,9 @@ function node_of(node: BoxNode, boxes: readonly { id: Id; a: Box }[]): DeckNode 
 }
 
 /** **Every node and line of a scene, as laid out.** Lines are routed as the canvas routes them
- *  (`laid_line`); a line whose ends are not drawn is left out. */
-export function drawing_of(graph: Graph, scene: Scene): Drawing {
+ *  (`laid_line`); a line whose ends are not drawn is left out. On a dataflow (`flow`) every line
+ *  carries data, so the player sends a datum along it. */
+export function drawing_of(graph: Graph, scene: Scene, flow = false): Drawing {
   const runs = routes_of(scene);
   const pairs = new Map<string, number>();
   for (const e of scene.edges) pairs.set(`${e.source}->${e.target}`,
@@ -99,7 +100,7 @@ export function drawing_of(graph: Graph, scene: Scene): Drawing {
               from: e.source, to: e.target, ...(label ? { label } : {}),
               ...(type ? { type: shown_name(graph, type) } : {}),
               heads: [end.from, end.to], ...(dash && dash !== "solid" ? { dash } : {}),
-              ...(hue !== undefined ? { hue } : {}),
+              ...(hue !== undefined ? { hue } : {}), ...(flow ? { flow } : {}),
               points: laid.run.map((p) => [round(p.x), round(p.y)]),
               ...(laid.middle ? { label_at: [round(laid.box.x + laid.box.w / 2),
                                              round(laid.box.y + laid.box.h / 2)] } : {}) }];
@@ -146,10 +147,12 @@ function lit(graph: Graph, step: NonNullable<Stop["steps"]>[number], drawing: Dr
  *  boxes open — laid out and routed as the app does; a build per step; its `fit` the focus. */
 async function slide_of(graph: Graph, model: Id, stop: Stop): Promise<Slide> {
   const on = stop.show ?? model;
-  const scene = diagram_kind(graph, on)
+  const kind = diagram_kind(graph, on);
+  const scene = kind
     ? await layer_scene(graph, on, "internal")
     : layer_map(graph, on, stop.open ?? opened(graph, on, model));
-  const drawing = drawing_of(graph, scene);
+  const flow = !!kind && chain_of(graph, kind).some((d) => d.id === "dataflow");
+  const drawing = drawing_of(graph, scene, flow);
   const builds = (stop.steps ?? []).map((t) => ({ mark: lit(graph, t, drawing), text: t.text }));
   const focus = (stop.fit ?? []).map((id) => drawn_as(graph, id, drawing))
     .filter((x): x is Id => !!x);

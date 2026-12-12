@@ -22,9 +22,9 @@ import { current_of, usePresent } from "./present";
 import { Played } from "./Played";
 import { browser_files, browser_net } from "./ports";
 
-/** The three looks, each with the mark it wears. */
+/** The three looks, each with the mark it wears: the suite's themes (`mndmap/theme.css`). */
 const THEMES = [
-  { name: "retro", icon: "theme_retro" },
+  { name: "neo", icon: "theme_retro" },
   { name: "modern", icon: "theme_modern" },
   { name: "light", icon: "theme_light" },
 ] as const;
@@ -57,7 +57,7 @@ export function App({ storage, boot, opening }: {
   const [offered, set_offered] = useState<readonly Offered[]>([]);
   useEffect(() => { void s.listing().then(set_offered); }, [s]);
   const [theme, set_theme] = useState<string>(
-    () => localStorage.getItem("mnd.theme") ?? boot?.theme ?? "retro");
+    () => localStorage.getItem("mnd.theme") ?? boot?.theme ?? "neo");
   const look = THEMES.find((t) => t.name === theme) ?? THEMES[0];
   const next_look = THEMES[(THEMES.indexOf(look) + 1) % THEMES.length]!;
   /** The tray — open, its tab, what it holds — and how the drawing looks: chrome the shell
@@ -103,7 +103,7 @@ export function App({ storage, boot, opening }: {
     return () => window.removeEventListener("mnd:full", full);
   }, [s]);
   useEffect(() => {
-    document.documentElement.dataset["theme"] = theme;
+    document.documentElement.dataset["theme"] = look.name;
     localStorage.setItem("mnd.theme", theme);
   }, [theme]);
 
@@ -606,29 +606,29 @@ export function App({ storage, boot, opening }: {
     <div className="app" {...zones.bind}>
       <WorkspaceHeader brand="mndflow"
         where={
-          <button className="where" title="This session is kept in the browser. Export a snapshot to keep a copy elsewhere."
+          <button className="mnd-where" title="This session is kept in the browser. Export a snapshot to keep a copy elsewhere."
                   onClick={() => void s.save()}>
             {graph.blocks[graph.root]?.name ?? graph.root} · {Object.values(graph.blocks)
               .filter((b) => !b.def && b.parent).length} blocks · {s.log().length} steps
           </button>
         }>
-          <button title="undo" onClick={() => s.undo()}><Icon name="undo" /></button>
-          <button title="redo" onClick={() => s.redo()}><Icon name="redo" /></button>
-          <button title="export the workspace" onClick={() => void s.save()}>
+          <button className="mnd-tool" title="undo" onClick={() => s.undo()}><Icon name="undo" /></button>
+          <button className="mnd-tool" title="redo" onClick={() => s.redo()}><Icon name="redo" /></button>
+          <button className="mnd-tool" title="export the workspace" onClick={() => void s.save()}>
             <Icon name="export_workspace" />
           </button>
-          <button title="import a workspace" onClick={() => void load()}>
+          <button className="mnd-tool" title="import a workspace" onClick={() => void load()}>
             <Icon name="import_file" />
           </button>
-          <button title="import a source folder: a folder of markdown cards and the definitions they name"
+          <button className="mnd-tool" title="import a source folder: a folder of markdown cards and the definitions they name"
                   onClick={() => void gather()}>
             <Icon name="add_folder" />
           </button>
           {/* The one control that cannot be undone, so it asks first. */}
-          <button title="start a new workspace" onClick={() => {
+          <button className="mnd-tool" title="start a new workspace" onClick={() => {
             if (confirm("Start a new workspace? This session is replaced, and it cannot be undone. Export first to keep a copy.")) s.reset();
           }}><Icon name="remove" /></button>
-          <button title={`theme: ${theme} — click for ${next_look.name}`}
+          <button className="mnd-tool" title={`theme: ${theme} — click for ${next_look.name}`}
                   onClick={() => set_theme(next_look.name)}>
             <Icon name={look.icon} />
           </button>

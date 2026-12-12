@@ -3,7 +3,7 @@
 
 workspace: /samples/example.json
 catalogue: /packages/index.json
-theme: retro
+theme: neo
 tray: open
 display:
   lattice: true

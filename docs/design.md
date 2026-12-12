@@ -555,6 +555,7 @@ Most rules below are one of these applied.
 - **packages are organised with care** (the user, 2026-12-07): `base` holds only the most fundamental cards and definitions, as they are now; every other kind lives in a package for its use case (`code`, `services`, and `data`: what a system keeps outside itself — `database`, `document`, `file`, `queue` — each extending `external`; built 2026-12-12). A system's own store or queue stays its own kind (`services.database`, `services.queue` are components inside it), never an external
 - **mndflow holds the vocabulary** (the user, 2026-12-07): kinds, icons, colours and relation styles live in mndflow's packages; mndmap and mndsite read them, never keep their own
 - **mndflow lays out, mndmap plays** (the user, 2026-12-07): mndflow generates and lays out diagrams and writes mndmap's deck format (positions, sizes and routed lines given); the app embeds mndmap's player for presentations
+- **One look across the suite** (mndmap's tasking, 2026-12-12): mndflow takes `mndmap/theme.css` — the `--mnd-*` tokens, the app bar, the card anatomy — and keeps only its modelling language (the ramp's families, routes, walls, weights) mixed from them; themes `neo`, `modern`, `light`
 
 
 ## Open

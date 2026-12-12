@@ -7,32 +7,32 @@
   stroke-width: 1.5;
   opacity: 1;
 }
-.mnd-flow .mnd-wire.picked .react-flow__edge-path { stroke: var(--accent); }
+.mnd-flow .mnd-wire.picked .react-flow__edge-path { stroke: var(--mnd-accent); }
 .mnd-flow .react-flow__arrowhead * { fill: var(--route-head); stroke: none; }
-.mnd-flow .react-flow__edge:has(.mnd-wire.picked) .react-flow__arrowhead * { fill: var(--accent); }
+.mnd-flow .react-flow__edge:has(.mnd-wire.picked) .react-flow__arrowhead * { fill: var(--mnd-accent); }
 
 /* A relationship's name, set as real text so it takes the ramp's type. */
 .mnd-wire-name {
   position: absolute;
   padding: 0 5px;
   border-radius: 2px;
-  background: var(--bg);
-  color: var(--muted);
+  background: var(--mnd-ground);
+  color: var(--mnd-dim);
   font-size: calc(10px * var(--laid-k, 1));
   line-height: 1.5;
   white-space: nowrap;
   pointer-events: all;
   cursor: text;
 }
-.mnd-wire-name:hover { color: var(--text); }
+.mnd-wire-name:hover { color: var(--mnd-ink); }
 /* How many lines it stands for, after its name: quieter, and never edited with it. */
-.mnd-wire-times { margin-left: 4px; color: var(--faint); cursor: default; }
+.mnd-wire-times { margin-left: 4px; color: var(--mnd-faint); cursor: default; }
 
 /* What an end means, beside it: its role and multiplicity, quieter than the name. */
 .mnd-wire-end {
   position: absolute;
   padding: 0 2px;
-  color: var(--muted);
+  color: var(--mnd-dim);
   font-size: calc(9px * var(--laid-k, 1));
   line-height: 1.3;
   white-space: nowrap;
@@ -43,8 +43,8 @@
 .mnd-flow .mnd-wire.hot .react-flow__edge-path { stroke-width: 2.5; }
 
 /* The cross saying an end cannot be reached: the run's own stroke, half a unit in. */
-.mnd-wire-cross { fill: none; stroke: var(--card-line, var(--muted)); stroke-width: 1.25; }
-.mnd-wire-name.picked { color: var(--accent); }
+.mnd-wire-cross { fill: none; stroke: var(--card-line, var(--mnd-dim)); stroke-width: 1.25; }
+.mnd-wire-name.picked { color: var(--mnd-accent); }
 
 /* A plain run; direction draws as a head, never a different stroke. */
 .mnd-flow .react-flow__edge.line .react-flow__edge-path {
@@ -83,32 +83,32 @@
 }
 .mnd-wire-core {
   fill: none;
-  stroke: var(--bg);
+  stroke: var(--mnd-ground);
   stroke-width: var(--card-border-width, var(--weight-thin));
 }
 
 /* Selection still wins. A run somebody picked reads as picked whatever its vocabulary painted it. */
 .mnd-flow .mnd-wire.picked .react-flow__edge-path {
-  stroke: var(--accent);
+  stroke: var(--mnd-accent);
 }
 
 /* Handles show only while a connection is being made. */
 .mnd-flow .react-flow__handle {
   width: 7px;
   height: 7px;
-  border: 1px solid var(--accent);
-  background: var(--surface);
+  border: 1px solid var(--mnd-accent);
+  background: var(--mnd-surface);
   opacity: 0;
   transition: opacity 120ms ease;
 }
 .mnd-flow .react-flow__node:hover .react-flow__handle,
 .mnd-flow.react-flow__container--connecting .react-flow__handle { opacity: 1; }
-.mnd-flow .react-flow__connectionline path { stroke: var(--accent); stroke-dasharray: 4 3; }
+.mnd-flow .react-flow__connectionline path { stroke: var(--mnd-accent); stroke-dasharray: 4 3; }
 
 /* What a sweep has covered so far. */
 .mnd-flow .react-flow__selection {
-  background: color-mix(in oklch, var(--accent) 10%, transparent);
-  border: 1px dashed var(--accent);
+  background: color-mix(in oklch, var(--mnd-accent) 10%, transparent);
+  border: 1px dashed var(--mnd-accent);
 }
 
 /* What a sweep leaves behind takes no pointer. */
@@ -135,8 +135,8 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  border: 1px solid var(--accent);
-  background: var(--surface);
+  border: 1px solid var(--mnd-accent);
+  background: var(--mnd-surface);
   pointer-events: none;
   /* Above every node, since nodes carry their own depth. */
   z-index: 5;
@@ -160,10 +160,10 @@
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  border: 1px solid var(--accent);
-  background: var(--surface);
+  border: 1px solid var(--mnd-accent);
+  background: var(--mnd-surface);
 }
-.mnd-anchor:hover::after, .mnd-anchor.held::after { background: var(--accent); }
+.mnd-anchor:hover::after, .mnd-anchor.held::after { background: var(--mnd-accent); }
 /* Wide enough to find, and it says so before you are on the dot. */
 .mnd-anchor:hover::after { transform: scale(1.25); }
 .mnd-anchor.held { cursor: grabbing; }
@@ -196,15 +196,15 @@
 }
 
 /* ── What the pointer is over ── */
-.mnd-seat:hover { border-color: var(--accent); background: var(--tint); }
+.mnd-seat:hover { border-color: var(--mnd-accent); background: var(--mnd-wash); }
 
 /* A line answers the pointer like everything else, and says so. */
 .mnd-flow .react-flow__edge { cursor: pointer; }
 .mnd-flow .react-flow__edge:hover .react-flow__edge-path,
 .mnd-flow .mnd-wire.picked .react-flow__edge-path {
-  stroke: var(--accent);
+  stroke: var(--mnd-accent);
   stroke-width: 2.5;
   opacity: 1;
 }
-.mnd-flow .react-flow__edge:hover .mnd-wire-name { color: var(--accent); }
+.mnd-flow .react-flow__edge:hover .mnd-wire-name { color: var(--mnd-accent); }
 

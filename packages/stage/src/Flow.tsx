@@ -322,7 +322,7 @@ function Canvas(props: FlowViewProps) {
       {said ? <Panel position="top-center" className="strip">{said}</Panel> : null}
       {/* An open button on the one picked card. */}
       {chrome && only ? (
-        <NodeToolbar nodeId={only} isVisible position={Position.Top} className="mnd-tools">
+        <NodeToolbar nodeId={only} isVisible position={Position.Top} className="mnd-node-tools">
           <button type="button" title="open this layer" onClick={() => tell(only, 2)}>
             open
           </button>

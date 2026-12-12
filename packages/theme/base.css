@@ -10,9 +10,9 @@
 .mnd-naming {
   outline: none;
   min-width: 2em;
-  color: var(--text);
-  background: var(--bg);
-  box-shadow: 0 0 0 1px var(--accent);
+  color: var(--mnd-ink);
+  background: var(--mnd-ground);
+  box-shadow: 0 0 0 1px var(--mnd-accent);
   border-radius: 2px;
   cursor: text;
   user-select: text;
@@ -24,4 +24,4 @@
 }
 .mnd-naming::-webkit-scrollbar { display: none; }
 /* The selection takes the accent. */
-.mnd-naming::selection { background: var(--accent); color: var(--bg); }
+.mnd-naming::selection { background: var(--mnd-accent); color: var(--mnd-ground); }

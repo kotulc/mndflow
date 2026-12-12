@@ -81,6 +81,7 @@ const svg = draw_svg(project(back, layer, {}));
 
 ```tsx
 import { Viewer } from "@mnd/kit/react";
+import "mndmap/theme.css";   // the suite's tokens; without it the drawing falls back to neo
 import "@mnd/kit/react.css";
 
 <Viewer graph={graph} layer={layer} />   // click highlights, double-click walks
@@ -186,7 +187,7 @@ import "@mnd/kit/shell.css";
 </div>
 ```
 
-**The dressing mndflow wears, with nothing of mndflow's in it.** `WorkspaceHeader` is identity on the left and tools on the right; `TrayFrame` is the collapsible bar, the tab strip and a body slot; neither names a graph. `shell.css` is the reset, the `.app` grid, the header, the bar height the panels share, the crumbs and the tray's frame — a host takes all of it or none, and `react.css` never carries it, because a drawing embedded in someone else's page must not restyle that page's `body`.
+**The dressing mndflow wears, with nothing of mndflow's in it.** `WorkspaceHeader` is the suite's app bar (`mndmap/theme.css` `.mnd-appbar`), identity on the left and tools on the right; `TrayFrame` is the collapsible bar, the tab strip and a body slot; neither names a graph. `shell.css` is the reset, the `.app` grid, the header, the bar height the panels share, the crumbs and the tray's frame — a host takes all of it or none, and `react.css` never carries it, because a drawing embedded in someone else's page must not restyle that page's `body`.
 
 `@mnd/kit/shell` is its own entry so a host that wants only a drawing resolves none of this. The same names are also reachable from `@mnd/kit/react`, so a host that already has that entry need not add another.
 

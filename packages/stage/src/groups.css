@@ -27,13 +27,13 @@
   /* **A group is a panel, no rim**: its ground and its name gather its members. */
   border: 1px solid transparent;
   border-radius: 4px;
-  background: color-mix(in oklch, var(--muted) 6%, transparent);
+  background: color-mix(in oklch, var(--mnd-dim) 6%, transparent);
   background-clip: padding-box;
-  color: var(--muted);
+  color: var(--mnd-dim);
 }
 /* A folder or block a view flattens: a solid rim, so it never reads as a group somebody made. */
 .mnd-group.flat {
-  border-color: color-mix(in oklch, var(--muted) 48%, transparent);
+  border-color: color-mix(in oklch, var(--mnd-dim) 48%, transparent);
 }
 /* The inside is for what the band holds. */
 .mnd-group:not(.gridded) {
@@ -45,21 +45,21 @@
 }
 .mnd-group:not(.gridded):active .mnd-brim > span { cursor: grabbing; }
 .mnd-group:not(.gridded):has(.mnd-brim > span:hover) {
-  border-color: var(--accent);
-  background: color-mix(in oklch, var(--accent) 5%, transparent);
+  border-color: var(--mnd-accent);
+  background: color-mix(in oklch, var(--mnd-accent) 5%, transparent);
   background-clip: padding-box;
-  box-shadow: 0 0 0 1px color-mix(in oklch, var(--accent) 55%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--mnd-accent) 55%, transparent);
 }
 /* A picked band must read at a glance. */
 .mnd-group:not(.gridded).picked {
   border-style: solid;
-  border-color: var(--accent);
-  background: color-mix(in oklch, var(--accent) 6%, transparent);
+  border-color: var(--mnd-accent);
+  background: color-mix(in oklch, var(--mnd-accent) 6%, transparent);
   background-clip: padding-box;
   box-shadow: var(--pick-ring);
 }
 .mnd-group-shell:not(.gridded):has(.mnd-group.picked) .mnd-group-name {
-  color: var(--accent);
+  color: var(--mnd-accent);
   font-weight: 600;
 }
 /* The group name floats above the frame — bands and grids alike — so it is never clipped by cells
@@ -79,7 +79,7 @@
   gap: 1ch;
   margin-bottom: 4px;
   padding: 0 6px;
-  background: var(--bg);
+  background: var(--mnd-ground);
   font-size: 11px;
   line-height: 1.2;
   white-space: nowrap;
@@ -92,7 +92,7 @@
   pointer-events: auto;
 }
 /* A holder's handle, quiet beside its name. */
-.mnd-group-alias { color: var(--muted); }
+.mnd-group-alias { color: var(--mnd-dim); }
 
 /* ---------------------------------------------------------------- the grid */
 
@@ -118,7 +118,7 @@
   pointer-events: none;
 }
 .mnd-group.gridded:hover > .mnd-group-edge,
-.mnd-group.gridded.picked > .mnd-group-edge { border-color: var(--accent); }
+.mnd-group.gridded.picked > .mnd-group-edge { border-color: var(--mnd-accent); }
 
 /* An opened grid is the room: its edge is the wall, the guides show inside, and outside is dimmed
    as round any room. */
@@ -131,14 +131,14 @@
 /* The lattice and its gutter tabs sit over the dimmed outside, not under it. */
 .mnd-group.room > .mnd-grid-cells { z-index: 1; }
 
-.mnd-group-shell.room > .mnd-group-title { color: var(--muted); }
+.mnd-group-shell.room > .mnd-group-title { color: var(--mnd-dim); }
 
 /* Opened, a cell shows it is a target: a wash and an edge on hover, and a mark where it is
    empty. A lit line is every cell its gutter tab points at. */
 .mnd-group.room .mnd-grid-cell:hover,
 .mnd-group.room .mnd-grid-cell.lit {
-  border-color: color-mix(in oklch, var(--accent) 55%, transparent);
-  background: color-mix(in oklch, var(--accent) 7%, transparent);
+  border-color: color-mix(in oklch, var(--mnd-accent) 55%, transparent);
+  background: color-mix(in oklch, var(--mnd-accent) 7%, transparent);
 }
 .mnd-group.room .mnd-grid-cell:not(.seated):not([data-way]):not(:has(> .mnd-grid-value)):hover::after {
   content: "+";
@@ -146,7 +146,7 @@
   inset: 0;
   display: grid;
   place-items: center;
-  color: color-mix(in oklch, var(--accent) 70%, transparent);
+  color: color-mix(in oklch, var(--mnd-accent) 70%, transparent);
   font-size: 20px;
   pointer-events: none;
 }
@@ -156,7 +156,7 @@
   position: absolute;
   right: 3px;
   bottom: 1px;
-  color: color-mix(in oklch, var(--muted) 55%, transparent);
+  color: color-mix(in oklch, var(--mnd-dim) 55%, transparent);
   font-size: 9px;
   line-height: 1;
   pointer-events: none;
@@ -172,7 +172,7 @@
   justify-content: center;
   padding: 2px 4px;
   overflow: hidden;
-  color: var(--text);
+  color: var(--mnd-ink);
   font-size: 11px;
   line-height: 1.2;
   text-align: center;
@@ -181,29 +181,29 @@
 }
 .mnd-grid-cell.upright > .mnd-grid-label { writing-mode: vertical-rl; transform: rotate(180deg); }
 .mnd-grid-cell:not(.header) > .mnd-grid-label { align-items: flex-start; justify-content: flex-start;
-                                                color: var(--muted); }
+                                                color: var(--mnd-dim); }
 /* A column's letter sits in the middle of its header. */
 .mnd-grid-cell[data-way="col"] > .mnd-grid-index { left: 0; right: 0; text-align: center; }
 .mnd-group.room .mnd-grid-cell[data-way] { cursor: context-menu; }
 .mnd-grid-line.row { left: -22px; width: 18px; }
 .mnd-grid-line.col { top: -22px; height: 18px; }
 .mnd-grid-line:hover {
-  border-color: var(--accent);
-  background: color-mix(in oklch, var(--accent) 12%, var(--surface));
-  color: var(--text);
+  border-color: var(--mnd-accent);
+  background: color-mix(in oklch, var(--mnd-accent) 12%, var(--mnd-surface));
+  color: var(--mnd-ink);
 }
 .mnd-flow.frameless .mnd-group.room > .mnd-group-edge { box-shadow: none; }
 
 /* A grid inside another group is still a boundary, not a top-level frame. */
 .mnd-group.member.gridded > .mnd-group-edge {
   border-style: dashed;
-  border-color: color-mix(in oklch, var(--muted) 48%, transparent);
-  background: color-mix(in oklch, var(--muted) 1.5%, transparent);
+  border-color: color-mix(in oklch, var(--mnd-dim) 48%, transparent);
+  background: color-mix(in oklch, var(--mnd-dim) 1.5%, transparent);
 }
 .mnd-group.member.gridded:hover > .mnd-group-edge,
 .mnd-group.member.gridded.picked > .mnd-group-edge {
-  border-color: color-mix(in oklch, var(--accent) 42%, transparent);
-  background: color-mix(in oklch, var(--accent) 2.5%, transparent);
+  border-color: color-mix(in oklch, var(--mnd-accent) 42%, transparent);
+  background: color-mix(in oklch, var(--mnd-accent) 2.5%, transparent);
 }
 
 /* One cell, behind what sits in it, with a pointer of its own. */
@@ -217,18 +217,18 @@
 
 /* A header cell keeps the same faint edge as every other cell, and lets the guides through. */
 .mnd-grid-cell.header {
-  background: color-mix(in oklch, color-mix(in oklch, var(--card-line) 5%, var(--surface)) 72%,
+  background: color-mix(in oklch, color-mix(in oklch, var(--card-line) 5%, var(--mnd-surface)) 72%,
                         transparent);
 }
 .mnd-grid-cell.header:hover {
-  background: color-mix(in oklch, var(--accent) 7%, var(--surface));
+  background: color-mix(in oklch, var(--mnd-accent) 7%, var(--mnd-surface));
 }
 
 /* A header allocating a block definition reads as a block: a card's edge inside its cell. */
 .mnd-grid-cell.allocated {
   border: 1px solid var(--card-line);
   border-radius: 3px;
-  background: color-mix(in oklch, var(--card-line) 10%, var(--surface));
+  background: color-mix(in oklch, var(--card-line) 10%, var(--mnd-surface));
 }
 
 /* The key column's header wears a key, in its corner. */
@@ -236,7 +236,7 @@
   position: absolute;
   top: 3px;
   right: 3px;
-  color: var(--muted);
+  color: var(--mnd-dim);
 }
 
 /* What a cell says where no block sits in it: two lines at most, cut off after. */
@@ -272,13 +272,13 @@
 }
 
 .mnd-grid-cell:hover {
-  background: color-mix(in oklch, var(--accent) 8%, transparent);
+  background: color-mix(in oklch, var(--mnd-accent) 8%, transparent);
 }
 
 /* A picked cell takes the accent. */
 .mnd-grid-cell.picked {
-  background: color-mix(in oklch, var(--accent) 16%, transparent);
-  border-color: var(--accent);
+  background: color-mix(in oklch, var(--mnd-accent) 16%, transparent);
+  border-color: var(--mnd-accent);
 }
 
 /* A grid is taken hold of and renamed by its name. */
@@ -298,13 +298,13 @@
 
 /* The grid a right drag is about to make: its cells, and how many. */
 .mnd-drawn-rule {
-  stroke: color-mix(in oklch, var(--accent) 45%, transparent);
+  stroke: color-mix(in oklch, var(--mnd-accent) 45%, transparent);
   stroke-width: 1;
   fill: none;
   vector-effect: non-scaling-stroke;
 }
 .mnd-drawn-count {
-  fill: var(--accent);
+  fill: var(--mnd-accent);
   font-size: 11px;
   font-family: inherit;
 }
@@ -320,12 +320,12 @@
 .mnd-group.region {
   border: none;
   border-radius: 2px;
-  background: linear-gradient(color-mix(in oklch, var(--muted) 45%, transparent),
-                              color-mix(in oklch, var(--muted) 45%, transparent))
+  background: linear-gradient(color-mix(in oklch, var(--mnd-dim) 45%, transparent),
+                              color-mix(in oklch, var(--mnd-dim) 45%, transparent))
               0 24px / 100% calc(1px / var(--zoom, 1)) no-repeat;
 }
 .mnd-group.region.picked {
-  background: color-mix(in oklch, var(--accent) 6%, transparent);
+  background: color-mix(in oklch, var(--mnd-accent) 6%, transparent);
   box-shadow: var(--pick-ring);
 }
 .mnd-group-shell:has(.mnd-group.region) > .mnd-group-title {

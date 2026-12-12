@@ -14,7 +14,7 @@ import { box_of, type Scene } from "./scene";
 export type Scale = { view: string; nodes: number; chips: number; budget: number; small: number;
                       cut: number; unnamed: number; stuck: number; ms: number };
 
-/** A name's width per pixel of its size, and the chip's padding beside it (theme `.mnd-chip`). */
+/** A name's width per pixel of its size, and the chip's padding beside it (theme `.mnd-map-chip`). */
 const CHAR = 0.6;
 const SIDE = 26;
 

@@ -6,6 +6,7 @@ import elk_worker from "elkjs/lib/elk-worker.min.js?url";
 import { load_avoid, set_elk } from "@mnd/views";
 import wasm from "libavoid-wasm?url";
 import { browser_storage } from "./ports";
+import "mndmap/theme.css";
 import "@mnd/theme/ramp.css";
 import "@mnd/theme/base.css";
 import "@mnd/theme/icons.css";

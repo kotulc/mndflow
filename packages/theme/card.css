@@ -66,13 +66,13 @@
 /* A usage painting itself at its own hue, at the one chroma every identity hue shares. Its ground
    stays neutral like every card's: colour is the edge. */
 [data-family="tint"] {
-  --card-mark: oklch(var(--l-edge) var(--id-c) var(--card-h, 200));
-  --card-line: oklch(var(--l-stroke) calc(var(--id-c) * 0.7) var(--card-h, 200));
-  --card-edge: oklch(var(--l-edge) var(--id-c) var(--card-h, 200));
-  --card-dim: oklch(var(--l-dim) calc(var(--id-c) * 0.30) var(--card-h, 200));
-  --card-ink: oklch(var(--l-ink) calc(var(--id-c) * 0.32) var(--card-h, 200));
-  --step-line: oklch(var(--l-line) calc(var(--id-c) * 0.40) var(--card-h, 200));
-  --step-ink: oklch(var(--l-ink) calc(var(--id-c) * 0.32) var(--card-h, 200));
+  --card-mark: oklch(from var(--at-edge) l var(--id-c) var(--card-h, 200));
+  --card-line: oklch(from var(--at-stroke) l calc(var(--id-c) * 0.7) var(--card-h, 200));
+  --card-edge: oklch(from var(--at-edge) l var(--id-c) var(--card-h, 200));
+  --card-dim: oklch(from var(--at-dim) l calc(var(--id-c) * 0.30) var(--card-h, 200));
+  --card-ink: oklch(from var(--ramp-ink) l calc(var(--id-c) * 0.32) var(--card-h, 200));
+  --step-line: oklch(from var(--at-line) l calc(var(--id-c) * 0.40) var(--card-h, 200));
+  --step-ink: oklch(from var(--ramp-ink) l calc(var(--id-c) * 0.32) var(--card-h, 200));
 }
 
 /* ── The border ───────────────────────────────────────────────────────────── */
@@ -95,12 +95,18 @@
 
 /* ── The face ─────────────────────────────────────────────────────────────── */
 
-/* Every ground is neutral: colour is the border, never a fill. A label is its text alone. */
+/* Every ground is neutral: colour is the border, never a fill. A label is its text alone. The
+   suite's card draws the border (`mndmap/theme.css` `.mnd-card`); this table encodes it, and the
+   identity edge on the left is the family's colour. */
 .card-face {
-  border: var(--card-border-width, var(--weight-thin))
-          var(--card-border-style, solid) var(--card-line);
+  --mnd-card-border: var(--card-line);
+  --mnd-card-width: var(--card-border-width, var(--weight-thin));
+  --mnd-card-style: var(--card-border-style, solid);
+  --mnd-card-id: var(--card-edge);
   color: var(--card-ink);
 }
+/* No border, no edge. */
+.card-face[data-border-style="none"] { --mnd-card-id: transparent; }
 
 .card-face[data-family] {
   background: var(--card-fill);

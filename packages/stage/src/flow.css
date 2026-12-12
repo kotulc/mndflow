@@ -18,7 +18,7 @@
 /* **A map's text scales with the drawing** (2026-11-08): a chip's, a box's and a well's words
    are never held on screen, so zooming in reads them larger and every fit is decided as laid
    (views `map.ts` `CHIP`, `NAME`). */
-.mnd-flow :is(.mnd-chip, .mnd-box) { --text-k: 1; --laid-k: 1; }
+.mnd-flow :is(.mnd-map-chip, .mnd-box) { --text-k: 1; --laid-k: 1; }
 /* **A card's text is never held larger than laid** (2026-11-15): its name, facts, table and body
    show at every zoom, laid once, so zoomed far out they shrink with the drawing, unread rather
    than gone. */
@@ -28,8 +28,8 @@
    line and its well's names; a seat; a line's name and its ends' words. Names, icons, cells and
    strokes stay whole. */
 .mnd-flow .mnd-card > :is(.mnd-face-table, .mnd-face-body),
-.mnd-flow .mnd-card .mnd-meta,
-.mnd-flow .mnd-chip :is(.mnd-meta, .mnd-well-name),
+.mnd-flow .mnd-card .mnd-card-facts,
+.mnd-flow .mnd-map-chip :is(.mnd-card-facts, .mnd-well-name),
 .mnd-flow .mnd-seat:not(.picked),
 .mnd-flow :is(.mnd-wire-name, .mnd-wire-end):not(.picked) {
   opacity: var(--detail);
@@ -41,15 +41,15 @@
 .mnd-flow .react-flow__edgelabel-renderer { z-index: 2; }
 
 /* React Flow paints its own ground and its own chrome. */
-.mnd-flow .react-flow__background { background: var(--bg); }
-.mnd-flow .react-flow__background pattern circle { fill: var(--line); }
+.mnd-flow .react-flow__background { background: var(--mnd-ground); }
+.mnd-flow .react-flow__background pattern circle { fill: var(--mnd-line); }
 
 .mnd-flow .react-flow__controls-button {
-  background: var(--surface);
-  border-bottom: 1px solid var(--divider);
-  fill: var(--muted);
+  background: var(--mnd-surface);
+  border-bottom: 1px solid var(--mnd-line);
+  fill: var(--mnd-dim);
 }
-.mnd-flow .react-flow__controls-button:hover { background: var(--hover); fill: var(--text); }
+.mnd-flow .react-flow__controls-button:hover { background: var(--mnd-raised); fill: var(--mnd-ink); }
 
 /* ── What a definition picked: the table lives in the theme's `card.css` ── */
 
@@ -69,7 +69,7 @@
 [data-align="right"] > .mnd-note-text { text-align: right; }
 /* A part of a definition seen through a usage: dimmed, as its explorer row is. */
 .mnd-card.part { opacity: 0.6; }
-.mnd-card.part .mnd-label::after { content: " \2197"; color: var(--faint); }
+.mnd-card.part .mnd-label::after { content: " \2197"; color: var(--mnd-faint); }
 
 /* A note is its text, so the text is the whole body of the card: as many whole lines as it holds,
    never one cut through, clear of the icon in its corner. */
@@ -84,13 +84,13 @@
 }
 
 /* The resizer's own furniture, taking the ramp like everything else. */
-.mnd-flow .mnd-edge { border-color: var(--accent); }
+.mnd-flow .mnd-edge { border-color: var(--mnd-accent); }
 .mnd-flow .mnd-grip {
   width: 6px;
   height: 6px;
   border-radius: 1px;
-  background: var(--surface);
-  border: 1px solid var(--accent);
+  background: var(--mnd-surface);
+  border: 1px solid var(--mnd-accent);
 }
 
 /* A header block fills its cell and reads its name as a label. */
@@ -106,13 +106,13 @@
 }
 /* A header line is one unit across, so its card is its name alone, small, centred. */
 .mnd-card.header { padding: 0 4px; font-size: 11px; justify-content: center; }
-.mnd-card.header > .mnd-header { --name-size: 11px; }
-.mnd-card.header :is(.mnd-meta, .mnd-header-icon), .mnd-card.header > .mnd-marks {
+.mnd-card.header > .mnd-head { --name-size: 11px; }
+.mnd-card.header :is(.mnd-card-facts, .mnd-card-meta, .mnd-card-icon), .mnd-card.header > .mnd-marks {
   display: none;
 }
 /* The left column heads rows, and reads upright. */
 .mnd-card.header.upright { padding: 4px 0; }
-.mnd-card.header.upright > .mnd-header { writing-mode: vertical-rl; transform: rotate(180deg); }
+.mnd-card.header.upright > .mnd-head { writing-mode: vertical-rl; transform: rotate(180deg); }
 
 
 /* Which way a flow enters and leaves, on the interface that carries it. */
@@ -130,7 +130,7 @@
   position: absolute;
   inset: 0;
   content: "";
-  background: var(--card-ink, var(--text));
+  background: var(--card-ink, var(--mnd-ink));
   mask: var(--seat-chevron) center / 100% 100% no-repeat;
   transform: rotate(var(--seat-turn, 0deg));
 }
@@ -141,7 +141,7 @@
 .mnd-seat[data-inward]:is(.in, .out)::after { transform: rotate(calc(var(--seat-turn, 0deg) + 180deg)); }
 
 /* Held on the way to the pick, where a profile cuts: the accent's edge, never its fill. */
-.mnd-card.held { border-color: var(--accent); }
+.mnd-card.held { border-color: var(--mnd-accent); }
 
 /* A diamond draws its own edge, so picked or outlined it lights that edge and never its box. */
 .mnd-flow .mnd-card.card-face[data-shape="diamond"]:is(.picked, .definition) {
@@ -150,17 +150,17 @@
   box-shadow: none !important;
 }
 .mnd-flow .mnd-card.card-face[data-shape="diamond"].definition::before { background: var(--card-edge); }
-.mnd-flow .mnd-card.card-face[data-shape="diamond"].definition::after { background: var(--bg); }
-.mnd-flow .mnd-card.card-face[data-shape="diamond"].picked::before { inset: -2px; background: var(--accent); }
+.mnd-flow .mnd-card.card-face[data-shape="diamond"].definition::after { background: var(--mnd-ground); }
+.mnd-flow .mnd-card.card-face[data-shape="diamond"].picked::before { inset: -2px; background: var(--mnd-accent); }
 
 /* **A card with a drawing of its own wears a stacked edge**: a second card's edge behind it, so
    what opens reads at a glance, in every theme. A shadow draws only outside the border, so an
    outlined definition stays clear inside. */
 .mnd-flow .mnd-card.card-face.container {
-  box-shadow: 3px 3px 0 -1px var(--bg), 3px 3px 0 0 var(--card-edge, var(--card-line));
+  box-shadow: 3px 3px 0 -1px var(--mnd-ground), 3px 3px 0 0 var(--card-edge, var(--card-line));
 }
 .mnd-flow .mnd-card.card-face.container.picked {
-  box-shadow: var(--pick-ring), 3px 3px 0 -1px var(--bg), 3px 3px 0 0 var(--accent) !important;
+  box-shadow: var(--pick-ring), 3px 3px 0 -1px var(--mnd-ground), 3px 3px 0 0 var(--mnd-accent) !important;
 }
 
 /* An interface, seated on a wall. */
@@ -193,8 +193,8 @@
   top: -0.75em;
   left: 12px;
   padding: 0 6px;
-  background: var(--bg);
-  color: var(--muted);
+  background: var(--mnd-ground);
+  color: var(--mnd-dim);
   pointer-events: auto;
   cursor: text;
 }
@@ -214,7 +214,7 @@
 .mnd-rim-left { left: -7px; }
 .mnd-rim-right { right: -7px; }
 
-.mnd-rim:hover::after { content: ""; position: absolute; background: var(--accent); }
+.mnd-rim:hover::after { content: ""; position: absolute; background: var(--mnd-accent); }
 .mnd-rim-top:hover::after, .mnd-rim-bottom:hover::after {
   left: 0; right: 0; top: 6px; height: 2px;
 }
@@ -223,30 +223,30 @@
 }
 
 /* What the one picked card offers. */
-.mnd-tools {
+.mnd-node-tools {
   display: flex;
   gap: 2px;
   padding: 2px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--mnd-line);
   border-radius: 3px;
-  background: var(--surface);
+  background: var(--mnd-surface);
   box-shadow: 0 2px 10px rgb(0 0 0 / 0.25);
 }
-.mnd-tools button {
+.mnd-node-tools button {
   font: inherit;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--accent);
-  background: var(--surface);
-  border: 1px solid var(--accent);
+  color: var(--mnd-accent);
+  background: var(--mnd-surface);
+  border: 1px solid var(--mnd-accent);
   border-radius: 2px;
   padding: 2px 10px;
   cursor: pointer;
 }
-.mnd-tools button:hover { background: var(--accent); color: var(--surface); }
-.mnd-tools button:hover { color: var(--text); background: var(--hover); }
+.mnd-node-tools button:hover { background: var(--mnd-accent); color: var(--mnd-surface); }
+.mnd-node-tools button:hover { color: var(--mnd-ink); background: var(--mnd-raised); }
 
 /* ── The straddled wall: an interface opened from inside draws its parent's border ── */
 .mnd-wall { position: absolute; inset: 0; pointer-events: none; }
@@ -263,8 +263,8 @@
 /* Every name says it is one, on the way past. */
 .mnd-label, .mnd-group-name, .mnd-frame-name, .mnd-wire-text { cursor: text; }
 .mnd-label:hover, .mnd-group-name:hover, .mnd-frame-name:hover {
-  color: var(--text);
-  box-shadow: 0 0 0 1px var(--accent);
+  color: var(--mnd-ink);
+  box-shadow: 0 0 0 1px var(--mnd-accent);
   border-radius: 2px;
 }
 
@@ -284,23 +284,23 @@
 
 /* Two contexts, and they must not look like one thing twice. */
 .mnd-card:has(.mnd-brim:hover) {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
+  border-color: var(--mnd-accent);
+  box-shadow: 0 0 0 1px var(--mnd-accent);
 }
 
-.mnd-card:hover:not(:has(.mnd-brim:hover)) { background: var(--tint); }
+.mnd-card:hover:not(:has(.mnd-brim:hover)) { background: var(--mnd-wash); }
 
 /* Where a dragged card would land: the block it would go inside, or the band it would join. */
 .mnd-landing {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--mnd-accent);
   outline-offset: 2px;
   border-radius: 4px;
-  background: color-mix(in oklch, var(--accent) 8%, transparent);
+  background: color-mix(in oklch, var(--mnd-accent) 8%, transparent);
 }
 
 /* What a right drag is making: a line from a card, a grid across the ground. */
-.mnd-drawn { stroke: var(--accent); stroke-width: 1.5px; stroke-dasharray: 4 3; fill: none; }
-.mnd-drawn-area { fill: var(--tint); }
+.mnd-drawn { stroke: var(--mnd-accent); stroke-width: 1.5px; stroke-dasharray: 4 3; fill: none; }
+.mnd-drawn-area { fill: var(--mnd-wash); }
 
 /* ── A registry's tile: an entry, its ground as warm as its uses, one hue from the card's ground
    to the accent. What a small tile has no room for, its title says. ── */
@@ -314,23 +314,23 @@
   height: 100%;
   padding: 6px 8px;
   overflow: hidden;
-  border: 1px solid var(--s-neutral-line, var(--border));
+  border: 1px solid var(--s-neutral-line, var(--mnd-line));
   /* The entry's own colour, read down its chain: what tells one entry from another at a glance. */
-  border-left: 4px solid var(--card-edge, var(--s-neutral-line, var(--border)));
+  border-left: 4px solid var(--card-edge, var(--s-neutral-line, var(--mnd-line)));
   border-radius: 3px;
-  background: color-mix(in oklch, var(--accent) calc(var(--heat, 0) * 62%), var(--surface));
-  color: var(--text);
+  background: color-mix(in oklch, var(--mnd-accent) calc(var(--heat, 0) * 62%), var(--mnd-surface));
+  color: var(--mnd-ink);
   font-size: 12px;
   line-height: 1.35;
   cursor: pointer;
 }
-.mnd-tile:hover { border-color: var(--accent); border-left-color: var(--card-edge, var(--accent)); }
+.mnd-tile:hover { border-color: var(--mnd-accent); border-left-color: var(--card-edge, var(--mnd-accent)); }
 .mnd-tile-name { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.mnd-tile-count { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
-.mnd-tile-about { overflow: hidden; color: var(--muted); font-size: 11px; }
+.mnd-tile-count { color: var(--mnd-dim); font-size: 11px; font-variant-numeric: tabular-nums; }
+.mnd-tile-about { overflow: hidden; color: var(--mnd-dim); font-size: 11px; }
 /* Warm enough that the accent is the ground: the words take the page's own dark. */
 .mnd-tile.hot .mnd-tile-name, .mnd-tile.hot .mnd-tile-count, .mnd-tile.hot .mnd-tile-about {
-  color: var(--bg);
+  color: var(--mnd-ground);
 }
 @container (max-height: 46px) { .mnd-tile-count, .mnd-tile-about { display: none; } }
 @container (max-height: 80px) or (max-width: 150px) { .mnd-tile-about { display: none; } }
@@ -346,7 +346,7 @@
   height: 100%;
   box-sizing: border-box;
   border-radius: 4px;
-  background: color-mix(in oklch, var(--muted) 4%, transparent);
+  background: color-mix(in oklch, var(--mnd-dim) 4%, transparent);
   box-shadow: inset 0 0 0 calc(1px / var(--zoom, 1))
               var(--edge, color-mix(in oklch, var(--wall) 70%, transparent));
 }
@@ -360,26 +360,26 @@
   display: flex;
   align-items: flex-start;
   gap: 6px;
-  color: var(--text);
+  color: var(--mnd-ink);
   pointer-events: auto;
   cursor: pointer;
 }
-.mnd-box-title > .mnd-header { flex: 1 1 auto; }
+.mnd-box-title > .mnd-head { flex: 1 1 auto; }
 .mnd-box-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 /* A group on the map is a panel over its members' cells, never a box: no rim, a faint ground, its
    name alone. */
 .mnd-box.panel {
   box-shadow: none;
-  background: color-mix(in oklch, var(--muted) 8%, transparent);
+  background: color-mix(in oklch, var(--mnd-dim) 8%, transparent);
 }
-.mnd-box.panel > .mnd-box-title { color: var(--muted); font-size: 11px; }
+.mnd-box.panel > .mnd-box-title { color: var(--mnd-dim); font-size: 11px; }
 
 /* **A chip: a card's header over a well.** Its padding and its well's room are views `map.ts`
    `CHIP`; its name's size grows with its cell (`--name-size`). **A ladder of fill and border**,
    strongest first: holds parts, diagram, leaf; actors an outline, externals a thin plain border.
    **A chip is never rounded** (the user, 2026-11-21): only an actor's card is. Every chip but
    those two wears its colour as a left accent. */
-.mnd-chip {
+.mnd-map-chip {
   position: relative;
   width: 100%;
   height: 100%;
@@ -389,35 +389,35 @@
   border-radius: 3px;
   border: 1px solid color-mix(in oklch, var(--card-line) 60%, transparent);
   border-left: 6px solid var(--card-edge, var(--card-line));
-  background: color-mix(in oklch, var(--card-edge, var(--muted)) 4%, var(--surface));
-  color: var(--text);
+  background: color-mix(in oklch, var(--card-edge, var(--mnd-dim)) 4%, var(--mnd-surface));
+  color: var(--mnd-ink);
   cursor: pointer;
 }
-.mnd-chip.holds {
-  border: 1.5px solid color-mix(in oklch, var(--card-edge, var(--muted)) 70%, transparent);
+.mnd-map-chip.holds {
+  border: 1.5px solid color-mix(in oklch, var(--card-edge, var(--mnd-dim)) 70%, transparent);
   border-left: 6px solid var(--card-edge, var(--card-line));
-  background: color-mix(in oklch, var(--card-edge, var(--muted)) 18%, var(--surface));
+  background: color-mix(in oklch, var(--card-edge, var(--mnd-dim)) 18%, var(--mnd-surface));
 }
-.mnd-chip.diagram {
-  border: 1px solid color-mix(in oklch, var(--card-edge, var(--muted)) 55%, transparent);
+.mnd-map-chip.diagram {
+  border: 1px solid color-mix(in oklch, var(--card-edge, var(--mnd-dim)) 55%, transparent);
   border-left: 6px solid var(--card-edge, var(--card-line));
-  background: color-mix(in oklch, var(--card-edge, var(--muted)) 10%, var(--surface));
+  background: color-mix(in oklch, var(--card-edge, var(--mnd-dim)) 10%, var(--mnd-surface));
 }
-.mnd-chip.folder {
+.mnd-map-chip.folder {
   border: 1.5px solid var(--wall);
-  border-left: 6px solid var(--muted);
-  background: color-mix(in oklch, var(--muted) 12%, var(--surface));
+  border-left: 6px solid var(--mnd-dim);
+  background: color-mix(in oklch, var(--mnd-dim) 12%, var(--mnd-surface));
 }
-.mnd-chip.actor {
-  border: 1.5px solid var(--card-edge, var(--muted));
+.mnd-map-chip.actor {
+  border: 1.5px solid var(--card-edge, var(--mnd-dim));
   background: transparent;
 }
-.mnd-chip.external {
-  border: 1px solid color-mix(in oklch, var(--muted) 35%, transparent);
+.mnd-map-chip.external {
+  border: 1px solid color-mix(in oklch, var(--mnd-dim) 35%, transparent);
   background: transparent;
 }
-.mnd-chip.external .mnd-chip-name { color: var(--muted); font-weight: 500; }
-.mnd-chip.external .mnd-header-icon { color: var(--muted); }
+.mnd-map-chip.external .mnd-chip-name { color: var(--mnd-dim); font-weight: 500; }
+.mnd-map-chip.external .mnd-card-icon { color: var(--mnd-dim); }
 .mnd-chip-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 /* **The well**: a holder's a plain recess, a diagram's framed in its hue like a small canvas, a
    *diagram* tab on its frame. Its cells are a quiet treemap, each named where it has room. */
@@ -430,12 +430,12 @@
   border-radius: 2px;
 }
 .mnd-well.recess {
-  background: color-mix(in oklch, var(--card-edge, var(--muted)) 6%, var(--bg));
-  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--card-edge, var(--muted)) 30%, transparent);
+  background: color-mix(in oklch, var(--card-edge, var(--mnd-dim)) 6%, var(--mnd-ground));
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--card-edge, var(--mnd-dim)) 30%, transparent);
 }
 .mnd-well.framed {
-  border: 1px solid color-mix(in oklch, var(--card-edge, var(--muted)) 60%, transparent);
-  background: color-mix(in oklch, var(--card-edge, var(--muted)) 5%, transparent);
+  border: 1px solid color-mix(in oklch, var(--card-edge, var(--mnd-dim)) 60%, transparent);
+  background: color-mix(in oklch, var(--card-edge, var(--mnd-dim)) 5%, transparent);
 }
 .mnd-well-tab {
   position: absolute;
@@ -445,10 +445,10 @@
   height: 15px;
   padding: 0 6px;
   box-sizing: border-box;
-  border: 1px solid color-mix(in oklch, var(--card-edge, var(--muted)) 60%, transparent);
+  border: 1px solid color-mix(in oklch, var(--card-edge, var(--mnd-dim)) 60%, transparent);
   border-radius: 2px;
-  background: color-mix(in oklch, var(--card-edge, var(--muted)) 10%, var(--surface));
-  color: var(--card-edge, var(--muted));
+  background: color-mix(in oklch, var(--card-edge, var(--mnd-dim)) 10%, var(--mnd-surface));
+  color: var(--card-edge, var(--mnd-dim));
   font-size: 10px;
   line-height: 13px;
   letter-spacing: 0.06em;
@@ -464,20 +464,20 @@
   box-sizing: border-box;
   overflow: hidden;
   border-radius: 1px;
-  background: color-mix(in oklch, var(--card-edge, var(--muted)) calc(var(--g) + var(--g-holds, 0%)),
-                        var(--surface));
-  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--card-edge, var(--muted)) 30%, transparent);
+  background: color-mix(in oklch, var(--card-edge, var(--mnd-dim)) calc(var(--g) + var(--g-holds, 0%)),
+                        var(--mnd-surface));
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--card-edge, var(--mnd-dim)) 30%, transparent);
 }
 .mnd-well-cell[data-grade="1"] { --g: 44%; }
 .mnd-well-cell[data-grade="2"] { --g: 10%; }
 .mnd-well-cell[data-grade="3"] { --g: 32%; }
 .mnd-well-cell.holds { --g-holds: 10%; }
 .mnd-well-cell.diagram {
-  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--card-edge, var(--muted)) 70%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--card-edge, var(--mnd-dim)) 70%, transparent);
 }
 .mnd-well-cell.actor {
   background: transparent;
-  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--card-edge, var(--muted)) 60%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--card-edge, var(--mnd-dim)) 60%, transparent);
 }
 /* A cell's role icon, in its top right corner as a header's is, at its name's size; the name
    stops short of it (views `map.ts` `NAMED.icon`). */
@@ -487,7 +487,7 @@
   right: 4px;
   width: calc(var(--well-name, 10.5px) * 1.1);
   height: calc(var(--well-name, 10.5px) * 1.1);
-  color: color-mix(in oklch, var(--text) 70%, transparent);
+  color: color-mix(in oklch, var(--mnd-ink) 70%, transparent);
   pointer-events: none;
 }
 .mnd-well-cell:has(.mnd-well-icon) > .mnd-well-name {
@@ -503,12 +503,12 @@
 /* What the well leaves out: one plain cell, no fill, its count muted. */
 .mnd-well-cell.more {
   background: transparent;
-  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--muted) 25%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--mnd-dim) 25%, transparent);
 }
-.mnd-well-cell.more .mnd-well-name { color: var(--muted); }
+.mnd-well-cell.more .mnd-well-name { color: var(--mnd-dim); }
 .mnd-well-cell.external {
   background: transparent;
-  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--muted) 35%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--mnd-dim) 35%, transparent);
 }
 /* Every child named, at the size that fits its cell (views `map.ts` `NAMED`). */
 .mnd-well-name {
@@ -517,7 +517,7 @@
   left: calc(var(--well-name, 10.5px) * 0.45);
   right: 4px;
   overflow: hidden;
-  color: color-mix(in oklch, var(--text) 85%, transparent);
+  color: color-mix(in oklch, var(--mnd-ink) 85%, transparent);
   font-size: var(--well-name, 10.5px);
   line-height: 1.25;
   white-space: nowrap;
@@ -525,9 +525,9 @@
 }
 
 /* Under the pointer: the accent in the ground. Nothing else lights on a map. */
-.mnd-chip:hover { background: color-mix(in oklch, var(--accent) 8%, var(--surface)); }
-.mnd-box:has(.mnd-box-title:hover) { --edge: var(--accent); }
-.mnd-box.picked .mnd-box-name { color: var(--accent); }
+.mnd-map-chip:hover { background: color-mix(in oklch, var(--mnd-accent) 8%, var(--mnd-surface)); }
+.mnd-box:has(.mnd-box-title:hover) { --edge: var(--mnd-accent); }
+.mnd-box.picked .mnd-box-name { color: var(--mnd-accent); }
 
 /* Where the camera cut from the map to a layer, or back, the new drawing fades in. */
 .mnd-flow.fresh .react-flow__viewport { animation: mnd-fade-in 0.2s ease-out; }
@@ -550,11 +550,11 @@
   z-index: 20;
   display: grid;
   box-sizing: border-box;
-  border: 1px solid var(--line);
+  border: 1px solid var(--mnd-line);
   border-radius: 3px;
-  background: var(--surface);
+  background: var(--mnd-surface);
   box-shadow: 0 8px 28px color-mix(in oklch, black 45%, transparent);
-  color: var(--text);
+  color: var(--mnd-ink);
   font-size: 11px;
   pointer-events: none;
 }
@@ -562,20 +562,20 @@
   display: grid;
   gap: 2px;
   padding: 7px 10px 6px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--mnd-line);
 }
 .mnd-hover-path {
   overflow: hidden;
-  color: var(--muted);
+  color: var(--mnd-dim);
   font-size: 10px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .mnd-hover-title { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
 .mnd-hover-title > b { font-size: 13px; font-weight: 600; }
-.mnd-hover-title > span { color: var(--muted); }
+.mnd-hover-title > span { color: var(--mnd-dim); }
 .mnd-hover-body { display: grid; gap: 8px; padding: 8px 10px 10px; }
-.mnd-hover-about { margin: 0; color: var(--text); line-height: 1.45; }
+.mnd-hover-about { margin: 0; color: var(--mnd-ink); line-height: 1.45; }
 .mnd-hover-face { overflow: hidden; }
 .mnd-hover-face > div { transform-origin: 0 0; }
 
@@ -587,20 +587,20 @@
    wins over every look**: so these alone are `!important`, and no surface's own selector can
    outrank them. Groups and regions wear the same in `groups.css`, a diamond on its own edge. */
 :root {
-  --pick-ring: 0 0 0 calc(2px / var(--zoom, 1)) var(--accent);
-  --pick-ground: color-mix(in oklch, var(--accent) 14%, var(--surface));
+  --pick-ring: 0 0 0 calc(2px / var(--zoom, 1)) var(--mnd-accent);
+  --pick-ground: color-mix(in oklch, var(--mnd-accent) 14%, var(--mnd-surface));
 }
-:is(.mnd-card.card-face, .mnd-chip, .mnd-tile, .mnd-seat).picked {
-  border-color: var(--accent) !important;
+:is(.mnd-card.card-face, .mnd-map-chip, .mnd-tile, .mnd-seat).picked {
+  border-color: var(--mnd-accent) !important;
   background: var(--pick-ground) !important;
   box-shadow: var(--pick-ring) !important;
 }
 .mnd-well-cell.picked {
   background: var(--pick-ground) !important;
-  box-shadow: inset 0 0 0 calc(2px / var(--zoom, 1)) var(--accent) !important;
+  box-shadow: inset 0 0 0 calc(2px / var(--zoom, 1)) var(--mnd-accent) !important;
 }
 .mnd-box.picked {
-  background: color-mix(in oklch, var(--accent) 6%, transparent) !important;
+  background: color-mix(in oklch, var(--mnd-accent) 6%, transparent) !important;
   box-shadow: var(--pick-ring) !important;
 }
 
@@ -622,14 +622,14 @@
   padding: 0;
   border: 1px solid var(--wall);
   border-radius: 2px;
-  background: var(--surface);
-  color: var(--muted);
-  font: 11px/1 var(--mono, monospace);
+  background: var(--mnd-surface);
+  color: var(--mnd-dim);
+  font: 11px/1 var(--mnd-mono);
   pointer-events: all;
   cursor: pointer;
 }
-.mnd-toggle:hover { color: var(--accent); border-color: var(--accent); }
-.mnd-chip > .mnd-toggle { position: absolute; right: 6px; bottom: 6px; z-index: 1; }
+.mnd-toggle:hover { color: var(--mnd-accent); border-color: var(--mnd-accent); }
+.mnd-map-chip > .mnd-toggle { position: absolute; right: 6px; bottom: 6px; z-index: 1; }
 .mnd-box-title .mnd-toggle { flex: none; margin-top: 2px; }
 
 
@@ -644,19 +644,19 @@
   box-sizing: border-box;
   padding: 10px 4px 0;
   border-top: calc(1px / var(--zoom, 1)) dashed var(--wall);
-  color: var(--muted);
+  color: var(--mnd-dim);
   font-size: 12px;
 }
 .mnd-about-group { display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
                    min-width: 0; }
-.mnd-about-name { color: var(--faint); font-size: 10px; letter-spacing: 0.06em;
+.mnd-about-name { color: var(--mnd-faint); font-size: 10px; letter-spacing: 0.06em;
                   text-transform: uppercase; line-height: 22px; }
 .mnd-about-item {
   max-width: 100%;
   padding: 0;
   border: 0;
   background: none;
-  color: var(--text);
+  color: var(--mnd-ink);
   font: inherit;
   line-height: 16px;
   text-align: left;
@@ -666,12 +666,12 @@
   pointer-events: all;
   cursor: pointer;
 }
-.mnd-about-item:hover { color: var(--accent); }
-.mnd-about-item.play { color: var(--accent); }
+.mnd-about-item:hover { color: var(--mnd-accent); }
+.mnd-about-item.play { color: var(--mnd-accent); }
 
 /* **A records table** (views `records.ts`): the app's table look, a rule under every row; each
    row's left accent its source definition's colour; a group opened by a plain heading. */
-.mnd-records { width: 100%; font-size: 12px; color: var(--text); }
+.mnd-records { width: 100%; font-size: 12px; color: var(--mnd-ink); }
 .mnd-records-row {
   display: grid;
   grid-auto-flow: column;
@@ -679,15 +679,15 @@
   align-items: center;
   min-height: 26px;
   padding-left: 8px;
-  border-bottom: 1px solid var(--divider);
+  border-bottom: 1px solid var(--mnd-line);
   border-left: 3px solid transparent;
 }
 .mnd-records-row[data-family] { border-left-color: var(--card-edge, var(--card-line)); }
-.mnd-records-row.head { color: var(--faint); font-size: 10px; letter-spacing: 0.06em;
+.mnd-records-row.head { color: var(--mnd-faint); font-size: 10px; letter-spacing: 0.06em;
                         text-transform: uppercase; border-bottom-color: var(--wall); }
 .mnd-records-row .cell { overflow-wrap: anywhere; line-height: 16px; padding: 5px 8px 5px 0; }
-.mnd-records-heading { height: 24px; line-height: 28px; padding-left: 11px; color: var(--muted);
+.mnd-records-heading { height: 24px; line-height: 28px; padding-left: 11px; color: var(--mnd-dim);
                        font-weight: 600; }
-.mnd-records-link { padding: 0; border: 0; background: none; color: var(--accent); font: inherit;
+.mnd-records-link { padding: 0; border: 0; background: none; color: var(--mnd-accent); font: inherit;
                     cursor: pointer; pointer-events: all; }
 .mnd-records-link:hover { text-decoration: underline; }

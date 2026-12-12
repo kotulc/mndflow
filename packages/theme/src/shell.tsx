@@ -13,15 +13,16 @@ export type WorkspaceHeaderProps = {
   children?: ReactNode;
 };
 
-/** Top chrome: identity on the left, tools on the right. */
+/** Top chrome, the suite's app bar (`mndmap/theme.css`): identity on the left, tools (each a
+ *  `mnd-tool`) on the right. */
 export function WorkspaceHeader({ brand, where, children }: WorkspaceHeaderProps) {
   return (
-    <header>
-      <span className="identity">
+    <header className="mnd-appbar">
+      <span className="mnd-identity">
         {typeof brand === "string" ? <h1>{brand}</h1> : brand}
         {where}
       </span>
-      {children ? <span className="tools">{children}</span> : null}
+      {children ? <span className="mnd-tools">{children}</span> : null}
     </header>
   );
 }
