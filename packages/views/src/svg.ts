@@ -151,25 +151,38 @@ function label(node: BoxNode, clip: string): string {
     + ` text-anchor="middle" clip-path="url(#${clip})">${esc(d.label)}</text>`;
 }
 
-/** One line, routed the same way the canvas routes it. */
-function line(edge: LineEdge, scene: Scene, runs: ReadonlyMap<string, { x: number; y: number }[]>,
-              key: string): string {
+/** **One line laid out as the canvas lays it**: its run (given, routed by libavoid, else the
+ *  plain route), its name as drawn, and the box the name sits in, beside the stroke and clear of
+ *  the cards (`name_box`). Null where an end is not drawn. Shared by the SVG and the deck. */
+export function laid_line(edge: LineEdge, scene: Scene,
+                          runs: ReadonlyMap<string, { x: number; y: number }[]>)
+    : { run: { x: number; y: number }[]; middle: string;
+        box: { x: number; y: number; w: number; h: number } } | null {
   const a = end_of(edge, "from", scene.nodes, scene.perches, scene.frame);
   const b = end_of(edge, "to", scene.nodes, scene.perches, scene.frame);
-  if (!a || !b || edge.hidden) return ``;
+  if (!a || !b || edge.hidden) return null;
   const cards = scene.nodes.filter((n) => n.type === "card" || n.type === "note").map(box_of);
   const routed = avoided_run(runs.get(edge.id), a, b);
   const given = edge.data?.points;
-  const run = given && given.length > 1 ? given
+  const run = given && given.length > 1 ? [...given]
     : routed ?? route(a, a.face, b, b.face, edge.data?.fan, edge.data?.module === "tie", cards);
   const data = edge.data;
-  const end = heads(data);
-  /** The name, the handle where the line asked for one, and how many it stands for: beside the
-   *  stroke, never on it, clear of the cards — the box the canvas sets it in (`name_box`). */
+  /** The name, the handle where the line asked for one, and how many it stands for. */
   const middle = [String(edge.label ?? ""), data?.alias ?? "", data?.times ? `×${data.times}` : ""]
     .filter(Boolean).join(" ");
   const box = name_box(run, middle.length, given && given.length > 1 || routed ? undefined
     : data?.fan, data?.level, cards);
+  return { run, middle, box };
+}
+
+/** One line, routed the same way the canvas routes it. */
+function line(edge: LineEdge, scene: Scene, runs: ReadonlyMap<string, { x: number; y: number }[]>,
+              key: string): string {
+  const laid = laid_line(edge, scene, runs);
+  if (!laid) return ``;
+  const { run, middle, box } = laid;
+  const data = edge.data;
+  const end = heads(data);
   const at = { x: box.x + box.w / 2, y: box.y + box.h / 2 + 4, anchor: "middle" };
   return `<g class="route ${data?.module ?? "line"}"><path d="${drawn(run, 6)}"`
     + (end.from === "none" ? `` : ` marker-start="url(#${key}-${end.from})"`)

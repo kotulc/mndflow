@@ -10,6 +10,7 @@ import { FLOOR } from "@mnd/defs";
 import { fixture, graph_file, GRAPH_NAMES, NAMES } from "@mnd/fixtures";
 import { draw, draw_svg, faults, outline, project } from "@mnd/views";
 import { measured, scaled } from "./measure";
+import { deck_of } from "./deck";
 import { define, inline_home, kept_units, write_defined } from "./define";
 import { python_fact, is_python } from "./python";
 import { diagram_file, draft, lines_in, played, presentations, tour } from "./tools";
@@ -66,6 +67,9 @@ const USAGE = `mnd — the headless harness
   mnd presentation draft <model.yaml> --from <diagram.yaml> [--as name] [--dry]
                                        a presentation seeded from a flow or sequence, added
   mnd presentation check <model.yaml>  collect its package and say what does not resolve
+  mnd presentation deck <model.yaml> [presentation] [--out deck.json]
+                                       a presentation as an mndmap deck: each stop a slide laid
+                                       out and routed as the app does, each step a build
   mnd set list                         the model sets: each one's models and diagrams
   mnd set apply <set> <project> <folder> [--brief brief.yaml] [--dry] [--force]
                 [--budget n] [--wide n] [--focus a,b] [--pick a,b]
@@ -162,7 +166,7 @@ function flag(args: string[], name: string): string | undefined {
 /** The flags that take the argument after them. */
 const VALUED = ["--how", "--layer", "--from", "--with", "--unit", "--at", "--of", "--depth",
                 "--as", "--run", "--name", "--description", "--keep", "--brief", "--budget",
-                "--wide", "--focus", "--pick"];
+                "--wide", "--focus", "--pick", "--out"];
 
 /** The positional arguments. */
 function loose(args: string[]): string[] {
@@ -500,6 +504,18 @@ async function tool(verb: string, first: string, rest: string[]): Promise<void> 
     const [model] = loose(rest);
     if (!model) fail("mnd presentation <list|draft|check> <model.yaml>", 2);
     if (first === "list") console.log(played(model!));
+    else if (first === "deck") {
+      const graph = fold(read(gathered(package_root(resolve(model!)), true).text, FLOOR).log, FLOOR);
+      const name = (parse(readFileSync(model!, "utf8")) as { name?: string })?.name
+        ?? basename(model!).replace(/^\d+-|\.ya?ml$/g, "");
+      const id = Object.keys(graph.blocks).find((b) => is_model(graph, b)
+        && package_of(graph, b) === graph.root && graph.blocks[b]!.name === name);
+      if (!id) fail(`no model called "${name}" in its package`);
+      const text = JSON.stringify(await deck_of(graph, id!, loose(rest)[1]), null, 2) + "\n";
+      const out = flag(rest, "out");
+      if (out) writeFileSync(out, text);
+      else process.stdout.write(text);
+    }
     else if (first === "draft" && statSync(model!).isDirectory()) {
       /** **The whole model's tour** (2026-11-21), each model file's drafted and checked; any
        *  that adds faults is taken back, every file left as it was. */
@@ -553,7 +569,7 @@ async function tool(verb: string, first: string, rest: string[]): Promise<void> 
       }
       console.log(faults ? `${faults} to fix` : "clean");
       if (faults) process.exit(1);
-    } else fail(`no presentation command ${first}: list, draft, check`, 2);
+    } else fail(`no presentation command ${first}: list, draft, check, deck`, 2);
   } catch (e) { fail(e); }
 }
 

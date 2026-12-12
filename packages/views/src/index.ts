@@ -17,6 +17,7 @@ export { scale_of, type Scale } from "./scale";
 export { avoided_run, load_avoid, routes_of } from "./avoid";
 export { on_map, picked_trace, type MapLit } from "./picked";
 export * from "./svg";
+export { drawing_of, type DeckEdge, type DeckNode, type Drawing } from "./deck";
 export * from "./text";
 
 export { project, type Config } from "./block";

@@ -1,12 +1,13 @@
 {
   "name": "@mnd/glyphs",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "description": "The icon set and line heads as data: no React, no DOM, no dependencies.",
   "main": "src/index.ts",
   "types": "src/index.ts",
   "scripts": {
+    "pack": "tsc -p tsconfig.build.json && node pack.mjs",
     "typecheck": "tsc --noEmit"
   }
 }
