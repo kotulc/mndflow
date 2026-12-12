@@ -114,7 +114,7 @@ presentations:
 
 ## How a stop plays
 
-**mndmap's Player draws and animates it** (the user, 2026-12-07; built 2026-12-12): mndflow lays each stop out and writes mndmap's deck (views `deck.ts` `deck_of`); the canvas embeds the Player (web `Played.tsx`) while one plays. What follows is the goal look; where the Player differs is a gap reported to mndmap, never patched around in mndflow.
+**mndmap's Player draws and animates it** (the user, 2026-12-07; built 2026-12-12): mndflow lays each stop out and writes mndmap's deck (views `deck.ts` `deck_of`); the canvas embeds the Player (web `Played.tsx`) while one plays, laid out for the canvas it stands in. The Player wears the suite's theme (`mndmap/theme.css`), so a tour reads as the app around it. What follows is the goal look; where the Player differs is a gap reported to mndmap, never patched around in mndflow.
 
 | Order | What happens | Time |
 |---|---|---|
@@ -186,7 +186,7 @@ presentations:
 | read and check `presentations:`, `about:`, `open:` in a model file | core `diagram.ts` (`presentation_of`, `stop_of`, `about_of`), `sources.ts` `overview` (names read as blocks, a step's relation as a line the model or the shown diagram has; what names nothing is a note `check` prints) |
 | a presentation's state: presentation, stop, steps shown, the stack entered | core `present.ts` (`Play`, `play_next`, `play_prev`, `play_into`, `play_out`, `pace_of`) |
 | the player: timer and keys | web `present.ts` (`usePresent`, `place` takes the Player's moves) |
-| the drawing played: each stop laid out as a deck slide, played by mndmap's Player | views `deck.ts` (`deck_of`, `drawing_of`, the frame and its ports as nodes); web `Played.tsx` (`useDeck`, mndmap `Player`), `played.css` (mndmap's tokens from the theme's) |
+| the drawing played: each stop laid out as a deck slide, played by mndmap's Player | views `deck.ts` (`deck_of`, `drawing_of`: the frame and its ports as nodes, a map chip's `size` and `well`, `flow` on a dataflow); web `Played.tsx` (`useDeck`, keyed on the canvas's shape and size, mndmap `Player`), web `App.tsx` (the canvas measured off the stage or the player) |
 | the overview: the model root of the one tree view | views `map.ts` `layer_map`, `opened`; views `overview.ts` (`around`, `about_room`, `about_of`) |
 | boxes that open and close per stop, and by hand | views `tree.ts` `layer_tree` (an open set); web `App.tsx` `open`; theme `chip.tsx` `Toggle`; stage `Stage.tsx` (`data-toggle`) |
 | lighting a relation, drawn in order | views `deck.ts` (a step's `show`/`mark` builds); drawn by mndmap's Player |

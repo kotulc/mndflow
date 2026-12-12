@@ -4,7 +4,8 @@
 
 import { chain_of, diagram_kind, path, presentations_of, shown_name, type Graph, type Id,
          type Stop } from "@mnd/core";
-import { box_of, FRAME, heads, type BoxNode, type Scene } from "./scene";
+import { box_of, FRAME, heads, type BoxNode, type InnerTile, type Scene } from "./scene";
+import type { Tint } from "./look";
 import { at_seat } from "./seat";
 import { routes_of } from "./avoid";
 import { layer_map, opened } from "./map";
@@ -14,7 +15,12 @@ import { laid_line } from "./svg";
 /** One node, placed: absolute `at` and size in pixels, and the holder it sits in. */
 export type DeckNode = { id: Id; label: string; role?: string; kind?: string; icon?: string;
                          hue?: number; at: [number, number]; w: number; h: number;
-                         parent?: Id };
+                         parent?: Id; size?: number; well?: { top: number; tiles: DeckTile[] } };
+
+/** One tile in a chip's well, as shares of the well's room (mndmap docs/format.md *Wells*). */
+export type DeckTile = { id: Id; label: string; x: number; y: number; w: number; h: number;
+                         role?: string; icon?: string; hue?: number; grade?: number;
+                         size?: number; more?: boolean; swatch?: { dash?: string; hue?: number } };
 
 /** One line, routed: its run and where its name sits. `id` is `from->to`, or `from->to: label`
  *  where a pair has more than one line. */
@@ -62,7 +68,27 @@ function frame_nodes(scene: Scene): DeckNode[] {
                                    ...place(at_seat(f, p)), parent: FRAME }))];
 }
 
-/** One node as mndmap reads it. */
+/** The identity hue a tint names, where it names one rather than a family. */
+function hue_of(tint: Tint | undefined): number | undefined {
+  const h = tint?.style?.["--card-h"];
+  return h === undefined ? undefined : Number(h);
+}
+
+/** One well tile as mndmap reads it. */
+function tile_of(t: InnerTile): DeckTile {
+  const hue = hue_of(t.tint);
+  const dash = t.swatch?.["data-border-style"];
+  const stroke = hue_of(t.swatch);
+  const share = (n: number) => Math.round(n * 1000) / 1000;
+  return { id: t.id, label: t.label, x: share(t.x), y: share(t.y), w: share(t.w), h: share(t.h),
+           ...(t.role ? { role: t.role } : {}), ...(hue !== undefined ? { hue } : {}),
+           ...(t.grade ? { grade: t.grade } : {}), ...(t.size ? { size: t.size } : {}),
+           ...(t.more ? { more: true } : {}),
+           ...(t.swatch ? { swatch: { ...(dash ? { dash } : {}),
+                                      ...(stroke !== undefined ? { hue: stroke } : {}) } } : {}) };
+}
+
+/** One node as mndmap reads it; a map chip with its name's size and its well. */
 function node_of(node: BoxNode, boxes: readonly { id: Id; a: Box }[]): DeckNode {
   const d = node.data;
   const b = box_of(node);
@@ -73,7 +99,9 @@ function node_of(node: BoxNode, boxes: readonly { id: Id; a: Box }[]): DeckNode 
            ...(d.kind ? { kind: d.kind } : {}), ...(icon ? { icon } : {}),
            ...(d.look?.hue !== undefined ? { hue: d.look.hue } : {}),
            at: [round(b.x), round(b.y)], w: round(b.w), h: round(b.h),
-           ...(parent ? { parent } : {}) };
+           ...(parent ? { parent } : {}), ...(d.size ? { size: d.size } : {}),
+           ...(d.tiles?.length && d.well !== undefined
+             ? { well: { top: round(d.well), tiles: d.tiles.map(tile_of) } } : {}) };
 }
 
 /** **Every node and line of a scene, as laid out.** Lines are routed as the canvas routes them

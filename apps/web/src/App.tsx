@@ -142,18 +142,6 @@ export function App({ storage, boot, opening }: {
    *  less the camera's margin, in steps so a resize lays the map again only when it reads. */
   const main = useRef<HTMLElement>(null);
   const [canvas, set_canvas_px] = useState("");
-  useEffect(() => {
-    const stage = main.current?.querySelector<HTMLElement>(".stage");
-    if (!stage) return;
-    const watch = new ResizeObserver(([e]) => {
-      const { width, height } = e!.contentRect;
-      const [w, h] = [Math.round(width / 40) * 40 - 2 * CANVAS_BAND,
-                      Math.round(height / 40) * 40 - 2 * CANVAS_BAND];
-      if (set_canvas(w, h)) set_canvas_px(`${w}x${h}`);
-    });
-    watch.observe(stage);
-    return () => watch.disconnect();
-  }, []);
 
   /** **The map, the models' and the library's**: one treemap of the side the explorer lists,
    *  worked out on every graph change. A component registry draws its own view; a definition's
@@ -201,6 +189,22 @@ export function App({ storage, boot, opening }: {
   const [kept, set_kept] = useState<Id | null>(null);
   useEffect(() => { set_opens({}); set_kept(null); }, [view.layer]);
   const present = usePresent(graph, view.layer);
+  /** **A tree view fills the canvas**, measured whichever draws it (see `canvas` above). */
+  const playing = !!present.play;
+  useEffect(() => {
+    /** The canvas is the stage's, or the player's while one plays; a detached one reads empty. */
+    const stage = main.current?.querySelector<HTMLElement>(".stage, .mnd-played");
+    if (!stage) return;
+    const watch = new ResizeObserver(([e]) => {
+      const { width, height } = e!.contentRect;
+      if (!width || !height) return;
+      const [w, h] = [Math.round(width / 40) * 40 - 2 * CANVAS_BAND,
+                      Math.round(height / 40) * 40 - 2 * CANVAS_BAND];
+      if (set_canvas(w, h)) set_canvas_px(`${w}x${h}`);
+    });
+    watch.observe(stage);
+    return () => watch.disconnect();
+  }, [playing]);
   const model = view.layer && graph.blocks[view.layer] ? used_model(graph, view.layer) : null;
   const open = useMemo((): Id[] | undefined => {
     if (!model || !view.layer) return undefined;
@@ -678,7 +682,7 @@ export function App({ storage, boot, opening }: {
           *  canvas's place; the tray still holds the controls and the steps. */}
         {present.play && present.presentation ? (
           <Played graph={graph} model={present.play.model} name={present.presentation.name}
-                  stop={present.play.stop} shown={present.play.shown} aspect={aspect}
+                  stop={present.play.stop} shown={present.play.shown} aspect={aspect} room={canvas}
                   onPlace={present.place} />
         ) : <Stage
           scene={trailed}

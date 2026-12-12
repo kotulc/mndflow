@@ -19,16 +19,17 @@ export type PlayedProps = {
   /** The stop, and how many of its steps are shown. */
   stop: number;
   shown: number;
-  /** The canvas's shape, which the deck is laid out for. */
+  /** The canvas's shape and size (`WxH`), which the deck is laid out for. */
   aspect: number;
+  room: string;
   /** Where the player moved itself. */
   onPlace: (stop: number, shown: number) => void;
 };
 
-/** The deck, laid out once per tour, graph and canvas shape; nothing until it is ready. */
-function useDeck(graph: Graph, model: Id, name: string, aspect: number): Deck | null {
+/** The deck, laid out once per tour, graph and canvas; nothing until it is ready. */
+function useDeck(graph: Graph, model: Id, name: string, aspect: number, room: string): Deck | null {
   const [deck, set_deck] = useState<{ key: string; deck: Deck } | null>(null);
-  const key = `${model}|${name}|${aspect}`;
+  const key = `${model}|${name}|${aspect}|${room}`;
   useEffect(() => {
     let live = true;
     void deck_of(graph, model, name).then((d) => { if (live) set_deck({ key, deck: check(d) }); });
@@ -37,8 +38,8 @@ function useDeck(graph: Graph, model: Id, name: string, aspect: number): Deck | 
   return deck?.key === key ? deck.deck : null;
 }
 
-export function Played({ graph, model, name, stop, shown, aspect, onPlace }: PlayedProps) {
-  const deck = useDeck(graph, model, name, aspect);
+export function Played({ graph, model, name, stop, shown, aspect, room, onPlace }: PlayedProps) {
+  const deck = useDeck(graph, model, name, aspect, room);
   if (!deck) return <div className="mnd-played" />;
   /** A stop come back out of shows every step: the player's step is its builds at most. */
   const step = Math.min(shown, deck.slides[stop]?.builds.length ?? 0);

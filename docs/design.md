@@ -23,7 +23,7 @@
 | Tool | Is |
 |---|---|
 | **mndflow** | the explorer and light editor: read a model, then rearrange, restyle and adjust it on the canvas. Also the kit every host is built on |
-| **mndmap** | the viewer: a markdown source folder read into blocks and explored. Built on the kit as shipped |
+| **mndmap** | the viewer: a markdown source folder read into blocks and explored. Built on the kit as shipped. Since 2026-12 also the suite's player (decks mndflow writes) and its one look (`mndmap/theme.css`), vendored into the app as a tarball |
 
 | Principle | Means |
 |---|---|
@@ -376,7 +376,7 @@ Most rules below are one of these applied.
 
 ## Cards
 
-**A card is drawn by one renderer everywhere** — the canvas, the tray, mndmap — and what it shows beyond its identity is its attributes as a table and its content as rendered markdown.
+**A card is one anatomy everywhere** — the suite's `.mnd-card`: an identity edge, a head row of icon, name and kind word (2026-12-12) — **and in mndflow one renderer** (`CardFace`) on the canvas and in the tray; mndmap's player draws the same anatomy from the deck. What it shows beyond its identity is its attributes as a table and its content as rendered markdown.
 
 - **one design language, by group**: each group draws alike, stated once on its base definitions
 
@@ -554,7 +554,7 @@ Most rules below are one of these applied.
 - **design first, test second**: driving both apps against the shipped samples is the acceptance test
 - **packages are organised with care** (the user, 2026-12-07): `base` holds only the most fundamental cards and definitions, as they are now; every other kind lives in a package for its use case (`code`, `services`, and `data`: what a system keeps outside itself — `database`, `document`, `file`, `queue` — each extending `external`; built 2026-12-12). A system's own store or queue stays its own kind (`services.database`, `services.queue` are components inside it), never an external
 - **mndflow holds the vocabulary** (the user, 2026-12-07): kinds, icons, colours and relation styles live in mndflow's packages; mndmap and mndsite read them, never keep their own
-- **mndflow lays out, mndmap plays** (the user, 2026-12-07): mndflow generates and lays out diagrams and writes mndmap's deck format (positions, sizes and routed lines given); the app embeds mndmap's player for presentations
+- **mndflow lays out, mndmap plays** (the user, 2026-12-07): mndflow generates and lays out diagrams and writes mndmap's deck format (positions, sizes and routed lines given; a map chip's name size and well; `flow` on a dataflow's lines), laid out at the canvas the player stands in; the app embeds mndmap's player for presentations
 - **One look across the suite** (mndmap's tasking, 2026-12-12): mndflow takes `mndmap/theme.css` — the `--mnd-*` tokens, the app bar, the card anatomy — and keeps only its modelling language (the ramp's families, routes, walls, weights) mixed from them; themes `neo`, `modern`, `light`
 
 
