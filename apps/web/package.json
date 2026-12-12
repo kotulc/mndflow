@@ -19,7 +19,7 @@
     "@mnd/views": "*",
     "elkjs": "^0.12.0",
     "idb-keyval": "^6.3.0",
-    "mndmap": "file:vendor/mndmap-0.4.0-unify.8.tgz",
+    "mndmap": "file:vendor/mndmap-0.4.0-unify.9.tgz",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
