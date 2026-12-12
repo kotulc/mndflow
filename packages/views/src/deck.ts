@@ -4,7 +4,8 @@
 
 import { diagram_kind, path, presentations_of, shown_name, type Graph, type Id,
          type Stop } from "@mnd/core";
-import { box_of, heads, type BoxNode, type Scene } from "./scene";
+import { box_of, FRAME, heads, type BoxNode, type Scene } from "./scene";
+import { at_seat } from "./seat";
 import { routes_of } from "./avoid";
 import { layer_map, opened } from "./map";
 import { layer_scene } from "./layer";
@@ -30,23 +31,42 @@ function round(n: number): number {
   return Math.round(n * 10) / 10;
 }
 
-/** **The holder a node sits in**: the wall it is seated on, else the smallest other node whose
- *  box holds its own (a treemap's boxes, a group, a grid). Positions stay absolute. */
-function parent_of(node: BoxNode, scene: Scene): Id | undefined {
+type Box = { x: number; y: number; w: number; h: number };
+
+/** Every box that may hold another: each node's, and the diagram's own frame (`FRAME`). */
+function boxes_of(scene: Scene): { id: Id; a: Box }[] {
+  return [...scene.nodes.map((n) => ({ id: n.id, a: box_of(n) })),
+          ...(scene.frame ? [{ id: FRAME, a: scene.frame as Box }] : [])];
+}
+
+/** **The holder a node sits in**: the wall it is seated on, else the smallest other box that
+ *  holds its own (the frame, a treemap's boxes, a group, a grid). Positions stay absolute. */
+function parent_of(node: BoxNode, boxes: readonly { id: Id; a: Box }[]): Id | undefined {
   if (node.data.on) return node.data.on;
   const b = box_of(node);
-  const holders = scene.nodes.filter((n) => n.id !== node.id).map((n) => ({ n, a: box_of(n) }))
-    .filter(({ a }) => a.x <= b.x && a.y <= b.y && a.x + a.w >= b.x + b.w && a.y + a.h >= b.y + b.h
-      && a.w * a.h > b.w * b.h);
+  const holders = boxes.filter(({ id, a }) => id !== node.id && a.x <= b.x && a.y <= b.y
+    && a.x + a.w >= b.x + b.w && a.y + a.h >= b.y + b.h && a.w * a.h > b.w * b.h);
   holders.sort((p, q) => p.a.w * p.a.h - q.a.w * q.a.h);
-  return holders[0]?.n.id;
+  return holders[0]?.id;
+}
+
+/** **The diagram's frame and the ports in its walls**, as nodes: the frame titled with the
+ *  layer's name, each port a named seat on its wall. Lines to either already end at these ids. */
+function frame_nodes(scene: Scene): DeckNode[] {
+  const f = scene.frame;
+  if (!f) return [];
+  const place = (b: Box) => ({ at: [round(b.x), round(b.y)] as [number, number], w: round(b.w),
+                                h: round(b.h) });
+  return [{ id: FRAME, label: f.label, ...(f.role ? { role: f.role } : {}), ...place(f) },
+          ...f.ports.map((p) => ({ id: p.id, label: p.label, role: "interface",
+                                   ...place(at_seat(f, p)), parent: FRAME }))];
 }
 
 /** One node as mndmap reads it. */
-function node_of(node: BoxNode, scene: Scene): DeckNode {
+function node_of(node: BoxNode, boxes: readonly { id: Id; a: Box }[]): DeckNode {
   const d = node.data;
   const b = box_of(node);
-  const parent = parent_of(node, scene);
+  const parent = parent_of(node, boxes);
   /** Its own icon, else the one its definition names (`card.icon`). */
   const icon = d.icon ?? d.look?.icon;
   return { id: node.id, label: d.label, ...(d.role ? { role: d.role } : {}),
@@ -84,8 +104,10 @@ export function drawing_of(graph: Graph, scene: Scene): Drawing {
               ...(laid.middle ? { label_at: [round(laid.box.x + laid.box.w / 2),
                                              round(laid.box.y + laid.box.h / 2)] } : {}) }];
   });
-  return { nodes: scene.nodes.filter((n) => !n.hidden).map((n) => node_of(n, scene)), edges,
-           lines };
+  const boxes = boxes_of(scene);
+  return { nodes: [...frame_nodes(scene),
+                   ...scene.nodes.filter((n) => !n.hidden).map((n) => node_of(n, boxes))],
+           edges, lines };
 }
 
 

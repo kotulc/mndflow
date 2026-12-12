@@ -6,7 +6,7 @@ import { appearances_of, collect, drop_of, touches_of,
          held_at, in_section, is_inside, is_layer_view, lit as lit_by,
          object_of, path, registry_at, used_model,
          registry_id, registry_of,
-         seen_through, session, shown_name, trace, way_of, DIAGRAM_VIEWS, EDITOR, type Boot, type ViewKind, type Storage, type Dir,
+         seen_through, session, trace, way_of, DIAGRAM_VIEWS, EDITOR, type Boot, type ViewKind, type Storage, type Dir,
          type Id, type Toggled, is_shown } from "@mnd/core";
 import { FLOOR } from "@mnd/defs";
 import { area_of, boxed_place, box_of, clear_of, empty_of, group_way, holds, is_group_id,
@@ -18,7 +18,8 @@ import { Icon, useZone, WorkspaceHeader } from "@mnd/theme";
 import { BAND as CANVAS_BAND, Stage, still, type Move, type Shot } from "@mnd/stage";
 import { Tray, useDisplay, useTray, type Offered } from "@mnd/tray";
 import { shot_of, type Camera } from "./camera";
-import { current_of, fit_of, showing_of, step_of, usePresent } from "./present";
+import { current_of, usePresent } from "./present";
+import { Played } from "./Played";
 import { browser_files, browser_net } from "./ports";
 
 /** The three looks, each with the mark it wears. */
@@ -193,7 +194,7 @@ export function App({ storage, boot, opening }: {
   const [left, set_left] = useState<{ layer: Id; seq: number } | null>(null);
 
   /** **A model's overview opens and closes by hand** (docs/diagrams/tree.md): the boxes open on
-   *  each layer, once a toggle is used; a presentation's stop sets its own, a dive adds one. */
+   *  each layer, once a toggle is used. */
   const [opens, set_opens] = useState<Record<Id, Id[]>>({});
   /** **Focus resets on each visit**: the toggles are this visit's alone. */
   /** The box last opened by hand, which legibility never closes again (views `map.ts`). */
@@ -203,9 +204,8 @@ export function App({ storage, boot, opening }: {
   const model = view.layer && graph.blocks[view.layer] ? used_model(graph, view.layer) : null;
   const open = useMemo((): Id[] | undefined => {
     if (!model || !view.layer) return undefined;
-    const base = present.open ?? opens[view.layer] ?? opened(graph, view.layer, model);
-    return present.diving ? [...base, present.diving] : base;
-  }, [graph, model, view.layer, present.open, present.diving, opens]);
+    return opens[view.layer] ?? opened(graph, view.layer, model);
+  }, [graph, model, view.layer, opens]);
 
   /** **A layer laid out ahead answers later** (ELK, in its worker): whatever was drawn last — the
    *  map, another layer, this one before an edit — stays, read only, until it answers. One being
@@ -285,19 +285,6 @@ export function App({ storage, boot, opening }: {
    *  subject, so the canvas never disagrees with the tray and the explorer. */
   const one = s.picked().length === 1 ? s.picked()[0]! : null;
 
-  /** **A stop's drawing**: the diagram it shows, else the overview it plays on, read when it is
-   *  not the one open. */
-  useEffect(() => {
-    if (present.on && present.on !== view.layer && graph.blocks[present.on]) {
-      act("read", { id: present.on });
-    }
-  }, [present.on]);
-  const showing = useMemo(() => showing_of(graph, view.layer, scene, present),
-                          [graph, view.layer, scene, present.play, present.stop]);
-  const step = useMemo(() => step_of(graph, view.layer, present),
-                       [graph, view.layer, present.play, present.stop]);
-  const fit = useMemo(() => fit_of(graph, view.layer, present),
-                      [graph, view.layer, present.play, present.stop]);
   /** A box of the overview opened or closed by its toggle, kept for this layer. */
   const toggle = (id: Id) => {
     if (!view.layer || !open) return;
@@ -315,13 +302,13 @@ export function App({ storage, boot, opening }: {
   /** **Where the camera looks** (`camera.ts`): one shot from where the app is. A whole section's
    *  page follows its own pick. */
   const shot = useMemo(() => shot_of({
-    graph, scene, seq: opened_n, map, focus: focus_id, one, as, fit, step,
+    graph, scene, seq: opened_n, map, focus: focus_id, one, as,
     reveal: as === "page" && system ? view.pick : aim,
     left: left?.seq === opened_n && scene.areas ? area_of(graph, scene, left.layer) : null,
     into: entering ? { area: entering.area, scene: own,
                               as: own ? camera_of(own, false) : "held" } : null,
   }), [graph, scene, opened_n, map, focus_id, one, as, entered, entering, own, system,
-       view.pick, whole, diagram, aim, left, fit, step]);
+       view.pick, whole, diagram, aim, left]);
   /** **The entered view takes over where the camera lands** in the chip it flew into. */
   const landed = (at: Shot) => {
     if (!at.into || !entering) return;
@@ -687,7 +674,13 @@ export function App({ storage, boot, opening }: {
       {/** **The tray sits by the canvas's shape** (2026-11-08): right of a landscape canvas, below
         *  a portrait one, so the canvas keeps a steadier shape. */}
       <main ref={main} className={t.open && aspect > 1 ? "side" : undefined}>
-        <Stage
+        {/** **A presentation plays in mndmap's player** (design.md *Architecture*), in the
+          *  canvas's place; the tray still holds the controls and the steps. */}
+        {present.play && present.presentation ? (
+          <Played graph={graph} model={present.play.model} name={present.presentation.name}
+                  stop={present.play.stop} shown={present.play.shown} aspect={aspect}
+                  onPlace={present.place} />
+        ) : <Stage
           scene={trailed}
           graph={graph}
           /** The path starts from the section the canvas looks at; a click draws it whole. */
@@ -719,7 +712,6 @@ export function App({ storage, boot, opening }: {
             if (made) s.go(made.act, made.args);
           }}
           picked={subject}
-          showing={showing}
           onToggle={toggle}
           onPlay={play_from}
           cells={s.cells()}
@@ -744,9 +736,7 @@ export function App({ storage, boot, opening }: {
             const shown = s.picked().filter((id) => drawn.has(id));
             const echo = shown.length < s.picked().length && ids.length === shown.length
               && ids.every((id) => shown.includes(id));
-            if (!echo && present.play && ids.length === 1 && scene.areas
-                && graph.blocks[ids[0]!]) present.dive(ids[0]!);
-            else if (!echo) pick(ids.filter((id) => !is_group_id(id)), !!scene.areas);
+            if (!echo) pick(ids.filter((id) => !is_group_id(id)), !!scene.areas);
           }}
           onAct={act}
           /** A whole section, a definition drawn with what describes it, or a diagram, is not
@@ -759,7 +749,7 @@ export function App({ storage, boot, opening }: {
           entered={(entered && !!map) || !!narrow}
           onClear={() => s.clear(mapped)}
           keys={zones.zone === "canvas"}
-        />
+        />}
         <Tray
           graph={graph}
           /** A block drawn as what it means is what the tray is about. */
@@ -790,10 +780,9 @@ export function App({ storage, boot, opening }: {
               && present.play.shown >= (present.stop.steps?.length ?? 0)
               && !present.play.stack.length,
             into: !!present.stop.into, out: present.play.stack.length > 0,
-            dive: present.play.dive ? shown_name(graph, present.play.dive) : null,
             onToggle: present.toggle, onNext: present.next, onPrev: present.prev,
             onGo: present.go, onInto: present.into, onOut: present.out,
-            onResume: present.resume, onStop: present.stop_playing, onPace: present.set_pace,
+            onStop: present.stop_playing, onPace: present.set_pace,
           } : {
             name: null,
             onStart: (home: Id, at: number, stop: number) => play_from(at, home, stop),

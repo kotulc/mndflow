@@ -21,4 +21,4 @@ samples/*
 **/__pycache__
 *.py[cod]
 # Packed glyphs for mndmap (packages/glyphs: npm run pack)
-*.tgz
+packages/glyphs/*.tgz

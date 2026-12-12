@@ -613,33 +613,6 @@
   transition: opacity 120ms;
 }
 
-/* ── A model's overview (views `overview.ts`, docs/diagrams/tree.md) ── */
-
-@keyframes mnd-draw { to { stroke-dashoffset: 0; } }
-
-/* **A step on a diagram** (the user, 2026-11-22: unclear where many lines overlap): lines no
-   step has shown dim; earlier steps' lines are a soft accent (Stage `PAST`); the step now is
-   raised over everything (Flow `NOW_Z`), on a halo of the ground, its faint stroke drawn over in
-   the accent; on a dataflow a datum travels it. */
-.stage.stepping .react-flow__edge, .stage.stepping .mnd-wire-name,
-.stage.stepping .mnd-wire-end { opacity: 0.2; transition: opacity 120ms; }
-.mnd-wire-halo { fill: none; stroke: var(--bg); stroke-width: 8; stroke-linecap: round;
-                 stroke-linejoin: round; }
-.mnd-flow .mnd-wire.now .react-flow__edge-path {
-  stroke: color-mix(in oklch, var(--accent) 30%, transparent) !important; stroke-width: 2.5; }
-.mnd-wire-now { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round;
-                stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1;
-                animation: mnd-draw 1s ease-out forwards; pointer-events: none; }
-/* The datum only where lines carry data (a dataflow, Stage `flows`); elsewhere the line drawn in
-   says it. */
-.mnd-wire-datum { display: none; fill: var(--accent); stroke: var(--bg); stroke-width: 1.5;
-                  pointer-events: none; }
-.stage.flows .mnd-wire-datum { display: inline; }
-@media (prefers-reduced-motion: reduce) {
-  .mnd-wire-now { animation-duration: 0.01s; }
-  .stage.flows .mnd-wire-datum { display: none; }
-}
-
 /* **Opening and closing a box**: a small square before a box's title, in a closed chip's foot. */
 .mnd-toggle {
   display: inline-grid;

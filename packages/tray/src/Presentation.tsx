@@ -15,9 +15,9 @@ const PACES = [0, 1, 1.7, 3];
 export type Playing = {
   name: string; stop: number; stops: readonly string[]; title: string; summary: string;
   steps: readonly string[]; shown: number; paused: boolean; pace: number; first: boolean;
-  last: boolean; into: boolean; out: boolean; dive: string | null; onToggle: () => void;
+  last: boolean; into: boolean; out: boolean; onToggle: () => void;
   onNext: () => void; onPrev: () => void; onGo: (at: number) => void; onInto: () => void;
-  onOut: () => void; onResume: () => void; onStop: () => void; onPace: (s: number) => void };
+  onOut: () => void; onStop: () => void; onPace: (s: number) => void };
 
 /** What the tray draws: a presentation playing, or how one is started. */
 export type PresentationProps =
@@ -56,7 +56,7 @@ export function Bar({ p, featured }: { p: PresentationProps; featured: readonly 
   );
 }
 
-/** Playing: back, play or pause, on, stop; the stop's place and name; resume, into, out; pace. */
+/** Playing: back, play or pause, on, stop; the stop's place and name; into, out; pace. */
 function Controls(p: Playing) {
   return (
     <div className="deck-row">
@@ -78,7 +78,6 @@ function Controls(p: Playing) {
         <span className="deck-at">{p.stop + 1}/{p.stops.length}</span><b>{p.title}</b>
         {p.name !== p.title ? <span className="deck-from">{p.name}</span> : null}
       </span>
-      {p.dive ? <button type="button" onClick={p.onResume}>resume</button> : null}
       {p.into ? <button type="button" title="play the part's own presentation"
                         onClick={p.onInto}>into ›</button> : null}
       {p.out ? <button type="button" title="back to the presentation it came from"
@@ -98,7 +97,7 @@ function Controls(p: Playing) {
  *  come faint — the lit one kept in view a third of the way down. */
 export function Steps(p: Playing) {
   const shown = Math.min(p.shown, p.steps.length);
-  const summary_lit = !shown || !!p.dive;
+  const summary_lit = !shown;
   const lit = useRef<HTMLElement>(null);
   /** Instant as it mounts (the overview is drawn again as the tray follows the step), smooth
    *  after. */
@@ -106,7 +105,7 @@ export function Steps(p: Playing) {
   useLayoutEffect(() => {
     if (lit.current) bring(lit.current, moved.current);
     moved.current = true;
-  }, [p.stop, shown, p.dive]);
+  }, [p.stop, shown]);
   return (
     <div className="deck">
       <div className="band"><span>{p.name}</span><span className="n">{p.stops.length} stops</span></div>
@@ -119,12 +118,12 @@ export function Steps(p: Playing) {
       <h4 className="deck-title">{p.title}</h4>
       <div className={summary_lit ? "deck-summary on" : "deck-summary"}
            ref={summary_lit ? (lit as RefObject<HTMLDivElement>) : null}>
-        <p>{p.dive ? `In ${p.dive}: Escape or resume goes back to the stop.` : p.summary}</p>
+        <p>{p.summary}</p>
       </div>
       {p.steps.length ? (
         <ol className="deck-steps">
           {p.steps.map((text, i) => {
-            const now = !p.dive && i === shown - 1;
+            const now = i === shown - 1;
             return (
               <li key={i} className={now ? "on" : i >= shown ? "later" : ""}
                   ref={now ? (lit as RefObject<HTMLLIElement>) : null}>{text}</li>

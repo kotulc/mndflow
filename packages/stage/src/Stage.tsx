@@ -74,9 +74,6 @@ export type StageProps = {
   /** **Whether the drawing may be edited**: a map or a registry may not, so no menu, key,
    *  rename, drop or line drawing edits through it. Picking and reading still work. */
   editable?: boolean;
-  /** **A presentation's stop** (docs/presentations.md): the block ringed, what stays undimmed —
-   *  none dims where it is empty — and on a diagram the lines they light. */
-  showing?: Showing | null;
   /** A box of a model's overview opened or closed by its toggle, by the node it is on. */
   onToggle?: (id: string) => void;
   /** A presentation in a model's About band played, by its place in the model's list. */
@@ -84,16 +81,6 @@ export type StageProps = {
   onPlay?: (at: number, on?: string) => void;
 };
 
-/** What a stop shows: rings, what stays clear, and on a diagram the lines its steps light. */
-export type Showing = { ring: readonly string[]; keep: readonly string[];
-                        lines: readonly string[];
-                        /** The lines of the step drawing now, on a diagram; among `lines`. */
-                        now?: readonly string[];
-                        /** Whether its lines carry data (a dataflow): a datum travels the step now. */
-                        flows?: boolean };
-
-/** **Earlier steps' lines**: a soft accent, so the step now stands out where they overlap. */
-const PAST = "color-mix(in oklch, var(--accent) 45%, var(--muted))";
 
 
 /** What a card's menu lists besides the shared box actions: open only where it has a drawing of
@@ -215,7 +202,7 @@ function list_for(g: Gesture, scene: Scene, graph: Graph,
 export function Stage({ scene, graph, picked, cells, onAct, onAdjust, onPick, onPickCells, onDrop,
                        menu, said, onSaid, head, empty, lattice, frame, legend, corner, module,
                        dir, type, lit = [], touched = [], shot, onLand, entered = false,
-                       keys = true, editable = true, onClear, showing = null,
+                       keys = true, editable = true, onClear,
                        onToggle, onPlay }: StageProps) {
   /** What a right drag or a chain draws, as the rail set it. */
   const drawing = { ...(module ? { module } : {}), dir: dir ?? "none",
@@ -463,30 +450,18 @@ export function Stage({ scene, graph, picked, cells, onAct, onAdjust, onPick, on
     }
   };
 
-  /** **A diagram's step**: the lines no step has shown dim; the earlier ones soft, the now its own. */
-  const stepping = !scene.areas && !!showing?.lines.length;
-  const now = new Set(showing?.now ?? []);
-  const past = (showing?.lines ?? []).filter((id) => !now.has(id));
   return (
-    <section className={["stage", path || showing?.keep.length ? "pathing" : "",
-                         stepping ? "stepping" : "", showing?.flows ? "flows" : ""]
-                         .filter(Boolean).join(" ")} ref={host}>
+    <section className={["stage", path ? "pathing" : ""].filter(Boolean).join(" ")} ref={host}>
       <Crumbs trail={scene.trail} head={head ?? null} onAct={onAct} />
       {empty ? <p className="empty">{empty}</p> : null}
       {/* **A map lights only what is picked**: a chip, a box or a tile. A layer also lights what
           is hovered, other appearances and what the selection touches. */}
       {!scene.areas && lit.length ? <style>{lit_rules(lit)}</style> : null}
       {path ? <style>{path_rules(path)}</style> : null}
-      {showing?.keep.length ? <style>{path_rules({ blocks: [...showing.keep],
-                                                    lines: [...showing.lines] })}</style> : null}
-      {showing?.ring.length ? <style>{lit_rules(showing.ring)}</style> : null}
-      {past.length ? <style>{lit_rules(past, PAST)}</style> : null}
-      {stepping ? <style>{step_rules(showing!.lines)}</style> : null}
       {!scene.areas && touched.length
         ? <style>{lit_rules(touched, "var(--s-secondary-edge)")}</style> : null}
       <FlowView
         scene={scene}
-        {...(showing?.now?.length ? { now: showing.now } : {})}
         picked={picked}
         stands_for={stands_for}
         cells={cells}
@@ -574,14 +549,6 @@ function made_at(scene: Scene, at: { x: number; y: number }) {
 }
 
 /** The hover look, as a style rule so lighting never rebuilds the arrays. */
-/** The lines a diagram's steps have shown, kept clear of the dimming; a sequence's lifelines too,
- *  being the frame the messages hang on, never a step (views `lifelines.ts` `@life:`). */
-function step_rules(ids: readonly string[]): string {
-  return `${[...ids.flatMap((id) => [`.stage.stepping [data-testid="rf__edge-${CSS.escape(id)}"]`,
-    `.stage.stepping [data-edge="${CSS.escape(id)}"]`]),
-    `.stage.stepping [data-testid^="rf__edge-@life:"]`].join(",")} { opacity: 1; }`;
-}
-
 export function lit_rules(ids: readonly string[], colour = "var(--accent)"): string {
   const at = (kind: string, inner: string) =>
     ids.map((id) => `.react-flow [data-testid="rf__${kind}-${CSS.escape(id)}"]${inner}`).join(",");
