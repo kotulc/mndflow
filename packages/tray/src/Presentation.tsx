@@ -56,27 +56,21 @@ export function Bar({ p, featured }: { p: PresentationProps; featured: readonly 
   );
 }
 
-/** Playing: back, play or pause, on, stop; the stop's place and name; into, out; pace. */
+/** Playing, beside the caption's ‹ › and title (web `PlayBar.tsx`): play or pause, stop; the
+ *  place and the presentation's name; into, out; pace. */
 function Controls(p: Playing) {
   return (
     <div className="deck-row">
-      <button type="button" title="the stop before (←)" disabled={p.first} onClick={p.onPrev}>
-        <Icon name="skip_back" size={13} solid />
-      </button>
       <button type="button" className="main" title={p.paused ? "play (space)" : "pause (space)"}
               onClick={p.onToggle}>
         <Icon name={p.paused ? "play" : "pause"} size={15} solid />
-      </button>
-      <button type="button" title="the next step, then the next stop (→)" disabled={p.last}
-              onClick={p.onNext}>
-        <Icon name="skip_next" size={13} solid />
       </button>
       <button type="button" title="stop playing (Escape)" onClick={p.onStop}>
         <Icon name="halt" size={11} solid />
       </button>
       <span className="deck-name" title={`${p.name} › ${p.title}`}>
-        <span className="deck-at">{p.stop + 1}/{p.stops.length}</span><b>{p.title}</b>
-        {p.name !== p.title ? <span className="deck-from">{p.name}</span> : null}
+        <span className="deck-at">{p.stop + 1}/{p.stops.length}</span>
+        <span className="deck-from">{p.name}</span>
       </span>
       {p.into ? <button type="button" title="play the part's own presentation"
                         onClick={p.onInto}>into ›</button> : null}

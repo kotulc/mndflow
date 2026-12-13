@@ -34,6 +34,6 @@
   background: var(--mnd-surface);
 }
 .play-bar .mm-steps { flex-wrap: wrap; }
-.play-bar .deck-row { display: flex; align-items: center; gap: 6px; }
+.play-bar .deck-row { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .play-state { color: var(--mnd-dim); font-size: var(--mnd-text-sm); text-transform: uppercase;
               letter-spacing: 0.08em; }
