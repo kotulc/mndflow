@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { appearances_of, collect, drop_of, touches_of,
          held_at, in_section, is_inside, is_layer_view, lit as lit_by,
-         object_of, path, registry_at, used_model,
+         object_of, path, presentations_of, registry_at, used_model,
          registry_id, registry_of,
          seen_through, session, trace, way_of, DIAGRAM_VIEWS, EDITOR, type Boot, type ViewKind, type Storage, type Dir,
          type Id, type Toggled, is_shown } from "@mnd/core";
@@ -20,7 +20,7 @@ import { Tray, useDisplay, useTray, type Offered, type Playing } from "@mnd/tray
 import { shot_of, type Camera } from "./camera";
 import { current_of, usePresent } from "./present";
 import { usePlayed } from "./motion";
-import { PlayBar } from "./PlayBar";
+import { DeckOverlay, type Opened } from "./DeckOverlay";
 import { browser_files, browser_net } from "./ports";
 
 /** The three looks, each with the mark it wears: the suite's themes (`mndmap/theme.css`). */
@@ -405,6 +405,8 @@ export function App({ storage, boot, opening }: {
 
   /** **Playing from a ▶** (2026-11-21): on the open model, its presentation starts, the tray on
    *  its overview; on a chip, the chip is entered first and plays once it is the open layer. */
+  /** **A tour opened as a deck** in mndmap's player, over the editor (`DeckOverlay.tsx`). */
+  const [decked, set_decked] = useState<Opened | null>(null);
   const [queued, set_queued] = useState<{ id: Id; at: number; stop: number } | null>(null);
   const play_from = (at: number, on?: string, stop = 0) => {
     const target = on && graph.blocks[on] && on !== view.layer ? on : null;
@@ -661,6 +663,11 @@ export function App({ storage, boot, opening }: {
     onToggle: present.toggle, onNext: present.next, onPrev: present.prev,
     onGo: present.go, onInto: present.into, onOut: present.out,
     onStop: present.stop_playing, onPace: present.set_pace,
+    onDeck: () => {
+      set_decked({ model: present.play!.model, name: present.presentation!.name,
+                   stop: present.play!.stop });
+      present.stop_playing();
+    },
   } : null;
 
   return (
@@ -808,8 +815,7 @@ export function App({ storage, boot, opening }: {
             keys={zones.zone === "canvas"}
             motion={motion}
           />
-          {playing ? <PlayBar p={playing} /> : null}
-        </div>
+          </div>
         <Tray
           graph={graph}
           /** A block drawn as what it means is what the tray is about. */
@@ -833,9 +839,15 @@ export function App({ storage, boot, opening }: {
           presenting={playing ?? {
             name: null,
             onStart: (home: Id, at: number, stop: number) => play_from(at, home, stop),
+            onDeck: (home: Id, at: number, stop: number) => {
+              const p = presentations_of(graph, home)[at];
+              if (p) set_decked({ model: home, name: p.name, stop });
+            },
           }}
         />
       </main>
+      {decked ? <DeckOverlay graph={graph} open={decked} onClose={() => set_decked(null)} />
+        : null}
     </div>
   );
 }

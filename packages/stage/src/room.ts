@@ -172,7 +172,7 @@ const key_of = (b: Rect | null | undefined) =>
  *  shot `from` a box starts with that box where the last drawing stood. Tells `onLand` each
  *  shot landed. */
 export function useCamera(scene: Scene, shot: Shot, seen: Seen,
-                          onLand?: (shot: Shot) => void, off = false) {
+                          onLand?: (shot: Shot) => void) {
   const flow = useReactFlow();
   const realm = realm_of(scene);
   const seq = shot.seq ?? 0;
@@ -195,8 +195,6 @@ export function useCamera(scene: Scene, shot: Shot, seen: Seen,
   told.current = onLand;
 
   useEffect(() => {
-    /** Off while another camera (a presentation's) has the view; landed afresh after. */
-    if (off) { was.current = null; return; }
     if (seen.w < BAND * 2 || seen.h < BAND * 2) return;
     const before = was.current;
     const cut = !before || before.realm !== realm;
@@ -233,7 +231,7 @@ export function useCamera(scene: Scene, shot: Shot, seen: Seen,
       told.current?.(shot);
     }, fly);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fit, reveal, size, off]);
+  }, [fit, reveal, size]);
 
   /** Which drawing this is: across a change nothing slides, and it fades in where the camera cut.
    *  The fade starts before the cut is painted: the old drawing never shows under the new camera. */

@@ -1,0 +1,32 @@
+/** **A tour opened as a deck** (the user, 2026-12-13): mndmap's focused, chart-deck reading of a
+ *  presentation, full screen over the editor, which stays where it was underneath. Laid out by
+ *  views `deck_of`; closed by its ✕. Its keys stay its own: none reach the editor. */
+
+import { useEffect, useState } from "react";
+import { check, Player, type Deck } from "mndmap";
+import "mndmap/style.css";
+import type { Graph, Id } from "@mnd/core";
+import { deck_of } from "@mnd/views";
+
+
+/** The presentation opened: its model, its name, and the stop it opens at (from 0). */
+export type Opened = { model: Id; name: string; stop: number };
+
+export function DeckOverlay({ graph, open, onClose }: {
+  graph: Graph; open: Opened; onClose: () => void }) {
+  const [deck, set_deck] = useState<Deck | null>(null);
+  useEffect(() => {
+    let live = true;
+    void deck_of(graph, open.model, open.name).then((d) => { if (live) set_deck(check(d)); });
+    return () => { live = false; };
+  }, [graph, open.model, open.name]);
+
+  return (
+    <div className="deck-overlay" onKeyDown={(e) => e.stopPropagation()}>
+      {deck ? (
+        <Player deck={deck} start={open.stop + 1} focus
+                tools={<button type="button" title="back to the editor" onClick={onClose}>✕</button>} />
+      ) : null}
+    </div>
+  );
+}

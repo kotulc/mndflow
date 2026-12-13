@@ -17,16 +17,18 @@ export type Playing = {
   steps: readonly string[]; shown: number; paused: boolean; pace: number; first: boolean;
   last: boolean; into: boolean; out: boolean; onToggle: () => void;
   onNext: () => void; onPrev: () => void; onGo: (at: number) => void; onInto: () => void;
-  onOut: () => void; onStop: () => void; onPace: (s: number) => void };
+  onOut: () => void; onStop: () => void; onPace: (s: number) => void; onDeck: () => void };
 
 /** What the tray draws: a presentation playing, or how one is started. */
 export type PresentationProps =
   | Playing
-  | { name: null; onStart: (model: Id, at: number, stop: number) => void };
+  | { name: null; onStart: (model: Id, at: number, stop: number) => void;
+      onDeck: (model: Id, at: number, stop: number) => void };
 
 /** **The player bar**: playing, its controls, the stop's place and name, the way in and out and
  *  the pace; idle, the same controls and the presentation the pick is in (a choice where it is
- *  in several), ▶ playing it from the first stop showing the pick. Nothing where it is in none. */
+ *  in several), ▶ playing it from the first stop showing the pick. Nothing where it is in none.
+ *  Either way, ⤢ opens it as a deck in mndmap's player (the user, 2026-12-13). */
 export function Bar({ p, featured }: { p: PresentationProps; featured: readonly Featured[] }) {
   const [at, set_at] = useState(0);
   if (p.name !== null) return <Controls {...p} />;
@@ -42,6 +44,9 @@ export function Bar({ p, featured }: { p: PresentationProps; featured: readonly 
       </button>
       <button type="button" title="the next step" disabled><Icon name="skip_next" size={13} solid /></button>
       <button type="button" title="stop playing" disabled><Icon name="halt" size={11} solid /></button>
+      <button type="button" title="open as a deck in mndmap" onClick={() => p.onDeck(f.model, f.at, from)}>
+        <Icon name="expand" size={13} />
+      </button>
       <span className="deck-name">
         {featured.length > 1 ? (
           <select aria-label="presentation" value={at} onChange={(e) => set_at(Number(e.target.value))}>
@@ -56,26 +61,35 @@ export function Bar({ p, featured }: { p: PresentationProps; featured: readonly 
   );
 }
 
-/** Playing, beside the caption's ‹ › and title (web `PlayBar.tsx`): play or pause, stop; the
- *  place and the presentation's name; into, out; pace. */
+/** Playing: back, play or pause, on, stop; the stop's place and name; into, out; pace. */
 function Controls(p: Playing) {
   return (
     <div className="deck-row">
+      <button type="button" title="the stop before (←)" disabled={p.first} onClick={p.onPrev}>
+        <Icon name="skip_back" size={13} solid />
+      </button>
       <button type="button" className="main" title={p.paused ? "play (space)" : "pause (space)"}
               onClick={p.onToggle}>
         <Icon name={p.paused ? "play" : "pause"} size={15} solid />
+      </button>
+      <button type="button" title="the next step, then the next stop (→)" disabled={p.last}
+              onClick={p.onNext}>
+        <Icon name="skip_next" size={13} solid />
       </button>
       <button type="button" title="stop playing (Escape)" onClick={p.onStop}>
         <Icon name="halt" size={11} solid />
       </button>
       <span className="deck-name" title={`${p.name} › ${p.title}`}>
-        <span className="deck-at">{p.stop + 1}/{p.stops.length}</span>
-        <span className="deck-from">{p.name}</span>
+        <span className="deck-at">{p.stop + 1}/{p.stops.length}</span><b>{p.title}</b>
+        {p.name !== p.title ? <span className="deck-from">{p.name}</span> : null}
       </span>
       {p.into ? <button type="button" title="play the part's own presentation"
                         onClick={p.onInto}>into ›</button> : null}
       {p.out ? <button type="button" title="back to the presentation it came from"
                        onClick={p.onOut}>‹ out</button> : null}
+      <button type="button" title="open as a deck in mndmap" onClick={p.onDeck}>
+        <Icon name="expand" size={13} />
+      </button>
       <select title="pace: seconds between steps" aria-label="pace" value={p.pace}
               onChange={(e) => p.onPace(Number(e.target.value))}>
         {[...new Set([...PACES, p.pace])].sort((a, z) => a - z).map((s) => (

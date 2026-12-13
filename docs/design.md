@@ -23,7 +23,7 @@
 | Tool | Is |
 |---|---|
 | **mndflow** | the explorer and light editor: read a model, then rearrange, restyle and adjust it on the canvas. Also the kit every host is built on |
-| **mndmap** | the viewer: a markdown source folder read into blocks and explored. Built on the kit as shipped. Since 2026-12 also the suite's motion kit (mndflow's tours play on its own stage), a player for hand-written decks, and its one look (`mndmap/theme.css`), vendored into the app as a tarball |
+| **mndmap** | the viewer: a markdown source folder read into blocks and explored. Built on the kit as shipped. Since 2026-12 also the suite's motion kit (mndflow's tours are lit by it on their own stage), the player for decks — hand-written, or a mndflow tour opened as one, and its one look (`mndmap/theme.css`), vendored into the app as a tarball |
 
 | Principle | Means |
 |---|---|
@@ -554,7 +554,7 @@ Most rules below are one of these applied.
 - **design first, test second**: driving both apps against the shipped samples is the acceptance test
 - **packages are organised with care** (the user, 2026-12-07): `base` holds only the most fundamental cards and definitions, as they are now; every other kind lives in a package for its use case (`code`, `services`, and `data`: what a system keeps outside itself — `database`, `document`, `file`, `queue` — each extending `external`; built 2026-12-12). A system's own store or queue stays its own kind (`services.database`, `services.queue` are components inside it), never an external
 - **mndflow holds the vocabulary** (the user, 2026-12-07): kinds, icons, colours and relation styles live in mndflow's packages; mndmap and mndsite read them, never keep their own
-- **mndflow lays out, mndmap moves** (the user, 2026-12-07; 2026-12-12): mndflow generates and lays out diagrams and plays its tours on its own stage — treemaps, chips, wires, ports and frame as the editor draws them — with mndmap's motion kit for the lighting, draw-in, morph and camera; it still writes mndmap's deck format for export (`mnd presentation deck`)
+- **mndflow lays out, mndmap moves** (the user, 2026-12-07; 2026-12-12): mndflow generates and lays out diagrams and plays its tours on its own stage — treemaps, chips, wires, ports and frame as the editor draws them — moving as the editor moves (2026-12-13: an editor stays stable), with mndmap's kit only for the lighting and draw-in; the focused, chart-deck reading is mndmap's Player, opened over the editor (⤢) from the deck mndflow writes (`deck_of`, also `mnd presentation deck`)
 - **One look across the suite** (mndmap's tasking, 2026-12-12): mndflow takes `mndmap/theme.css` — the `--mnd-*` tokens, the app bar, the card anatomy — and keeps only its modelling language (the ramp's families, routes, walls, weights) mixed from them; themes `neo`, `modern`, `light`
 
 

@@ -237,11 +237,11 @@ export function Tray(props: TrayProps) {
     ? lit : null;
   useEffect(() => onLit?.(told), [told]);
 
-  /** **The player at the foot** (the user, 2026-11-22): where what the tray is about is in a
-   *  presentation; nothing otherwise. While one plays, its controls are under the stage. */
+  /** **The player at the foot** (the user, 2026-11-22): while one plays, else where what the
+   *  tray is about is in a presentation; nothing otherwise. */
   const told_in = useMemo(() => featured(graph, about), [graph, about]);
   const presenting = props.presenting ?? null;
-  const foot = presenting && presenting.name === null && told_in.length
+  const foot = presenting && (presenting.name !== null || told_in.length)
     ? <Bar key={about} p={presenting} featured={told_in} /> : null;
 
   return (

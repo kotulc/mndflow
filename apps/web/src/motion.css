@@ -1,7 +1,7 @@
 /* A presentation on the stage: the rest dims less than mndmap's default. */
 .mm-motion { --mm-unlit: 0.65; }
 
-/* The stage and, while one plays, the bar under it: the stage takes what is free. */
+/* The stage, framed while a presentation plays: the frame is drawn over it, so nothing moves. */
 .app > main > .theatre {
   position: relative;
   flex: 1;
@@ -11,10 +11,6 @@
   min-height: 0;
 }
 .theatre > .stage { flex: 1; min-height: 0; height: auto; }
-
-/* Presenting, the stage takes the focus: the explorer steps aside. */
-.app.presenting > .explorer { display: none; }
-.app.presenting > main { grid-column: 1 / -1; }
 
 /* Playing, the stage is framed in the accent; paused, the frame goes quiet and dashed. */
 .app.presenting .theatre::after {
@@ -27,13 +23,10 @@
 }
 .app.presenting.paused .theatre::after { border: 2px dashed var(--mnd-dim); }
 
-/* The bar under the stage, on the surface, its controls in the caption's steps row. */
-.play-bar {
-  flex: none;
-  border-top: 1px solid var(--mnd-line);
-  background: var(--mnd-surface);
+/* A tour opened as a deck: mndmap's player over the whole editor. */
+.deck-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--mnd-ground);
 }
-.play-bar .mm-steps { flex-wrap: wrap; }
-.play-bar .deck-row { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
-.play-state { color: var(--mnd-dim); font-size: var(--mnd-text-sm); text-transform: uppercase;
-              letter-spacing: 0.08em; }

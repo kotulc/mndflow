@@ -57,7 +57,7 @@ function Canvas(props: FlowViewProps) {
   const shot: Shot = props.shot ?? { box: null, reveal: at_focus ? box_of(at_focus) : null,
                                      ...(paging ? { page: { reach: wide, widest, most } } : {}) };
   const scroll = !!shot.page;
-  const { cut, fresh } = useCamera(scene, shot, seen, onLand, !!motion);
+  const { cut, fresh } = useCamera(scene, shot, seen, onLand);
   /** The zoom, which the drawing's CSS reads. */
   const zoom = useStore(useCallback((st) => st.transform[2], []));
   /** **Zoom only zooms**: on a map, from the whole map fitted; never below the floor, as before
@@ -205,13 +205,11 @@ function Canvas(props: FlowViewProps) {
   /** Where each line hops the lines it crosses, from the same geometry. */
   const hops = useMemo(() => new Map(drawn.map((l) => [l.id, l.hops] as const)), [drawn]);
 
-  /** **While a presentation plays**: each node in its look, where it stands mid-move; each
-   *  line in its look. */
+  /** **While a presentation plays**: each node and line in its look, where the editor draws
+   *  it (the user, 2026-12-13: tours move as the editor does). */
   const shown = useMemo(() => (motion ? held.map((n) => {
-    const b = motion.at?.get(n.id);
     const look = motion.looks.get(n.id)?.className;
-    return { ...n, ...(b ? { position: { x: b.x, y: b.y }, width: b.w, height: b.h } : {}),
-             ...(look ? { className: [n.className, look].filter(Boolean).join(" ") } : {}) };
+    return look ? { ...n, className: [n.className, look].filter(Boolean).join(" ") } : n;
   }) : held), [held, motion]);
   const lines = useMemo(() => (motion ? edges.map((e) => {
     const look = motion.looks.get(e.id)?.className;
@@ -378,7 +376,6 @@ function Canvas(props: FlowViewProps) {
                     lineWidth={1} className="mnd-lattice" />
       ) : null}
       {chrome && !scroll ? <Controls showInteractive={false} fitViewOptions={fit} /> : null}
-      {motion?.inside}
     </ReactFlow>
     </MotionContext.Provider>
     </HopsContext.Provider>
