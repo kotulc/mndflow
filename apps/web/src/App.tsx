@@ -415,11 +415,26 @@ export function App({ storage, boot, opening }: {
     set_queued({ id: target, at, stop });
     enter(target);
   };
+  /** **→ while the ▶ flies into its chip** (the user, 2026-12-12: keys work at once): each press
+   *  is kept, and stepped once it plays. */
+  const pressed = useRef(0);
+  useEffect(() => {
+    pressed.current = 0;
+    if (!queued) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "ArrowRight") return;
+      e.preventDefault(); e.stopPropagation();
+      pressed.current += 1;
+    };
+    window.addEventListener("keydown", key, true);
+    return () => window.removeEventListener("keydown", key, true);
+  }, [queued]);
   useEffect(() => {
     if (!queued || entering) return;
     /** Landed anywhere but the chip, the reader went elsewhere: the start is dropped. */
     if (view.layer === queued.id) {
       present.start(queued.at, queued.stop);
+      for (let i = 0; i < pressed.current; i++) present.next();
       t.onOpen(true);
       t.onTab("overview");
     }

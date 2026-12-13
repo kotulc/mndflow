@@ -12,7 +12,8 @@ export function PlayBar({ p }: { p: Playing }) {
   const text = shown ? p.steps[shown - 1]! : p.summary;
   return (
     <div className={p.paused ? "mm-motion play-bar paused" : "mm-motion play-bar"}>
-      <Caption title={p.title} text={text} step={shown} steps={p.steps.length + 1}
+      <Caption title={p.title} text={text} slide={p.stop} slides={p.stops.length}
+               step={shown} steps={p.steps.length + 1}
                onBack={p.onPrev} onNext={p.onNext}>
         {p.paused ? <span className="play-state">paused</span> : null}
         <Bar p={p} featured={[]} />
