@@ -4,8 +4,7 @@
  *  shared nodes moved by `useMorph`, the camera mndmap's `useCamera`, a lit line `LitLine`. */
 
 import { useMemo } from "react";
-import { frame, lights, LitLine, useCamera, useMorph, type Box, type Frame,
-         type Slide } from "mndmap";
+import { frame, lights, LitLine, useCamera, useMorph, type Box, type Frame } from "mndmap";
 import "mndmap/style.css";
 import { chain_of, diagram_kind, type Graph, type Stop } from "@mnd/core";
 import { box_of, stage_slide, FRAME, type Scene } from "@mnd/views";
@@ -41,11 +40,8 @@ export function usePlayed(graph: Graph, scene: Scene, stop: Stop | null, on: str
     && chain_of(graph, diagram_kind(graph, on)!).some((d) => d.id === "dataflow");
   return useMemo(() => {
     if (!slide) return null;
-    /** The kit reads only the ids, builds and text of a slide. */
-    const at = frame(slide as unknown as Slide, Math.min(shown, slide.builds.length));
-    /** The stop's `fit`, where it has one, is what every step frames. */
-    const framed = slide.focus.length ? { ...at, focus: slide.focus } : at;
+    const at = frame(slide, Math.min(shown, slide.builds.length));
     return { looks: lights(at, [...slide.nodes, ...slide.edges]), at: drawn, Lit: LitLine, flow,
-             inside: <Camera target={target} at={framed} /> };
+             inside: <Camera target={target} at={at} /> };
   }, [slide, shown, drawn, target, flow]);
 }

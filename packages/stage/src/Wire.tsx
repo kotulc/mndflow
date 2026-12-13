@@ -124,9 +124,9 @@ export function Wire(props: EdgeProps<LineEdge>) {
   const names = useContext(NamesContext);
   const hops = useContext(HopsContext);
   const motion = useContext(MotionContext);
-  /** Its look while a presentation plays, worn by its words too. */
+  /** Its look while a presentation plays, worn by its words too (mndmap's `mm-edge-label`). */
   const look_now = motion?.looks.get(id);
-  const playing = look_now?.className ? ` ${look_now.className}` : "";
+  const playing = motion ? ` mm-edge-label ${look_now?.className ?? ""}`.trimEnd() : "";
   /** A wall's handle faces into the room; the end a line from outside meets faces out
    *  (views `LineData.outer`). */
   const facing = (way: "from" | "to", at: Position) => (data?.outer === way ? TURNED[at] : at);

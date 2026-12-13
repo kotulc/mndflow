@@ -395,7 +395,10 @@ export function App({ storage, boot, opening }: {
   const [queued, set_queued] = useState<{ id: Id; at: number; stop: number } | null>(null);
   const play_from = (at: number, on?: string, stop = 0) => {
     const target = on && graph.blocks[on] && on !== view.layer ? on : null;
-    if (!target) { present.start(at, stop); t.onOpen(true); t.onTab("overview"); return; }
+    /** Started here, any start still waiting on a chip entered is dropped. */
+    if (!target) {
+      set_queued(null); present.start(at, stop); t.onOpen(true); t.onTab("overview"); return;
+    }
     set_queued({ id: target, at, stop });
     enter(target);
   };

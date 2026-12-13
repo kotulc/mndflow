@@ -1,6 +1,2 @@
-/* A presentation on the stage: the rest dims less than mndmap's default, and a line's words
-   dim with it (they sit in the label layer, outside the line's own element). */
+/* A presentation on the stage: the rest dims less than mndmap's default. */
 .mm-motion { --mm-unlit: 0.65; }
-.mm-motion :is(.mnd-wire-name, .mnd-wire-end) { transition: opacity .45s ease; }
-.mm-motion :is(.mnd-wire-name, .mnd-wire-end).mm-unlit { opacity: var(--mm-unlit); }
-.mm-motion :is(.mnd-wire-name, .mnd-wire-end).mm-hidden { opacity: 0; }
