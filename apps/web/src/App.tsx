@@ -16,10 +16,11 @@ import { area_of, boxed_place, box_of, clear_of, empty_of, group_way, holds, is_
 import { Explorer, Menu, editor_slices, useChain } from "@mnd/explorer";
 import { Icon, useZone, WorkspaceHeader } from "@mnd/theme";
 import { BAND as CANVAS_BAND, Stage, still, type Move, type Shot } from "@mnd/stage";
-import { Tray, useDisplay, useTray, type Offered } from "@mnd/tray";
+import { Tray, useDisplay, useTray, type Offered, type Playing } from "@mnd/tray";
 import { shot_of, type Camera } from "./camera";
 import { current_of, usePresent } from "./present";
 import { usePlayed } from "./motion";
+import { PlayBar } from "./PlayBar";
 import { browser_files, browser_net } from "./ports";
 
 /** The three looks, each with the mark it wears: the suite's themes (`mndmap/theme.css`). */
@@ -287,12 +288,24 @@ export function App({ storage, boot, opening }: {
    *  subject, so the canvas never disagrees with the tray and the explorer. */
   const one = s.picked().length === 1 ? s.picked()[0]! : null;
 
+  /** The layer the presentation last put the canvas on. */
+  const played_on = useRef<Id | null>(null);
   /** **A stop's drawing**: the diagram it shows, else the overview it plays on, read when it is
    *  not the one open — after the render, as a read may flush one of its own. */
   useEffect(() => {
     const on = present.on;
-    if (on && on !== view.layer && graph.blocks[on]) queueMicrotask(() => act("read", { id: on }));
+    if (on && on !== view.layer && graph.blocks[on]) queueMicrotask(() => {
+      act("read", { id: on });
+      played_on.current = s.view().layer;
+    });
   }, [present.on]);
+  /** **The reader going elsewhere ends it** (the user, 2026-12-12): any layer but the one the
+   *  presentation put the canvas on stops play. */
+  useEffect(() => {
+    if (!present.play) { played_on.current = null; return; }
+    if (played_on.current === null) played_on.current = view.layer;
+    else if (view.layer !== played_on.current) present.stop_playing();
+  }, [view.layer, present.play]);
   /** **The stop played on the stage**, at the steps shown (`motion.tsx`). */
   const motion = usePlayed(graph, trailed, present.stop, present.on, present.play?.shown ?? 0);
 
@@ -403,10 +416,13 @@ export function App({ storage, boot, opening }: {
     enter(target);
   };
   useEffect(() => {
-    if (!queued || entering || view.layer !== queued.id) return;
-    present.start(queued.at, queued.stop);
-    t.onOpen(true);
-    t.onTab("overview");
+    if (!queued || entering) return;
+    /** Landed anywhere but the chip, the reader went elsewhere: the start is dropped. */
+    if (view.layer === queued.id) {
+      present.start(queued.at, queued.stop);
+      t.onOpen(true);
+      t.onTab("overview");
+    }
     set_queued(null);
   }, [queued, entering, view.layer]);
 
@@ -616,8 +632,25 @@ export function App({ storage, boot, opening }: {
     if (text !== null) s.load(text);
   };
 
+  /** **A presentation playing**, as the bar under the stage and the tray draw it. */
+  const playing: Playing | null = present.play && present.presentation && present.stop ? {
+    name: present.presentation.name, stop: present.play.stop,
+    stops: present.presentation.stops.map((x) => x.title),
+    title: present.stop.title, summary: present.stop.summary,
+    steps: (present.stop.steps ?? []).map((x) => x.text), shown: present.play.shown,
+    paused: present.paused, pace: present.pace, first: present.play.stop === 0,
+    last: present.play.stop === present.presentation.stops.length - 1
+      && present.play.shown >= (present.stop.steps?.length ?? 0)
+      && !present.play.stack.length,
+    into: !!present.stop.into, out: present.play.stack.length > 0,
+    onToggle: present.toggle, onNext: present.next, onPrev: present.prev,
+    onGo: present.go, onInto: present.into, onOut: present.out,
+    onStop: present.stop_playing, onPace: present.set_pace,
+  } : null;
+
   return (
-    <div className="app" {...zones.bind}>
+    <div className={playing ? (playing.paused ? "app presenting paused" : "app presenting") : "app"}
+         {...zones.bind}>
       <WorkspaceHeader brand="mndflow"
         where={
           <button className="mnd-where" title="This session is kept in the browser. Export a snapshot to keep a copy elsewhere."
@@ -688,77 +721,80 @@ export function App({ storage, boot, opening }: {
       {/** **The tray sits by the canvas's shape** (2026-11-08): right of a landscape canvas, below
         *  a portrait one, so the canvas keeps a steadier shape. */}
       <main ref={main} className={t.open && aspect > 1 ? "side" : undefined}>
-        <Stage
-          scene={trailed}
-          graph={graph}
-          /** The path starts from the section the canvas looks at; a click draws it whole. */
-          head={{ label: SLICES[view.at]!.label, onOpen: () => section(view.at) }}
-          empty={!whole && layer && !scene.nodes.length
-            ? empty_of(graph, layer) : null}
-          /** The shared menu; a right-click inside the selection is about the selection. */
-          menu={(at, on, shut, spot, only, given) => (
-            <Menu ctx={{ graph, layer, cells: s.cells(),
-                         picked: !on ? [...s.picked()]
-                               : s.picked().includes(on) ? [...s.picked()] : [on] }}
-                  at={at} spot={spot} only={only} given={given}
-                  onAct={act} onShut={shut} />
-          )}
-          /** What a drop comes to is core's: a block arrives as a reference, a definition retypes
-           *  what it lands on or makes one. Onto a cell is seated there; a whole section's ground
-           *  is the workspace's. */
-          onDrop={(id, spot, land) => {
-            /** Where the pointer was, clear of what is already there. */
-            const at = clear_of(
-              scene.nodes.filter((n) => n.id !== id && !holds(n) && !n.data.on)
-                         .map(box_of),
-              { x: spot.x - BLOCK.w / 2, y: spot.y - BLOCK.h / 2 }, BLOCK);
-            const cell = land.cell && land.into ? land.into : null;
-            const made = drop_of(graph, {
-              ids: [id], onto: "drawing", parent: cell ?? layer ?? graph.root,
-              on: land.line ?? land.over, spot: at,
-              ...(cell ? { cell: `${land.cell!.r},${land.cell!.c}` } : {}) });
-            if (made) s.go(made.act, made.args);
-          }}
-          picked={subject}
-          onToggle={toggle}
-          onPlay={play_from}
-          cells={s.cells()}
-          onPickCells={(cells) => {
-            /** A click lets go of what the canvas cannot show. */
-            if (!cells.length) s.pick(s.picked().filter((id) => drawn.has(id)));
-            s.pick_cells(cells); t.release();
-          }}
-          lattice={lattice ?? true}
-          frame={shown.frame}
-          legend={legend}
-          corner={corner}
-          module={drawing.module}
-          {...(drawing.dir ? { dir: drawing.dir } : {})}
-          {...(drawing.type ? { type: drawing.type } : {})}
-          said={said?.text ?? null}
-          onSaid={() => s.say("")}
-          lit={lit}
-          touched={touched}
-          /** An echo of a pick the canvas cannot draw is not a gesture. */
-          onPick={(ids) => {
-            const shown = s.picked().filter((id) => drawn.has(id));
-            const echo = shown.length < s.picked().length && ids.length === shown.length
-              && ids.every((id) => shown.includes(id));
-            if (!echo) pick(ids.filter((id) => !is_group_id(id)), !!scene.areas);
-          }}
-          onAct={act}
-          /** A whole section, a definition drawn with what describes it, or a diagram, is not
-           *  moved about. Outside the world, those and a folder are read down the page, fitted to
-           *  their width: a section from its anchor. */
-          onAdjust={arranging && !whole ? adjust : () => undefined}
-          editable={editable}
-          shot={shot}
-          onLand={landed}
-          entered={(entered && !!map) || !!narrow}
-          onClear={() => s.clear(mapped)}
-          keys={zones.zone === "canvas"}
-          motion={motion}
-        />
+        <div className="theatre">
+          <Stage
+            scene={trailed}
+            graph={graph}
+            /** The path starts from the section the canvas looks at; a click draws it whole. */
+            head={{ label: SLICES[view.at]!.label, onOpen: () => section(view.at) }}
+            empty={!whole && layer && !scene.nodes.length
+              ? empty_of(graph, layer) : null}
+            /** The shared menu; a right-click inside the selection is about the selection. */
+            menu={(at, on, shut, spot, only, given) => (
+              <Menu ctx={{ graph, layer, cells: s.cells(),
+                           picked: !on ? [...s.picked()]
+                                 : s.picked().includes(on) ? [...s.picked()] : [on] }}
+                    at={at} spot={spot} only={only} given={given}
+                    onAct={act} onShut={shut} />
+            )}
+            /** What a drop comes to is core's: a block arrives as a reference, a definition retypes
+             *  what it lands on or makes one. Onto a cell is seated there; a whole section's ground
+             *  is the workspace's. */
+            onDrop={(id, spot, land) => {
+              /** Where the pointer was, clear of what is already there. */
+              const at = clear_of(
+                scene.nodes.filter((n) => n.id !== id && !holds(n) && !n.data.on)
+                           .map(box_of),
+                { x: spot.x - BLOCK.w / 2, y: spot.y - BLOCK.h / 2 }, BLOCK);
+              const cell = land.cell && land.into ? land.into : null;
+              const made = drop_of(graph, {
+                ids: [id], onto: "drawing", parent: cell ?? layer ?? graph.root,
+                on: land.line ?? land.over, spot: at,
+                ...(cell ? { cell: `${land.cell!.r},${land.cell!.c}` } : {}) });
+              if (made) s.go(made.act, made.args);
+            }}
+            picked={subject}
+            onToggle={toggle}
+            onPlay={play_from}
+            cells={s.cells()}
+            onPickCells={(cells) => {
+              /** A click lets go of what the canvas cannot show. */
+              if (!cells.length) s.pick(s.picked().filter((id) => drawn.has(id)));
+              s.pick_cells(cells); t.release();
+            }}
+            lattice={lattice ?? true}
+            frame={shown.frame}
+            legend={legend}
+            corner={corner}
+            module={drawing.module}
+            {...(drawing.dir ? { dir: drawing.dir } : {})}
+            {...(drawing.type ? { type: drawing.type } : {})}
+            said={said?.text ?? null}
+            onSaid={() => s.say("")}
+            lit={lit}
+            touched={touched}
+            /** An echo of a pick the canvas cannot draw is not a gesture. */
+            onPick={(ids) => {
+              const shown = s.picked().filter((id) => drawn.has(id));
+              const echo = shown.length < s.picked().length && ids.length === shown.length
+                && ids.every((id) => shown.includes(id));
+              if (!echo) pick(ids.filter((id) => !is_group_id(id)), !!scene.areas);
+            }}
+            onAct={act}
+            /** A whole section, a definition drawn with what describes it, or a diagram, is not
+             *  moved about. Outside the world, those and a folder are read down the page, fitted to
+             *  their width: a section from its anchor. */
+            onAdjust={arranging && !whole ? adjust : () => undefined}
+            editable={editable}
+            shot={shot}
+            onLand={landed}
+            entered={(entered && !!map) || !!narrow}
+            onClear={() => s.clear(mapped)}
+            keys={zones.zone === "canvas"}
+            motion={motion}
+          />
+          {playing ? <PlayBar p={playing} /> : null}
+        </div>
         <Tray
           graph={graph}
           /** A block drawn as what it means is what the tray is about. */
@@ -779,20 +815,7 @@ export function App({ storage, boot, opening }: {
           offered={offered}
           display={display}
           onAct={chrome}
-          presenting={present.play && present.presentation && present.stop ? {
-            name: present.presentation.name, stop: present.play.stop,
-            stops: present.presentation.stops.map((x) => x.title),
-            title: present.stop.title, summary: present.stop.summary,
-            steps: (present.stop.steps ?? []).map((x) => x.text), shown: present.play.shown,
-            paused: present.paused, pace: present.pace, first: present.play.stop === 0,
-            last: present.play.stop === present.presentation.stops.length - 1
-              && present.play.shown >= (present.stop.steps?.length ?? 0)
-              && !present.play.stack.length,
-            into: !!present.stop.into, out: present.play.stack.length > 0,
-            onToggle: present.toggle, onNext: present.next, onPrev: present.prev,
-            onGo: present.go, onInto: present.into, onOut: present.out,
-            onStop: present.stop_playing, onPace: present.set_pace,
-          } : {
+          presenting={playing ?? {
             name: null,
             onStart: (home: Id, at: number, stop: number) => play_from(at, home, stop),
           }}
