@@ -6,6 +6,7 @@ import { avoided_run, crossed, drawn, end_words, heads, line_shows, name_box, ro
          UNIT, type LineEdge, type NameBox, type Wire as Look } from "@mnd/views";
 import { head_url, Heads, Name, useNaming } from "@mnd/theme";
 import { usePicks } from "./picked";
+import { MotionContext } from "./motion";
 
 /** How square a right-angled corner is. */
 const BEND = 6;
@@ -122,6 +123,10 @@ export function Wire(props: EdgeProps<LineEdge>) {
   const cards = useContext(CardsContext);
   const names = useContext(NamesContext);
   const hops = useContext(HopsContext);
+  const motion = useContext(MotionContext);
+  /** Its look while a presentation plays, worn by its words too. */
+  const look_now = motion?.looks.get(id);
+  const playing = look_now?.className ? ` ${look_now.className}` : "";
   /** A wall's handle faces into the room; the end a line from outside meets faces out
    *  (views `LineData.outer`). */
   const facing = (way: "from" | "to", at: Position) => (data?.outer === way ? TURNED[at] : at);
@@ -180,13 +185,16 @@ export function Wire(props: EdgeProps<LineEdge>) {
           <path key={way} className="mnd-wire-cross"
                 d={cross_at(run, way)} />
         ))}
+        {/* Lit by the step playing: drawn in over itself. */}
+        {motion && look_now?.now ? <motion.Lit path={path} flow={!!motion.flow} /> : null}
       </g>
       {(["from", "to"] as const).map((way) => {
         const words = end_words(data, way);
         if (!words || !ends) return null;
         return (
           <EdgeLabelRenderer key={way}>
-            <div className={`mnd-wire-end nodrag nopan${data?.away ? " mnd-out" : ""}`} {...attrs}
+            <div className={`mnd-wire-end nodrag nopan${data?.away ? " mnd-out" : ""}${playing}`}
+                 {...attrs}
                  data-edge={id}
                  style={{ ...tint, transform: words_at(run, way) }}>
               {words}
@@ -197,7 +205,7 @@ export function Wire(props: EdgeProps<LineEdge>) {
       {((middle || times) && named) || naming.id === id ? (
         <EdgeLabelRenderer>
           {/* `nodrag` and `nopan`, so a press on a name does not pan. */}
-          <div className={`mnd-wire-name nodrag nopan${data?.away ? " mnd-out" : ""}${selected ? " picked" : ""}`}
+          <div className={`mnd-wire-name nodrag nopan${data?.away ? " mnd-out" : ""}${selected ? " picked" : ""}${playing}`}
                data-edge={id} {...attrs}
                style={{ ...tint, transform: beside }}
                title={middle}>

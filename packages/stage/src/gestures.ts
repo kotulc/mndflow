@@ -2,6 +2,7 @@
 
 import type { Id, Point, Side, Spot } from "@mnd/core";
 import type { Scene } from "@mnd/views";
+import type { Motion } from "./motion";
 import type { Shot } from "./room";
 
 /** What a gesture on the canvas meant. */
@@ -90,4 +91,7 @@ export type FlowViewProps = {
   shot?: Shot;
   /** Told each shot the camera landed. */
   onLand?: (shot: Shot) => void;
+  /** **A presentation playing on the drawing** (`motion.ts`): its camera stands in for the
+   *  canvas's own. */
+  motion?: Motion | null;
 };

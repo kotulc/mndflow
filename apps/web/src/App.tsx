@@ -19,7 +19,7 @@ import { BAND as CANVAS_BAND, Stage, still, type Move, type Shot } from "@mnd/st
 import { Tray, useDisplay, useTray, type Offered } from "@mnd/tray";
 import { shot_of, type Camera } from "./camera";
 import { current_of, usePresent } from "./present";
-import { Played } from "./Played";
+import { usePlayed } from "./motion";
 import { browser_files, browser_net } from "./ports";
 
 /** The three looks, each with the mark it wears: the suite's themes (`mndmap/theme.css`). */
@@ -190,10 +190,8 @@ export function App({ storage, boot, opening }: {
   useEffect(() => { set_opens({}); set_kept(null); }, [view.layer]);
   const present = usePresent(graph, view.layer);
   /** **A tree view fills the canvas**, measured whichever draws it (see `canvas` above). */
-  const playing = !!present.play;
   useEffect(() => {
-    /** The canvas is the stage's, or the player's while one plays; a detached one reads empty. */
-    const stage = main.current?.querySelector<HTMLElement>(".stage, .mnd-played");
+    const stage = main.current?.querySelector<HTMLElement>(".stage");
     if (!stage) return;
     const watch = new ResizeObserver(([e]) => {
       const { width, height } = e!.contentRect;
@@ -204,12 +202,12 @@ export function App({ storage, boot, opening }: {
     });
     watch.observe(stage);
     return () => watch.disconnect();
-  }, [playing]);
+  }, []);
   const model = view.layer && graph.blocks[view.layer] ? used_model(graph, view.layer) : null;
   const open = useMemo((): Id[] | undefined => {
     if (!model || !view.layer) return undefined;
-    return opens[view.layer] ?? opened(graph, view.layer, model);
-  }, [graph, model, view.layer, opens]);
+    return present.open ?? opens[view.layer] ?? opened(graph, view.layer, model);
+  }, [graph, model, view.layer, present.open, opens]);
 
   /** **A layer laid out ahead answers later** (ELK, in its worker): whatever was drawn last — the
    *  map, another layer, this one before an edit — stays, read only, until it answers. One being
@@ -288,6 +286,15 @@ export function App({ storage, boot, opening }: {
    *  map, the block the tray falls back to — the area gone to — where the map draws it. One
    *  subject, so the canvas never disagrees with the tray and the explorer. */
   const one = s.picked().length === 1 ? s.picked()[0]! : null;
+
+  /** **A stop's drawing**: the diagram it shows, else the overview it plays on, read when it is
+   *  not the one open — after the render, as a read may flush one of its own. */
+  useEffect(() => {
+    const on = present.on;
+    if (on && on !== view.layer && graph.blocks[on]) queueMicrotask(() => act("read", { id: on }));
+  }, [present.on]);
+  /** **The stop played on the stage**, at the steps shown (`motion.tsx`). */
+  const motion = usePlayed(graph, trailed, present.stop, present.on, present.play?.shown ?? 0);
 
   /** A box of the overview opened or closed by its toggle, kept for this layer. */
   const toggle = (id: Id) => {
@@ -678,13 +685,7 @@ export function App({ storage, boot, opening }: {
       {/** **The tray sits by the canvas's shape** (2026-11-08): right of a landscape canvas, below
         *  a portrait one, so the canvas keeps a steadier shape. */}
       <main ref={main} className={t.open && aspect > 1 ? "side" : undefined}>
-        {/** **A presentation plays in mndmap's player** (design.md *Architecture*), in the
-          *  canvas's place; the tray still holds the controls and the steps. */}
-        {present.play && present.presentation ? (
-          <Played graph={graph} model={present.play.model} name={present.presentation.name}
-                  stop={present.play.stop} shown={present.play.shown} aspect={aspect} room={canvas}
-                  onPlace={present.place} />
-        ) : <Stage
+        <Stage
           scene={trailed}
           graph={graph}
           /** The path starts from the section the canvas looks at; a click draws it whole. */
@@ -753,7 +754,8 @@ export function App({ storage, boot, opening }: {
           entered={(entered && !!map) || !!narrow}
           onClear={() => s.clear(mapped)}
           keys={zones.zone === "canvas"}
-        />}
+          motion={motion}
+        />
         <Tray
           graph={graph}
           /** A block drawn as what it means is what the tray is about. */

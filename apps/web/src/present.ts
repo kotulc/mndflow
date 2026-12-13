@@ -1,6 +1,7 @@
 /** **Playing a presentation** (docs/presentations.md): where the reader is (core `Play`), the
- *  steps shown one a `pace`, the keys, and *into* and out. mndmap's player draws it (`Played`);
- *  the host reads its answers; core says what a presentation is. */
+ *  steps shown one a `pace`, the layer each stop is on and the boxes it opens, the keys, and *into*
+ *  and out. The stage plays it with mndmap's motion (`played.ts`); core says what a presentation
+ *  is. */
 
 import { useEffect, useState } from "react";
 import { pace_of, play_at, play_into, play_next, play_out, play_prev, play_start,
@@ -36,6 +37,8 @@ export function usePresent(graph: Graph, layer: Id | null) {
   const stop = now?.stop ?? null;
   const steps = stop?.steps ?? [];
   const home = where[where.length - 1] ?? null;
+  /** **The layer a stop is on**: the diagram it shows, else the overview it plays on. */
+  const on = stop?.show ?? home;
 
   /** **Played through, as a video is** (the user, 2026-11-21): steps build at the pace; once a
    *  stop's are all shown it holds, then goes on — into the stop's sub presentation where it
@@ -85,15 +88,6 @@ export function usePresent(graph: Graph, layer: Id | null) {
   });
   const prev = () => set_play((p) => (p ? play_prev(p) : p));
   const go = (at: number) => set_play((p) => (p ? play_at(p, at) : p));
-  /** **Where the embedded player moved itself** (its keys, a tile picked): the stop and the steps
-   *  shown. An echo of where it already is changes nothing, so a stop come back out of (every
-   *  step shown past its count) is not read as one to enter again. */
-  const place = (at: number, shown: number) => set_play((p) => {
-    if (!p) return p;
-    const steps = stop_of(graph, { ...p, stop: at })?.stop.steps?.length ?? 0;
-    if (p.stop === at && Math.min(p.shown, steps) === shown) return p;
-    return { ...p, stop: at, shown, dive: null };
-  });
   const into = () => {
     if (!play || !stop?.into) return;
     const n = play_into(graph, play);
@@ -128,8 +122,11 @@ export function usePresent(graph: Graph, layer: Id | null) {
     return () => window.removeEventListener("keydown", key, true);
   }, [play, paused, last, steps.length]);
 
-  return { play, stop, presentation: now?.presentation ?? null, home, pace: seconds, paused,
-           start, stop_playing, toggle, next, prev, go, place, into, out, set_pace };
+  /** The overview's boxes open at this stop, where it says (unsaid, the host's). */
+  const open = stop && layer === home ? stop.open ?? null : null;
+
+  return { play, stop, presentation: now?.presentation ?? null, on, open, home, pace: seconds,
+           paused, start, stop_playing, toggle, next, prev, go, into, out, set_pace };
 }
 
 /** **What the tray is about while playing** (the user, 2026-11-22): the block the step just

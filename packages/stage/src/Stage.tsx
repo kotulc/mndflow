@@ -16,6 +16,7 @@ import { area_under, boxed_place, box_of, clear_of, holds, swept_cells, towards,
 import { Crumbs } from "./Crumbs";
 import { Hover } from "./Hover";
 import { path_rules, usePath } from "./path";
+import type { Motion } from "./motion";
 import type { Shot } from "./room";
 
 export type { Adjust, Landing, Move };
@@ -66,6 +67,8 @@ export type StageProps = {
   shot?: Shot;
   /** Told each shot the camera landed. */
   onLand?: (shot: Shot) => void;
+  /** A presentation playing on the drawing, its looks and camera the host's. */
+  motion?: Motion | null;
   /** Whether the drawing is a layer entered from a map: Escape leaves it for the map. */
   entered?: boolean;
 
@@ -201,7 +204,7 @@ function list_for(g: Gesture, scene: Scene, graph: Graph,
 
 export function Stage({ scene, graph, picked, cells, onAct, onAdjust, onPick, onPickCells, onDrop,
                        menu, said, onSaid, head, empty, lattice, frame, legend, corner, module,
-                       dir, type, lit = [], touched = [], shot, onLand, entered = false,
+                       dir, type, lit = [], touched = [], shot, onLand, motion = null, entered = false,
                        keys = true, editable = true, onClear,
                        onToggle, onPlay }: StageProps) {
   /** What a right drag or a chain draws, as the rail set it. */
@@ -470,6 +473,7 @@ export function Stage({ scene, graph, picked, cells, onAct, onAdjust, onPick, on
         {...(frame === undefined ? {} : { frame })}
         {...(shot ? { shot } : {})}
         {...(onLand ? { onLand } : {})}
+        motion={motion}
         naming={naming}
         onNamed={(label) => {
           const was = typing;

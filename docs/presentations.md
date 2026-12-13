@@ -114,7 +114,9 @@ presentations:
 
 ## How a stop plays
 
-**mndmap's Player draws and animates it** (the user, 2026-12-07; built 2026-12-12): mndflow lays each stop out and writes mndmap's deck (views `deck.ts` `deck_of`); the canvas embeds the Player (web `Played.tsx`) while one plays, laid out for the canvas it stands in. The Player wears the suite's theme (`mndmap/theme.css`), so a tour reads as the app around it. What follows is the goal look; where the Player differs is a gap reported to mndmap, never patched around in mndflow.
+**It plays on the stage, moved by mndmap's motion kit** (the user, 2026-12-12: a tour looks like the diagrams, not a separate player): each stop is the stage's own drawing — the treemap or the diagram the editor draws — and the kit says how it moves: `frame` what a step shows and marks, `lights` each node's and line's look, `useMorph` the nodes a stop shares with the last, `useCamera` the view, `LitLine` a lit line drawn in (a datum along it on a dataflow). mndmap's Player is for hand-written decks only. Where the kit falls short is a gap reported to mndmap, never forked in mndflow.
+
+**A deck is still written for export** (`mnd presentation deck`): the same stops as an mndmap deck, chips' `size` and `well` included, for a host playing it in mndmap's Player (mndsite).
 
 | Order | What happens | Time |
 |---|---|---|
@@ -185,11 +187,12 @@ presentations:
 | **the player** (2026-11-21, moved into the tray 2026-11-22): played through, pause, keys; ▶ on headers; the tray following the step | web `present.ts` (`usePresent`: `paused`, `toggle`, `HOLD`); tray `Presentation.tsx` (`Bar` at the tray's foot, `Steps` in the answers column, `bring` keeps the lit step in view), `Tray.tsx` (`foot`, shown only where there is something to play), `Overview.tsx` (`Shell` `playing`); theme `shell.tsx` `TrayFrame` `foot`; theme `header.tsx` (`data-play`); stage `Stage.tsx` `onPlay`; web `App.tsx` `play_from` |
 | read and check `presentations:`, `about:`, `open:` in a model file | core `diagram.ts` (`presentation_of`, `stop_of`, `about_of`), `sources.ts` `overview` (names read as blocks, a step's relation as a line the model or the shown diagram has; what names nothing is a note `check` prints) |
 | a presentation's state: presentation, stop, steps shown, the stack entered | core `present.ts` (`Play`, `play_next`, `play_prev`, `play_into`, `play_out`, `pace_of`) |
-| the player: timer and keys | web `present.ts` (`usePresent`, `place` takes the Player's moves) |
-| the drawing played: each stop laid out as a deck slide, played by mndmap's Player | views `deck.ts` (`deck_of`, `drawing_of`: the frame and its ports as nodes, a map chip's `size` and `well`, `flow` on a dataflow); web `Played.tsx` (`useDeck`, keyed on the canvas's shape and size, mndmap `Player`), web `App.tsx` (the canvas measured off the stage or the player) |
+| the player: timer and keys | web `present.ts` (`usePresent`: the stop's layer `on` and its `open` boxes) |
+| the drawing played: the stage's own scene, moved by mndmap's kit | views `deck.ts` (`stage_slide`: the stop read against the scene's ids, a build per step); web `motion.tsx` (`usePlayed`: `frame`, `lights`, `useMorph`, `useCamera`, `LitLine`); stage `motion.ts` (`Motion`: looks, places mid-move, the lit line, the camera inside; the canvas's own camera stands down) |
+| a tour exported as an mndmap deck | views `deck.ts` (`deck_of`, `drawing_of`: the frame and its ports as nodes, a map chip's `size` and `well`, `flow` on a dataflow); cli `deck.ts` |
 | the overview: the model root of the one tree view | views `map.ts` `layer_map`, `opened`; views `overview.ts` (`around`, `about_room`, `about_of`) |
 | boxes that open and close per stop, and by hand | views `tree.ts` `layer_tree` (an open set); web `App.tsx` `open`; theme `chip.tsx` `Toggle`; stage `Stage.tsx` (`data-toggle`) |
-| lighting a relation, drawn in order | views `deck.ts` (a step's `show`/`mark` builds); drawn by mndmap's Player |
+| lighting a relation, drawn in order | views `deck.ts` (a step's `mark` builds); stage `Wire.tsx` (the kit's `LitLine` while lit) |
 | the About band | views `overview.ts` `about_band`; stage `nodes.tsx` `AboutNode` (`data-play` plays, `data-about` picks) |
 | a stop entering a diagram (`show`) | web `App.tsx`: the stop's drawing is read when it is not the one open |
 | the CLI: list, draft, check | cli `tools.ts` (`presentations`, `draft`, `tour`), `main.ts` `presentation`, `unvisited` |

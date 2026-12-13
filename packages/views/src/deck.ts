@@ -4,6 +4,7 @@
 
 import { chain_of, diagram_kind, path, presentations_of, shown_name, type Graph, type Id,
          type Stop } from "@mnd/core";
+import { ACROSS } from "./across";
 import { box_of, FRAME, heads, type BoxNode, type InnerTile, type Scene } from "./scene";
 import type { Tint } from "./look";
 import { at_seat } from "./seat";
@@ -152,25 +153,68 @@ export type Slide = Omit<Drawing, "lines"> & { title: string; text: string; buil
 /** A presentation as an mndmap deck. */
 export type Deck = { title: string; pace?: number; slides: Slide[] };
 
-/** **The nearest drawn**: the block itself where the drawing has it, else its closest holder that
- *  is drawn (a part inside a closed treemap box rings the box). */
-function drawn_as(graph: Graph, id: Id, drawing: Drawing): Id | null {
-  const ids = new Set(drawing.nodes.map((n) => n.id));
-  return [...path(graph, id)].reverse().map((b) => b.id).find((b) => ids.has(b)) ?? null;
+/** What a drawing names: its nodes' ids, and the line each relation drew as. */
+type Names = { ids: ReadonlySet<Id>; lines: Readonly<Record<Id, string>> };
+
+/** **The nearest drawn**: the block itself where the drawing has it (or draws it across the
+ *  frame), else its closest holder that is drawn (a part inside a closed treemap box rings the
+ *  box). */
+function drawn_as(graph: Graph, id: Id, { ids }: Names): Id | null {
+  for (const b of [...path(graph, id)].reverse()) {
+    if (ids.has(b.id)) return b.id;
+    if (ids.has(`${ACROSS}${b.id}`)) return `${ACROSS}${b.id}`;
+  }
+  return null;
 }
 
 /** What a step lights: its line where the drawing has it, else both ends (a treemap draws no
  *  lines); a marked block, or its nearest drawn holder. */
-function lit(graph: Graph, step: NonNullable<Stop["steps"]>[number], drawing: Drawing): string[] {
+function lit(graph: Graph, step: NonNullable<Stop["steps"]>[number], names: Names): string[] {
   if (step.relation) {
-    const line = drawing.lines[step.relation];
+    const line = names.lines[step.relation];
     if (line) return [line];
     const r = graph.edges[step.relation];
-    return r ? [r.from, r.to].map((id) => drawn_as(graph, id, drawing)).filter((x): x is Id => !!x)
+    return r ? [r.from, r.to].map((id) => drawn_as(graph, id, names)).filter((x): x is Id => !!x)
       : [];
   }
-  const at = step.mark ? drawn_as(graph, step.mark, drawing) : null;
+  const at = step.mark ? drawn_as(graph, step.mark, names) : null;
   return at ? [at] : [];
+}
+
+/** A stop's builds and focus, read against what a drawing names. */
+function cues_of(graph: Graph, stop: Stop, names: Names): { builds: Build[]; focus: Id[] } {
+  return { builds: (stop.steps ?? []).map((t) => ({ mark: lit(graph, t, names), text: t.text })),
+           focus: (stop.fit ?? []).map((id) => drawn_as(graph, id, names))
+             .filter((x): x is Id => !!x) };
+}
+
+/** One node or line as the motion reads it: a node by the box holding it, a line by its ends. */
+export type Cue = { id: string; parent?: string; from?: string; to?: string };
+
+/** **A stop played on the stage's own scene** (mndmap's motion kit, `frame`/`lights`): every
+ *  node, the frame and its ports by the ids the stage draws them under, every line by its ends,
+ *  a build per step, the stop's `fit` its focus. */
+export type StageSlide = { nodes: Cue[]; edges: (Cue & { from: string; to: string })[];
+                           builds: (Build & { show: string[]; focus: string[] })[];
+                           text: string; focus: Id[] };
+
+export function stage_slide(graph: Graph, scene: Scene, stop: Stop): StageSlide {
+  const boxes = boxes_of(scene);
+  const nodes: Cue[] = [...frame_nodes(scene).map((n) => ({ id: n.id, ...(n.parent
+                                                             ? { parent: n.parent } : {}) })),
+                        ...scene.nodes.map((n) => {
+                          const parent = parent_of(n, boxes);
+                          return { id: n.id, ...(parent ? { parent } : {}) };
+                        })];
+  const lines: Record<Id, string> = {};
+  for (const e of scene.edges) {
+    for (const r of [e.id, ...(e.data?.also ?? [])]) {
+      lines[r.startsWith(ACROSS) ? r.slice(ACROSS.length) : r] = e.id;
+    }
+  }
+  const { builds, focus } = cues_of(graph, stop, { ids: new Set(nodes.map((n) => n.id)), lines });
+  return { nodes, edges: scene.edges.map((e) => ({ id: e.id, from: e.source, to: e.target })),
+           builds: builds.map((b) => ({ ...b, show: [], focus: [] })), text: stop.summary, focus };
 }
 
 /** **One stop as a slide**: what it shows — its diagram, else the model's treemap with the stop's
@@ -183,9 +227,8 @@ async function slide_of(graph: Graph, model: Id, stop: Stop): Promise<Slide> {
     : layer_map(graph, on, stop.open ?? opened(graph, on, model));
   const flow = !!kind && chain_of(graph, kind).some((d) => d.id === "dataflow");
   const drawing = drawing_of(graph, scene, flow);
-  const builds = (stop.steps ?? []).map((t) => ({ mark: lit(graph, t, drawing), text: t.text }));
-  const focus = (stop.fit ?? []).map((id) => drawn_as(graph, id, drawing))
-    .filter((x): x is Id => !!x);
+  const { builds, focus } = cues_of(graph, stop, { ids: new Set(drawing.nodes.map((n) => n.id)),
+                                                   lines: drawing.lines });
   const { lines: _, ...drawn } = drawing;
   return { title: stop.title, text: stop.summary, ...drawn, builds,
            ...(focus.length ? { focus } : {}) };

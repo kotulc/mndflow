@@ -23,6 +23,7 @@ import { kind_of, spread, LINES } from "./pointer";
 import { paged, useCamera, useFit, useRoom, type Shot } from "./room";
 import { Sweeping } from "./Sweeping";
 import { useSync } from "./sync";
+import { MotionContext } from "./motion";
 
 export type { Adjust, FlowViewProps, Gesture, Landing };
 export { DRAGGED };
@@ -31,7 +32,7 @@ function Canvas(props: FlowViewProps) {
   const { scene, picked = [], onGesture, onRelate, onSweep, onAdjust, onPick, onDrop,
           said, chrome = true, lattice = false, frame: framed = true,
           scroll: paging = false, focus = null, reach: wide = null, widest = null,
-          most = null, onLand } = props;
+          most = null, onLand, motion = null } = props;
   const flow = useReactFlow();
   /** What a double-click's first click was on. The camera may fly off under the pointer between
    *  the two, so the second is about the first's target, not whatever has moved beneath it. */
@@ -56,7 +57,7 @@ function Canvas(props: FlowViewProps) {
   const shot: Shot = props.shot ?? { box: null, reveal: at_focus ? box_of(at_focus) : null,
                                      ...(paging ? { page: { reach: wide, widest, most } } : {}) };
   const scroll = !!shot.page;
-  const { cut, fresh } = useCamera(scene, shot, seen, onLand);
+  const { cut, fresh } = useCamera(scene, shot, seen, onLand, !!motion);
   /** The zoom, which the drawing's CSS reads. */
   const zoom = useStore(useCallback((st) => st.transform[2], []));
   /** **Zoom only zooms**: on a map, from the whole map fitted; never below the floor, as before
@@ -204,6 +205,19 @@ function Canvas(props: FlowViewProps) {
   /** Where each line hops the lines it crosses, from the same geometry. */
   const hops = useMemo(() => new Map(drawn.map((l) => [l.id, l.hops] as const)), [drawn]);
 
+  /** **While a presentation plays**: each node in its look, where it stands mid-move; each
+   *  line in its look. */
+  const shown = useMemo(() => (motion ? held.map((n) => {
+    const b = motion.at?.get(n.id);
+    const look = motion.looks.get(n.id)?.className;
+    return { ...n, ...(b ? { position: { x: b.x, y: b.y }, width: b.w, height: b.h } : {}),
+             ...(look ? { className: [n.className, look].filter(Boolean).join(" ") } : {}) };
+  }) : held), [held, motion]);
+  const lines = useMemo(() => (motion ? edges.map((e) => {
+    const look = motion.looks.get(e.id)?.className;
+    return look ? { ...e, className: [e.className, look].filter(Boolean).join(" ") } : e;
+  }) : edges), [edges, motion]);
+
   /** What lights as picked: the host's pick, read by every node and line. */
   const lit = useMemo(() => picked_by(picked, props.stands_for), [picked, props.stands_for]);
 
@@ -213,12 +227,14 @@ function Canvas(props: FlowViewProps) {
     <CardsContext.Provider value={cards}>
     <NamesContext.Provider value={names}>
     <HopsContext.Provider value={hops}>
+    <MotionContext.Provider value={motion}>
     <ReactFlow
       className={["mnd-flow", framed ? "" : "frameless", scene.areas ? "map" : "",
-                  cut ? "cut" : "", cut || fresh ? "fresh" : ""].filter(Boolean).join(" ")}
+                  cut ? "cut" : "", cut || fresh ? "fresh" : "",
+                  motion ? "mm-motion" : ""].filter(Boolean).join(" ")}
       style={{ "--zoom": String(zoom) } as React.CSSProperties}
-      nodes={held}
-      edges={edges}
+      nodes={shown}
+      edges={lines}
       nodeTypes={NODE_TYPES}
       edgeTypes={EDGE_TYPES}
       onNodesChange={changed}
@@ -362,7 +378,9 @@ function Canvas(props: FlowViewProps) {
                     lineWidth={1} className="mnd-lattice" />
       ) : null}
       {chrome && !scroll ? <Controls showInteractive={false} fitViewOptions={fit} /> : null}
+      {motion?.inside}
     </ReactFlow>
+    </MotionContext.Provider>
     </HopsContext.Provider>
     </NamesContext.Provider>
     </CardsContext.Provider>
