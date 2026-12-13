@@ -88,6 +88,11 @@ beforeAll(async () => {
   await server.listen();
   url = server.resolvedUrls!.local[0];
   browser = await chromium.launch({ channel: "msedge" });
+
+  /** The first load compiles the app on demand: done once here, so no test pays for it. */
+  const warm = await browser.newPage();
+  await warm.goto(url, { waitUntil: "networkidle", timeout: 60_000 });
+  await warm.close();
 });
 
 afterAll(async () => {
