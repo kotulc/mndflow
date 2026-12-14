@@ -1,6 +1,6 @@
 # Layout plan
 
-**Make flow-type diagrams as consistent as mermaid's while keeping interactive nodes.** Drafted 2026-12-14 at the user's request; nothing is built yet. Deleted once built, its rules moved into design.md and code-homes.md.
+**Make flow-type diagrams as consistent as mermaid's while keeping interactive nodes.** Drafted 2026-12-14 at the user's request; direction decided the same day; nothing is built yet. Deleted once built, its rules moved into design.md and code-homes.md.
 
 ## Why ours are inconsistent
 
@@ -15,21 +15,26 @@ Mermaid lays out flowcharts with dagre (optionally ELK). We already depend on bo
 
 Mermaid's renderer draws a static SVG, so taking it would lose React Flow's nodes. Taking only its layout gives us nothing we don't already have. **What we borrow is its approach.**
 
-## Decisions needed (the user)
+## Decisions
 
-| Question | Recommendation | Conflicts with |
-|---|---|---|
-| **Fixed direction** for flow-type diagrams (flow, state and dataflow at least; each kind in docs/diagrams says): set by the diagram, top-to-bottom by default, never from the canvas | yes. A direction that never changes is where the consistency comes from | design.md *every card is placed automatically*: "whichever fits the canvas's shape"; the user, 2026-11-21: "inputs to outputs along the canvas"; *Fewer choices* (orientation from canvas shape) |
-| **Name of the setting** | `direction: down \| across` on the diagram. Not `dir`, which already means a line's arrow direction | none |
-| **Scope** | flow-type diagrams only. Treemaps, maps and packed views keep fitting the canvas | none |
-| **Mermaid text as an import format** | defer. Agents write mermaid well, but its flowchart parser isn't published separately | none |
+| Question | Decided |
+|---|---|
+| **Fixed direction** for flow-type diagrams (flow, state and dataflow at least; each kind in docs/diagrams says) | **yes** (the user, 2026-12-14: "a fixed direction is fine if it simplifies things"). Never from the canvas's shape. Replaces design.md's "whichever fits the canvas's shape" for these diagrams and the 2026-11-21 "inputs to outputs along the canvas" |
+| **Where it is set** | **globally, overridable per diagram** (the user, 2026-12-14). The package says it once for every diagram in it; a diagram may override it; unset everywhere, `down` |
+| **Name of the setting** | `direction: down \| across`. Not `dir`, which already means a line's arrow direction |
+| **Scope** | flow-type diagrams only. Treemaps, maps and packed views keep fitting the canvas |
+| **Mermaid text as an import format** | deferred. Agents write mermaid well, but its flowchart parser isn't published separately |
+
+**Why the package, not the app's bootstrap file:** the direction is part of the drawing, so it travels with the model's files. The app, the CLI, decks and mndsite then all draw the same picture. The bootstrap file (`boot.ts`) holds only the reader's chrome: theme, tray, display. **Open:** the exact key on the package (the root block's settings or the package file) is settled in step 2, against how the package's other defaults are written.
+
+**Accepted cost** (mndmap, 2026-12-14): a placed drawing cannot turn. A long `down` flow draws small on a wide screen, a long `across` one small on a phone; a diagram that suffers overrides its direction. mndmap's own slides still turn with the stage (`layout: auto`).
 
 ## Steps
 
 | # | Work | Done when |
 |---|---|---|
 | 1 | **Benchmark:** the example's flow-type diagrams written once as mermaid; renders saved beside ours | the user has a side-by-side to judge each later step against |
-| 2 | **Fixed direction:** read the diagram's `direction`; drop the both-ways trial and `SHAPE.aspect` for flow-type diagrams | a resize or the tray opening never changes a flow's layout |
+| 2 | **Fixed direction:** read `direction` from the diagram, else its package, else `down`; drop the both-ways trial and `SHAPE.aspect` for flow-type diagrams | a resize or the tray opening never changes a flow's layout |
 | 3 | **One run:** one ELK layered run over the whole diagram (`elk.hierarchyHandling: INCLUDE_CHILDREN`), regions as ELK subgraphs instead of forced bands, asides inside the run | containers no longer laid out piece by piece; fewer crossings on the shop's diagrams |
 | 4 | **ELK's own routes:** take ELK's orthogonal edge sections and ports as the drawn lines; libavoid and `route.ts` only for views ELK doesn't lay out | lines follow the ranks; no line crosses a card |
 | 5 | **Same input, same picture:** no heuristic depends on canvas size; nothing is snapped after layout | the same file always draws the same layout |
