@@ -39,9 +39,13 @@ Each step is checked visually against step 1's renders and the samples (model fi
 
 ## mndmap
 
+mndmap answered on 2026-12-14. Nothing on its side relies on canvas-shape orientation or libavoid routes.
+
 | Item | Detail |
 |---|---|
-| **No API change for decks** | layout stays in views; decks already carry `at`/`w`/`h`/`points`/`label_at`, so new layouts reach mndmap's Player through `deck_of` |
-| **Decks will look different** | mndmap is told before step 2 lands, with before/after renders |
-| **A layout entry point** (if mndmap wants it) | mndmap will illustrate its own content with mndflow's glyphs and diagrams; one exported function (a diagram's blocks and lines in, placed boxes and routed lines out) shipped in the kit beside the glyphs, agreed in suite.md first |
-| **One version** | layout changes ship with a kit release, and mndmap vendors it as it vendors glyphs |
+| **Decks: no format change** | the Player draws `at`/`w`/`h`, `points` and `label_at` exactly as given, unsmoothed, so ELK's orthogonal sections work unchanged. Keep what decks have today: every node and edge placed, container-relative ELK coordinates converted to the deck's, lines ending at the card borders |
+| **No layout entry point** | mndmap lays out its own unplaced slides with dagre; mndflow depends on mndmap, so a layout import back from the kit would make the packages circular. A generated deck already carries a mndflow diagram. suite.md stays as it is |
+| **Renders before step 2** | before and after, including a deck of a long flow at 1280×800 and 390×844 |
+| **One version** | layout changes ship with a kit release |
+
+**Weigh in the direction decision** (mndmap): a placed drawing cannot turn, and decks play on wide stages and upright phones. A long top-to-bottom flow draws small on a wide screen, a long across one small on a phone. mndmap's own slides turn with the stage by default (`layout: auto`), so a fixed direction would differ from them.
