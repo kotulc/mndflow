@@ -1,0 +1,11 @@
+%% Payment retry (flow): samples/example/overview/shop/back-office/payments/payment-retry.yaml
+flowchart TD
+  begin((Begin)) --> charge[Charge card]
+  charge --> approved{Approved?}
+  approved -- yes --> confirm[Confirm order]
+  approved -- no --> retries{Retries left?}
+  retries -- yes --> wait[Wait and back off]
+  wait --> charge
+  retries -- no --> cancel[Cancel order]
+  confirm --> done((Done))
+  cancel --> done
