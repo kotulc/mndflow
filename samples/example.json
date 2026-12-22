@@ -767,7 +767,7 @@
           {
             "name": "shop-domains",
             "by": "tag",
-            "description": "Which part of the business a card serves.",
+            "description": "Which part of the business a card serves, and where it stands.",
             "fallback": "kind",
             "rules": [
               {
@@ -789,6 +789,26 @@
                 "match": "external api",
                 "colour": 8,
                 "name": "Outside"
+              },
+              {
+                "match": "lifecycle/active",
+                "status": "active",
+                "name": "In progress"
+              },
+              {
+                "match": "lifecycle/blocked",
+                "status": "blocked",
+                "name": "Blocked"
+              },
+              {
+                "match": "lifecycle/planned",
+                "status": "planned",
+                "name": "Planned"
+              },
+              {
+                "match": "lifecycle/done",
+                "status": "done",
+                "name": "Done"
               }
             ]
           }
@@ -929,6 +949,30 @@
               "id": "workspace.tag.external-api",
               "name": "external api",
               "description": "Speaks to a system nobody here runs."
+            },
+            {
+              "id": "workspace.tag.done",
+              "name": "done",
+              "description": "Built and running.",
+              "type": "workspace.tag.lifecycle"
+            },
+            {
+              "id": "workspace.tag.active",
+              "name": "active",
+              "description": "Being built now.",
+              "type": "workspace.tag.lifecycle"
+            },
+            {
+              "id": "workspace.tag.blocked",
+              "name": "blocked",
+              "description": "Waiting on something outside the team.",
+              "type": "workspace.tag.lifecycle"
+            },
+            {
+              "id": "workspace.tag.planned",
+              "name": "planned",
+              "description": "Agreed, not yet started.",
+              "type": "workspace.tag.lifecycle"
             }
           ]
         },
@@ -975,6 +1019,9 @@
         "settings": {
           "records": {
             "of": "order"
+          },
+          "card": {
+            "icon": "kind_ledger"
           }
         }
       },
@@ -1032,7 +1079,8 @@
         "order": 4,
         "settings": {
           "card": {
-            "face": "table"
+            "face": "table",
+            "icon": "kind_receipt"
           }
         }
       },
@@ -1074,7 +1122,8 @@
         "order": 5,
         "settings": {
           "card": {
-            "face": "table"
+            "face": "table",
+            "icon": "kind_card"
           }
         }
       },
@@ -1115,7 +1164,8 @@
         "order": 6,
         "settings": {
           "card": {
-            "face": "table"
+            "face": "table",
+            "icon": "kind_parcel"
           }
         }
       },
@@ -1210,7 +1260,8 @@
         "alias": 4,
         "order": 6,
         "tags": [
-          "workspace.tag.fulfilment"
+          "workspace.tag.fulfilment",
+          "workspace.tag.blocked"
         ]
       },
       "yaml.1-checkout:order-book": {
@@ -1219,7 +1270,10 @@
         "name": "Order book",
         "type": "workspace.ledger",
         "alias": 6,
-        "order": 8
+        "order": 8,
+        "tags": [
+          "workspace.tag.done"
+        ]
       },
       "yaml.1-checkout:orders": {
         "id": "yaml.1-checkout:orders",
@@ -1240,7 +1294,8 @@
         "alias": 1,
         "order": 4,
         "tags": [
-          "workspace.tag.payments"
+          "workspace.tag.payments",
+          "workspace.tag.active"
         ]
       },
       "yaml.1-checkout:shipping": {
@@ -1251,7 +1306,8 @@
         "alias": 5,
         "order": 7,
         "tags": [
-          "workspace.tag.fulfilment"
+          "workspace.tag.fulfilment",
+          "workspace.tag.planned"
         ]
       },
       "yaml.1-checkout:storefront": {

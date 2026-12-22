@@ -39,12 +39,13 @@ export const COLORMAP_BY = ["tag", "kind", "folder"] as const;
  *  default), by top-level tag in list order, and none (ink only). */
 export const COLORMAPS_BUILT_IN = ["kind", "tag", "none"] as const;
 
-/** **A colormap**: ordered rules giving a card its identity colour by what it matches, the rule
- *  order deciding; `colour` an identity 1..8 (`--mnd-id-N`), else an exact `hue`. Resolved by
- *  `@mnd/glyphs` `resolve`, whose shape this is. */
+/** **A colormap**: ordered rules giving a card its identity colour, its status or both by what it
+ *  matches, the rule order deciding per channel; `colour` an identity 1..8 (`--mnd-id-N`), else
+ *  an exact `hue`; `status` a `@mnd/glyphs` status. Resolved by `@mnd/glyphs` `resolve` and
+ *  `status_of`, whose shape this is. */
 export type Colormap = {
   name: string; by: (typeof COLORMAP_BY)[number]; description?: string;
-  rules: { match: string; colour?: number; hue?: number; name?: string }[];
+  rules: { match: string; colour?: number; hue?: number; status?: string; name?: string }[];
   fallback?: "kind" | "none";
 };
 

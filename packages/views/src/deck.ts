@@ -18,7 +18,8 @@ import { CANVAS, SHAPE } from "./size";
  *  an identity (`colour`, 1..8, `--mnd-id-N`) where its colormap gave one, else an exact `hue`:
  *  never both. */
 export type DeckNode = { id: Id; label: string; role?: string; kind?: string; icon?: string;
-                         colour?: number; hue?: number; at: [number, number]; w: number; h: number;
+                         colour?: number; hue?: number; status?: string;
+                         at: [number, number]; w: number; h: number;
                          parent?: Id; size?: number; well?: { top: number; tiles: DeckTile[] };
                          /** Its place in the upright drawing (`deck_of`). */
                          portrait?: { at: [number, number]; w: number; h: number } };
@@ -102,6 +103,8 @@ function node_of(graph: Graph, node: BoxNode, boxes: readonly { id: Id; a: Box }
   /** A card's look; a box, which carries only its tint, its colormap's colour alone. */
   const mapped = !d.look && graph.blocks[node.id] ? look_of(graph, node.id) : undefined;
   const look = d.look ?? (mapped?.legend ? mapped : undefined);
+  /** Where it stands: a box's too, which carries only its tint. */
+  const stood = (d.look ?? mapped)?.status;
   const b = box_of(node);
   const parent = parent_of(node, boxes);
   /** Its own icon, else the one its definition names (`card.icon`). */
@@ -110,6 +113,7 @@ function node_of(graph: Graph, node: BoxNode, boxes: readonly { id: Id; a: Box }
            ...(d.kind ? { kind: d.kind } : {}), ...(icon ? { icon } : {}),
            ...(look?.colour !== undefined ? { colour: look.colour }
              : look?.hue !== undefined ? { hue: look.hue } : {}),
+           ...(stood ? { status: stood.is } : {}),
            at: [round(b.x), round(b.y)], w: round(b.w), h: round(b.h),
            ...(parent ? { parent } : {}), ...(d.size ? { size: d.size } : {}),
            ...(d.tiles?.length && d.well !== undefined
@@ -165,8 +169,8 @@ export type Build = { mark: string[]; text: string };
 export type Slide = Omit<Drawing, "lines"> & { title: string; text: string; builds: Build[];
                                               focus?: string[] };
 
-/** A legend row: a colour's name and the colour. */
-export type DeckLegendRow = { name: string; colour?: number; hue?: number };
+/** A legend row: a colour's name and the colour, or a status's name and the status. */
+export type DeckLegendRow = { name: string; colour?: number; hue?: number; status?: string };
 
 /** A presentation as an mndmap deck; `legend`, the colormap rows its slides use, in the
  *  colormap's order, where any card is coloured by one. */
@@ -261,12 +265,21 @@ async function slide_of(graph: Graph, model: Id, stop: Stop)
 /** A legend row with its rule's place in its colormap. */
 type Ranked = DeckLegendRow & { at: number };
 
-/** **The colormap rows a scene uses**: each coloured block's row, once by name — read from the
- *  block's look, so a treemap box, which carries only its tint, is keyed too. */
+/** Colour rows first, then status rows, each in its colormap's order. */
+function ranked(a: Ranked, z: Ranked): number {
+  return Number(!!a.status) - Number(!!z.status) || a.at - z.at || a.name.localeCompare(z.name);
+}
+
+/** **The colormap rows a scene uses**: each coloured block's row and each status's, once by name
+ *  — read from the block's look, so a treemap box, which carries only its tint, is keyed too. */
 function rows_of(graph: Graph, scene: Scene): Ranked[] {
   const out = new Map<string, Ranked>();
   for (const n of scene.nodes) {
     const look = graph.blocks[n.id] ? look_of(graph, n.id) : n.data.look;
+    const stood = look?.status;
+    if (stood && !out.has(`status|${stood.name}`)) {
+      out.set(`status|${stood.name}`, { name: stood.name, at: stood.at, status: stood.is });
+    }
     if (!look?.legend || out.has(look.legend.name)) continue;
     /** A family's colour is the theme's, which a deck does not carry: drawn plain, unkeyed. */
     if (look.colour === undefined && look.hue === undefined) continue;
@@ -334,11 +347,13 @@ async function laid_deck(graph: Graph, model: Id, name?: string): Promise<Deck> 
   for (const stop of p.stops) {
     const made = await slide_of(graph, model, stop);
     slides.push(made.slide);
-    for (const row of made.rows) if (!rows.has(row.name)) rows.set(row.name, row);
+    for (const row of made.rows) {
+      const key = row.status ? `status|${row.name}` : row.name;
+      if (!rows.has(key)) rows.set(key, row);
+    }
   }
   /** The legend: only rows some slide uses, in their colormap's order. */
-  const legend = [...rows.values()]
-    .sort((a, z) => a.at - z.at || a.name.localeCompare(z.name)).map(({ at: _, ...row }) => row);
+  const legend = [...rows.values()].sort(ranked).map(({ at: _, ...row }) => row);
   return { title: p.name, ...(p.pace !== undefined ? { pace: p.pace } : {}),
            ...(legend.length ? { legend } : {}), slides };
 }

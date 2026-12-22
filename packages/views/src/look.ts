@@ -65,6 +65,9 @@ export type Look = {
    *  where no rule matched and its kind's colour shows, keyed by the kind's word after the rules;
    *  absent where nothing coloured it. */
   legend?: { name: string; at: number; kind?: true };
+  /** Where it stands, by its colormap (`@mnd/glyphs` `STATUS_ICON`): the status, its legend
+   *  row's name, and its rule's place. Drawn in ink in the head row, beside its kind. */
+  status?: { is: string; name: string; at: number };
 };
 
 /** What a card is when its definition says nothing. */

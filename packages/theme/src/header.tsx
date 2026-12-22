@@ -1,12 +1,12 @@
 /** **The header cards, chips and boxes share** (docs/design/card.md, chip.md), in the suite's
- *  anatomy (`mndmap/theme.css`): a head row — the kind's icon on the left, the name, its kind word
- *  (and a definition's badge) on the right — over a facts line (▶ presentations · counts · seats ·
+ *  anatomy (`mndmap/theme.css`): a head row — the kind's icon on the left, the name, its status's
+ *  icon in ink, its kind word (and a definition's badge) on the right — over a facts line (▶ presentations · counts · seats ·
  *  tags) whose items drop whole, last first, where the width runs out. Worked out before it is
  *  drawn (views `facts.ts`); a header only draws it. */
 
 import type { CSSProperties, ReactNode } from "react";
 import type { FactsData } from "./facts";
-import { known, role_icon } from "@mnd/glyphs";
+import { is_status, known, role_icon, STATUS_ICON } from "@mnd/glyphs";
 import { Icon } from "./icons";
 import { Swatch, type SwatchAttrs } from "./swatch";
 
@@ -16,6 +16,8 @@ export type HeaderProps = {
   /** Its kind's word, first on the meta line; `hued` in its colour (a diagram's). */
   kind?: string;
   hued?: boolean;
+  /** Where it stands (`@mnd/glyphs` `STATUS_ICON`), and its legend row's name, its title. */
+  status?: { is: string; name: string };
   /** A definition, or a stand-in for one: badged on the meta line. */
   defines?: boolean;
   facts?: FactsData;
@@ -27,8 +29,9 @@ export type HeaderProps = {
   swatch?: SwatchAttrs;
 };
 
-export function Header({ name, kind, hued, defines, facts, role, icon, holds,
+export function Header({ name, kind, hued, status, defines, facts, role, icon, holds,
                          swatch }: HeaderProps) {
+  const stood = status && is_status(status.is) ? STATUS_ICON[status.is] : null;
   const worn = icon && known(icon) ? icon : role_icon(role);
   const seats = facts?.seats;
   return (
@@ -40,8 +43,13 @@ export function Header({ name, kind, hued, defines, facts, role, icon, holds,
           </span>
         ) : null}
         <span className="mnd-card-title">{name}</span>
-        {kind || defines ? (
+        {kind || defines || stood ? (
           <span className={hued ? "mnd-card-meta hued" : "mnd-card-meta"}>
+            {stood ? (
+              <span className="mnd-card-status" title={status!.name} aria-label={status!.name}>
+                <Icon name={stood} size={14} />
+              </span>
+            ) : null}
             {kind}{defines ? <span className="mnd-badge">definition</span> : null}
           </span>
         ) : null}

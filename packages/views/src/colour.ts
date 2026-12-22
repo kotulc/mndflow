@@ -4,7 +4,7 @@
 
 import { BASE_PACKAGE, chain_of, colormap_of, def_at, is_built_in_colormap, layer_of, package_of,
          packages, path, shown_name, tag_path, tags_of, type Graph, type Id } from "@mnd/core";
-import { hue_of, problems, resolve, type Subject } from "@mnd/glyphs";
+import { hue_of, problems, resolve, status_of, type Subject } from "@mnd/glyphs";
 import type { Look } from "./look";
 
 
@@ -24,20 +24,29 @@ function kind_path(graph: Graph, type: Id): string {
   return own.length ? own.join("/") : def_at(graph, type)?.name ?? "";
 }
 
-/** **A look coloured by its layer's colormap**: the first rule the card matches gives its hue,
- *  its identity and its legend row; else the colormap's fallback — the look its kind gives, keyed
- *  by its kind's word after the rules, so no colour shows unnamed — or none. `kind`, the default,
- *  leaves every look as it is: each card says its kind. */
+/** **A look coloured by its layer's colormap**: the first colour rule the card matches gives its
+ *  hue, its identity and its legend row, and the first status rule its status; with no colour
+ *  rule, the colormap's fallback — the look its kind gives, keyed by its kind's word after the
+ *  rules, so no colour shows unnamed — or none. `kind`, the default, leaves every look as it is:
+ *  each card says its kind. */
 export function mapped(graph: Graph, id: Id, look: Look): Look {
   const at = layer_of(graph, id);
   const map = at ? colormap_of(graph, at) : "kind";
   if (map === "kind") return look;
   if (map === "none") return uncoloured(look);
-  const hit = resolve(map, subject_of(graph, id));
-  if (!hit) return map.fallback === "none" ? uncoloured(look) : keyed(look, map.rules.length);
+  const subject = subject_of(graph, id);
+  const stood = status_of(map, subject);
+  const status = stood ? { status: { is: stood.status, name: stood.rule.name ?? stood.rule.match,
+                                     at: map.rules.indexOf(stood.rule) } } : {};
+  const hit = resolve(map, subject);
+  if (!hit) {
+    return { ...(map.fallback === "none" ? uncoloured(look) : keyed(look, map.rules.length)),
+             ...status };
+  }
   return { ...look, hue: hue_of(hit.paint),
            ...("colour" in hit.paint ? { colour: hit.paint.colour } : {}),
-           legend: { name: hit.rule.name ?? hit.rule.match, at: map.rules.indexOf(hit.rule) } };
+           legend: { name: hit.rule.name ?? hit.rule.match, at: map.rules.indexOf(hit.rule) },
+           ...status };
 }
 
 /** **A tag's colour on a card**, where the card's layer is coloured by tag: the hue of the rule

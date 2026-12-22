@@ -478,3 +478,6 @@
 .mnd-card.card-face:is([data-shape="dot"], [data-shape="ring"], [data-shape="diamond"]) {
   border-left: var(--mnd-card-width) var(--mnd-card-style) var(--mnd-card-border);
 }
+
+/* Where a card stands: its status's icon in ink, never its colour, which says what it is about. */
+.mnd-head .mnd-card-status { display: inline-flex; flex: none; color: var(--mnd-ink); }

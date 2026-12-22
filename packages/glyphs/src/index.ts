@@ -1,9 +1,10 @@
 /** The app's icon vocabulary as data — one set, one grid, one weight — with the heads a run may
  *  draw. No React, so theme, views and the kit's plain entry (for mndmap, mndsite) share it. */
 
-export { hue_of, ID_HUES, legend, paint_of, problems, resolve, tag, under, type Colormap,
-         type ColormapBy, type ColormapFallback, type ColormapRule, type LegendRow, type Paint,
-         type Subject } from "./colormap.ts";
+export { hue_of, ID_HUES, legend, paint_of, problems, resolve, status_of, tag, under,
+         type Colormap, type ColormapBy, type ColormapFallback, type ColormapRule,
+         type LegendRow, type Paint, type Subject } from "./colormap.ts";
+export { is_status, STATUS_ICON, type Status } from "./status.ts";
 
 export const GRID = 24;
 export const WEIGHT = 1.5;
@@ -153,6 +154,20 @@ export const PATHS = {
   data_file: "M7 5h7l3.5 3.5V19H7zM14 5v3.5h3.5",
   /** A queue: a row of cells, leaving at the right. */
   data_queue: "M3 8.5h13v7H3zM7.5 8.5v7M12 8.5v7M18 12h3.5M19.5 10l2 2-2 2",
+
+  // Where a thing stands: one round base, read in ink (docs/colormaps.md *Status*).
+  status_done: "M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M8.5 12.2l2.4 2.4 4.6-5",
+  status_active: "M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M12 7.5v4.5h4.5A4.5 4.5 0 0 0 12 7.5z",
+  status_blocked: "M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M6.4 6.4l11.2 11.2",
+  status_planned: "M14.07 4.27A8 8 0 0 1 17.46 6.15M18.93 8A8 8 0 0 1 20 11.72M19.73 14.07A8 8 0 0 1 17.85 17.46M16 18.93A8 8 0 0 1 12.28 20M9.93 19.73A8 8 0 0 1 6.54 17.85M5.07 16A8 8 0 0 1 4 12.28M4.27 9.93A8 8 0 0 1 6.15 6.54M8 5.07A8 8 0 0 1 11.72 4",
+
+  // Domain kinds, for a definition's own `icon`.
+  kind_card: "M3.5 6.5h17v11h-17zM3.5 10h17M6.5 14.5h4",
+  kind_receipt: "M6 3.5h12v17l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5zM9 8h6M9 11.5h6M9 15h3.5",
+  kind_parcel: "M12 3.5l8 4v9l-8 4-8-4v-9zM4 7.5l8 4 8-4M12 11.5v9M8 5.5l8 4",
+  kind_truck: "M2.5 6.5h11v10h-11zM13.5 9.5h4l3 3v4h-7M5 18a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0M15.5 18a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0",
+  kind_store: "M5 10.5V20h14v-9.5M3.5 4.5h17l1 6h-19zM10 20v-5h4v5",
+  kind_ledger: "M6 3.5h12v17H6a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 6 3.5zM4.5 17.5A1.5 1.5 0 0 1 6 16h12M8.5 7.5h6M8.5 10.5h6",
   define: "M12 9.25a2.75 2.75 0 1 0 0 5.5 2.75 2.75 0 0 0 0-5.5M12 3.5l1.2 2.3 2.5-.7.6 2.6 2.4 1-1.3 2.3 1.3 2.3-2.4 1-.6 2.6-2.5-.7L12 20.5l-1.2-2.3-2.5.7-.6-2.6-2.4-1L6.6 13 5.3 10.7l2.4-1 .6-2.6 2.5.7z",
 
   // A thing fixed where it was put. A shackle over a body, closed — and the

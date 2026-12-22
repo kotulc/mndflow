@@ -7,6 +7,9 @@
   "settings": {
     "records": {
       "of": "order"
+    },
+    "card": {
+      "icon": "kind_ledger"
     }
   }
 }

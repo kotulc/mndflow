@@ -19,14 +19,16 @@ export type Row = {
   about?: string;
   /** Tags and colours: the colour its dot wears. */
   tint?: Tint;
-  /** Colours only: its rule's place in the colormap, which orders the rows. */
+  /** Colours and statuses: its rule's place in the colormap, which orders the rows. */
   at?: number;
+  /** Statuses only: the status, whose icon it wears (`@mnd/glyphs` `STATUS_ICON`). */
+  status?: string;
 };
 
-/** The key to one layer: **what each colour means** where a colormap colours its cards (in the
- *  colormap's order: a colour never stands without its name), what its cards are, what each tag's
+/** The key to one layer: **what each colour and status means** where a colormap gives them (in
+ *  the colormap's order: neither stands without its name), what its cards are, what each tag's
  *  colour means, and what they stand in for. */
-export type Legend = { colours: Row[]; kinds: Row[]; tags: Row[]; marks: Row[] };
+export type Legend = { colours: Row[]; statuses: Row[]; kinds: Row[]; tags: Row[]; marks: Row[] };
 
 /** A look without the colour its colormap gave it: a kind row says what a card is, not what it
  *  is about. */
@@ -63,6 +65,7 @@ function one_per_word(rows: Iterable<Row>): Row[] {
  *  wears is already on it, so nothing here asks the graph a second time. */
 export function legend_of(scene: Scene): Legend {
   const colours = new Map<string, Row>();
+  const statuses = new Map<string, Row>();
   const kinds = new Map<string, Row>();
   const tags = new Map<string, Row>();
   const marks = new Map<string, Row>();
@@ -77,6 +80,14 @@ export function legend_of(scene: Scene): Legend {
       if (had) had.count++;
       else colours.set(row.name, { key: `colour|${row.name}`, word: row.name, count: 1, at: row.at,
                                    tint: tint_attrs(n.data.look) });
+    }
+
+    const stood = n.data.look?.status;
+    if (stood) {
+      const had = statuses.get(stood.name);
+      if (had) had.count++;
+      else statuses.set(stood.name, { key: `status|${stood.name}`, word: stood.name, count: 1,
+                                      at: stood.at, status: stood.is });
     }
 
     const look = n.data.look ? unmapped(n.data.look) : undefined;
@@ -103,7 +114,9 @@ export function legend_of(scene: Scene): Legend {
   }
 
   const by_word = (a: Row, z: Row) => a.word.localeCompare(z.word);
-  return { colours: [...colours.values()].sort((a, z) => a.at! - z.at! || by_word(a, z)),
+  const ranked = (a: Row, z: Row) => a.at! - z.at! || by_word(a, z);
+  return { colours: [...colours.values()].sort(ranked),
+           statuses: [...statuses.values()].sort(ranked),
            kinds: one_per_word(kinds.values()).sort(by_word),
            tags: [...tags.values()].sort(by_word), marks: [...marks.values()].sort(by_word) };
 }

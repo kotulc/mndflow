@@ -13,7 +13,7 @@
           {
             "name": "shop-domains",
             "by": "tag",
-            "description": "Which part of the business a card serves.",
+            "description": "Which part of the business a card serves, and where it stands.",
             "fallback": "kind",
             "rules": [
               {
@@ -35,6 +35,26 @@
                 "match": "external api",
                 "colour": 8,
                 "name": "Outside"
+              },
+              {
+                "match": "lifecycle/active",
+                "status": "active",
+                "name": "In progress"
+              },
+              {
+                "match": "lifecycle/blocked",
+                "status": "blocked",
+                "name": "Blocked"
+              },
+              {
+                "match": "lifecycle/planned",
+                "status": "planned",
+                "name": "Planned"
+              },
+              {
+                "match": "lifecycle/done",
+                "status": "done",
+                "name": "Done"
               }
             ]
           }
@@ -162,6 +182,30 @@
               "id": "example.tag.external-api",
               "name": "external api",
               "description": "Speaks to a system nobody here runs."
+            },
+            {
+              "id": "example.tag.done",
+              "name": "done",
+              "description": "Built and running.",
+              "type": "example.tag.lifecycle"
+            },
+            {
+              "id": "example.tag.active",
+              "name": "active",
+              "description": "Being built now.",
+              "type": "example.tag.lifecycle"
+            },
+            {
+              "id": "example.tag.blocked",
+              "name": "blocked",
+              "description": "Waiting on something outside the team.",
+              "type": "example.tag.lifecycle"
+            },
+            {
+              "id": "example.tag.planned",
+              "name": "planned",
+              "description": "Agreed, not yet started.",
+              "type": "example.tag.lifecycle"
             }
           ]
         },
@@ -224,6 +268,9 @@
         "settings": {
           "records": {
             "of": "order"
+          },
+          "card": {
+            "icon": "kind_ledger"
           }
         }
       },
@@ -294,7 +341,8 @@
         "order": 4,
         "settings": {
           "card": {
-            "face": "table"
+            "face": "table",
+            "icon": "kind_receipt"
           }
         }
       },
@@ -336,7 +384,8 @@
         "order": 5,
         "settings": {
           "card": {
-            "face": "table"
+            "face": "table",
+            "icon": "kind_card"
           }
         }
       },
@@ -377,7 +426,8 @@
         "order": 6,
         "settings": {
           "card": {
-            "face": "table"
+            "face": "table",
+            "icon": "kind_parcel"
           }
         }
       },
@@ -472,7 +522,8 @@
         "alias": 4,
         "order": 6,
         "tags": [
-          "example.tag.fulfilment"
+          "example.tag.fulfilment",
+          "example.tag.blocked"
         ]
       },
       "example.yaml.1-checkout:order-book": {
@@ -481,7 +532,10 @@
         "name": "Order book",
         "type": "example.ledger",
         "alias": 6,
-        "order": 8
+        "order": 8,
+        "tags": [
+          "example.tag.done"
+        ]
       },
       "example.yaml.1-checkout:orders": {
         "id": "example.yaml.1-checkout:orders",
@@ -502,7 +556,8 @@
         "alias": 1,
         "order": 4,
         "tags": [
-          "example.tag.payments"
+          "example.tag.payments",
+          "example.tag.active"
         ]
       },
       "example.yaml.1-checkout:shipping": {
@@ -513,7 +568,8 @@
         "alias": 5,
         "order": 7,
         "tags": [
-          "example.tag.fulfilment"
+          "example.tag.fulfilment",
+          "example.tag.planned"
         ]
       },
       "example.yaml.1-checkout:storefront": {

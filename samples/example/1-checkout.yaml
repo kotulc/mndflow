@@ -12,18 +12,19 @@ blocks:
     tags: [ critical, orders ]
   - name: Payments
     type: Charge a card
-    tags: [ payments ]
+    tags: [ payments, active ]
   - name: Orders
     type: services.Transactional outbox
     tags: [ orders ]
   - name: Inventory
     type: services.service
-    tags: [ fulfilment ]
+    tags: [ fulfilment, blocked ]
   - name: Shipping
     type: services.service
-    tags: [ fulfilment ]
+    tags: [ fulfilment, planned ]
   - name: Order book
     type: Ledger
+    tags: [ done ]
 relations:
   - Customer -> Gateway: checkout
   - Gateway -> Storefront: routes

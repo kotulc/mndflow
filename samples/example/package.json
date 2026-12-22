@@ -17,7 +17,7 @@
           {
             "name": "shop-domains",
             "by": "tag",
-            "description": "Which part of the business a card serves.",
+            "description": "Which part of the business a card serves, and where it stands.",
             "fallback": "kind",
             "rules": [
               {
@@ -39,6 +39,26 @@
                 "match": "external api",
                 "colour": 8,
                 "name": "Outside"
+              },
+              {
+                "match": "lifecycle/active",
+                "status": "active",
+                "name": "In progress"
+              },
+              {
+                "match": "lifecycle/blocked",
+                "status": "blocked",
+                "name": "Blocked"
+              },
+              {
+                "match": "lifecycle/planned",
+                "status": "planned",
+                "name": "Planned"
+              },
+              {
+                "match": "lifecycle/done",
+                "status": "done",
+                "name": "Done"
               }
             ]
           }
@@ -168,6 +188,30 @@
               "id": "tag.external-api",
               "name": "external api",
               "description": "Speaks to a system nobody here runs."
+            },
+            {
+              "id": "tag.done",
+              "name": "done",
+              "description": "Built and running.",
+              "type": "tag.lifecycle"
+            },
+            {
+              "id": "tag.active",
+              "name": "active",
+              "description": "Being built now.",
+              "type": "tag.lifecycle"
+            },
+            {
+              "id": "tag.blocked",
+              "name": "blocked",
+              "description": "Waiting on something outside the team.",
+              "type": "tag.lifecycle"
+            },
+            {
+              "id": "tag.planned",
+              "name": "planned",
+              "description": "Agreed, not yet started.",
+              "type": "tag.lifecycle"
             }
           ]
         }
