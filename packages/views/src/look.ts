@@ -9,6 +9,8 @@ import { alias_of, ALIGNS, ARROWS, BORDERS, config_of, CONTRASTS, DEFAULTS, def_
          type Definition, type Graph,
          type Id, type Settings } from "@mnd/core";
 
+import { mapped } from "./colour";
+
 export type Family = (typeof FAMILIES)[number];
 export type Width = (typeof WIDTHS)[number];
 export type Border = (typeof BORDERS)[number];
@@ -56,6 +58,12 @@ export type Look = {
   icon?: string;
   /** The hue angle this paints itself with, where somebody gave one instead of naming a family. */
   hue?: number;
+  /** The identity (1..8) its colormap gave it, which `hue` paints; a deck writes this, so the
+   *  player follows its theme. */
+  colour?: number;
+  /** Its colormap row, for the legend: its name and its rule's place in the colormap; absent
+   *  where no rule coloured it. */
+  legend?: { name: string; at: number };
 };
 
 /** What a card is when its definition says nothing. */
@@ -77,8 +85,13 @@ function one<T extends string>(value: unknown, set: readonly T[], fallback: T): 
     ? value as T : fallback;
 }
 
-/** How this usage draws. */
+/** How this usage draws: its own look, coloured by its layer's colormap (`colour.ts`). */
 export function look_of(graph: Graph, id: Id): Look {
+  return mapped(graph, id, own_look(graph, id));
+}
+
+/** How this usage draws by its own settings alone. */
+function own_look(graph: Graph, id: Id): Look {
   const block = graph.blocks[id];
   if (!block) return PLAIN;
 

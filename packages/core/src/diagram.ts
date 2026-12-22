@@ -27,6 +27,7 @@ export type Entry = {
   datum?: string;
   /** A flow-type diagram's direction, as written. */
   direction?: string;
+  colormap?: string;
   /** A sequence's fragments, as written. */
   fragments?: Fragment[];
   /** A block in the same file it sits in, by name or path; unsaid, the file's block. */
@@ -246,6 +247,7 @@ function entry(map: Map, ends?: readonly string[]): Entry {
   set("of", word("of"));
   set("datum", word("datum"));
   set("direction", word("direction"));
+  set("colormap", word("colormap"));
   if (Array.isArray(map["fragments"])) e.fragments = fragments_of(map["fragments"]);
   set("parent", word("parent"));
   set("w", num("w"));

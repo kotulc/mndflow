@@ -8,14 +8,21 @@ import { face_attrs } from "@mnd/views";
 /** Which right-hand corner it sits in. */
 export type Corner = "top" | "bottom";
 
-export type LegendProps = { scene: Scene; at?: Corner };
+/** `full`: every section, as the reader asked, in its corner; else only the colours a colormap
+ *  gives, always keyed, since a colour never stands without its name (docs/colormaps.md): one row
+ *  in the canvas's foot band, clear of the crumbs and of the drawing fitted between the bands. */
+export type LegendProps = { scene: Scene; at?: Corner; full?: boolean };
 
-/** What the layer draws and what it means: its kinds, then its tags' colours in a section of
- *  their own, then the marks the cards wear. Each is dropped where the layer has none, so a plain
- *  drawing shows nothing at all. */
-export function Legend({ scene, at = "top" }: LegendProps) {
-  const { kinds, tags, marks } = legend_of(scene);
+/** What the layer draws and what it means: its colormap's colours, named, where one colours it;
+ *  its kinds; its tags' colours in a section of their own; then the marks the cards wear. Each is
+ *  dropped where the layer has none, so a plain drawing shows nothing at all. */
+export function Legend({ scene, at = "top", full = true }: LegendProps) {
+  const all = legend_of(scene);
+  const { colours } = all;
+  const { kinds, tags, marks } = full ? all : { kinds: [], tags: [], marks: [] };
   const parts = [
+    colours.length ? <ul key="colours">{colours.map((r) => <Tag key={r.key} row={r} />)}</ul>
+      : null,
     kinds.length ? <ul key="kinds">{kinds.map((r) => <Kind key={r.key} row={r} />)}</ul> : null,
     tags.length ? <ul key="tags">{tags.map((r) => <Tag key={r.key} row={r} />)}</ul> : null,
     marks.length ? <ul key="marks">{marks.map((r) => <Stamp key={r.key} row={r} />)}</ul> : null,
@@ -23,7 +30,7 @@ export function Legend({ scene, at = "top" }: LegendProps) {
   if (!parts.length) return null;
 
   return (
-    <aside className={`legend ${at}`} aria-label="legend">
+    <aside className={full ? `legend ${at}` : "legend row"} aria-label="legend">
       {parts.flatMap((p, i) => (i ? [<hr key={`hr${i}`} />, p] : [p]))}
     </aside>
   );

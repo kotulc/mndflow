@@ -8,6 +8,7 @@ import { attributes_of, children, definition_uses, filed_defs, is_folder, is_hea
          use_places, type Graph, type Id } from "@mnd/core";
 import { listed } from "./face";
 import type { usage_groups } from "./library";
+import { tag_hue } from "./colour";
 import { entry_look, look_of, tint_attrs, type Tint } from "./look";
 
 /** How many of something a block has, said in a word. */
@@ -50,7 +51,10 @@ export function facts_of(graph: Graph, id: Id, library: boolean,
   say(b?.def ? attributes_of(graph, id).length : listed(graph, id).length, "attribute");
   const tags = tags_stated(graph, id).ids.flatMap((t) => {
     const tag = tag_at(graph, t);
-    return tag ? [{ id: t, label: tag.name, tint: tint_attrs(entry_look(graph, t)) }] : [];
+    /** Its colormap's colour where the card's layer is coloured by tag, else its own. */
+    const hue = tag_hue(graph, id, t);
+    const look = hue === undefined ? entry_look(graph, t) : { ...entry_look(graph, t), hue };
+    return tag ? [{ id: t, label: tag.name, tint: tint_attrs(look) }] : [];
   });
   const plays = presentations_of(graph, id).length;
   const flows = ports_on(graph, id).map((p) => p.flow ?? "both");

@@ -500,7 +500,7 @@ export function Stage({ scene, graph, picked, cells, onAct, onAdjust, onPick, on
           </>
         ) : null}
       />
-      {legend ? <Legend scene={scene} {...(corner ? { at: corner } : {})} /> : null}
+      <Legend scene={scene} full={!!legend} {...(corner ? { at: corner } : {})} />
       <Hover graph={graph} library={scene.map === "library"} host={host} />
       {at && menu ? menu(at, at.on, () => set_at(null), at.spot, at.only, at.given) : null}
     </section>

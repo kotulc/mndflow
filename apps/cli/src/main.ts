@@ -8,7 +8,7 @@ import { lens_of, NAMED_VIEWS, all_defs, alias_of, check, children, diagram_kind
          type Graph, type Id, type Log, type Storage } from "@mnd/core";
 import { FLOOR } from "@mnd/defs";
 import { fixture, graph_file, GRAPH_NAMES, NAMES } from "@mnd/fixtures";
-import { draw, draw_svg, faults, outline, project } from "@mnd/views";
+import { colormap_notes, draw, draw_svg, faults, outline, project } from "@mnd/views";
 import { measured, scaled } from "./measure";
 import { deck_file } from "./deck";
 import { define, inline_home, kept_units, write_defined } from "./define";
@@ -231,7 +231,8 @@ async function main(argv: string[]): Promise<void> {
     else process.stdout.write(text);
     if (made.length) console.error(`  made ${made.join(", ")}`);
     if (clashes.length) console.error(`  refused, said twice: ${clashes.join(", ")}`);
-    for (const n of notes) console.error(`  ${n}`);
+    const graph = fold(read(text, FLOOR).log, FLOOR);
+    for (const n of [...notes, ...colormap_notes(graph)]) console.error(`  ${n}`);
     return;
   }
 

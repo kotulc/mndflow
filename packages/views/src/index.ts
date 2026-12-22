@@ -5,6 +5,7 @@ export * from "./facts";
 export * from "./derive";
 export * from "./face";
 export { class_graph, DRAWN_BY } from "./classes";
+export { colormap_notes } from "./colour";
 export { legend_of, type Legend, type Row } from "./legend";
 export * from "./scene";
 export * from "./size";
@@ -18,6 +19,7 @@ export { avoided_run, load_avoid, routes_of } from "./avoid";
 export { on_map, picked_trace, type MapLit } from "./picked";
 export * from "./svg";
 export { deck_of, drawing_of, stage_slide, type Build, type Cue, type Deck, type DeckEdge,
+         type DeckLegendRow,
          type DeckNode, type Drawing, type Slide, type StageSlide } from "./deck";
 export * from "./text";
 

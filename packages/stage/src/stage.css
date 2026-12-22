@@ -44,6 +44,10 @@
 .stage > .legend.top { top: 8px; }
 .stage > .legend.bottom { bottom: 8px; }
 
+/* The colours alone: one row in the foot band, right of the zoom controls, wrapping upward. */
+.stage > .legend.row { bottom: 8px; max-width: calc(100% - 66px); }
+.stage > .legend.row ul { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 10px; }
+
 .stage > .legend ul { margin: 0; padding: 0; list-style: none; }
 .stage > .legend hr { margin: 4px 0; border: 0; border-top: 1px solid var(--mnd-line); }
 
@@ -65,6 +69,10 @@
   display: inline-flex;
   color: var(--card-ink);
 }
+
+/* A tag's or a colour's dot, sized here: the facts strip that sizes it elsewhere is not round it.
+   The dot alone, without the pill a card's tag wears round its name. */
+.stage > .legend .mnd-fact-tag { --dot: 8px; padding: 0; background: none; }
 
 /* A system mark is the app's, not a definition's, so it reads in the app's own accent. */
 .stage > .legend .mark.stamp { color: var(--mnd-accent); }

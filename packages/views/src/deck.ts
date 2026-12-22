@@ -6,16 +6,18 @@ import { chain_of, diagram_kind, path, presentations_of, shown_name, type Graph,
          type Stop } from "@mnd/core";
 import { ACROSS } from "./across";
 import { box_of, FRAME, heads, type BoxNode, type InnerTile, type Scene } from "./scene";
-import type { Tint } from "./look";
+import { look_of, type Tint } from "./look";
 import { at_seat } from "./seat";
 import { routes_of } from "./avoid";
 import { layer_map, opened } from "./map";
 import { layer_scene } from "./layer";
 import { laid_line } from "./svg";
 
-/** One node, placed: absolute `at` and size in pixels, and the holder it sits in. */
+/** One node, placed: absolute `at` and size in pixels, and the holder it sits in. Its colour is
+ *  an identity (`colour`, 1..8, `--mnd-id-N`) where its colormap gave one, else an exact `hue`:
+ *  never both. */
 export type DeckNode = { id: Id; label: string; role?: string; kind?: string; icon?: string;
-                         hue?: number; at: [number, number]; w: number; h: number;
+                         colour?: number; hue?: number; at: [number, number]; w: number; h: number;
                          parent?: Id; size?: number; well?: { top: number; tiles: DeckTile[] } };
 
 /** One tile in a chip's well, as shares of the well's room (mndmap docs/format.md *Wells*). */
@@ -90,15 +92,19 @@ function tile_of(t: InnerTile): DeckTile {
 }
 
 /** One node as mndmap reads it; a map chip with its name's size and its well. */
-function node_of(node: BoxNode, boxes: readonly { id: Id; a: Box }[]): DeckNode {
+function node_of(graph: Graph, node: BoxNode, boxes: readonly { id: Id; a: Box }[]): DeckNode {
   const d = node.data;
+  /** A card's look; a box, which carries only its tint, its colormap's colour alone. */
+  const mapped = !d.look && graph.blocks[node.id] ? look_of(graph, node.id) : undefined;
+  const look = d.look ?? (mapped?.legend ? mapped : undefined);
   const b = box_of(node);
   const parent = parent_of(node, boxes);
   /** Its own icon, else the one its definition names (`card.icon`). */
   const icon = d.icon ?? d.look?.icon;
   return { id: node.id, label: d.label, ...(d.role ? { role: d.role } : {}),
            ...(d.kind ? { kind: d.kind } : {}), ...(icon ? { icon } : {}),
-           ...(d.look?.hue !== undefined ? { hue: d.look.hue } : {}),
+           ...(look?.colour !== undefined ? { colour: look.colour }
+             : look?.hue !== undefined ? { hue: look.hue } : {}),
            at: [round(b.x), round(b.y)], w: round(b.w), h: round(b.h),
            ...(parent ? { parent } : {}), ...(d.size ? { size: d.size } : {}),
            ...(d.tiles?.length && d.well !== undefined
@@ -142,7 +148,7 @@ export function drawing_of(graph: Graph, scene: Scene, flow = false): Drawing {
   return { nodes: [...frame_nodes(scene),
                    /** About's notes are the app's (▶ entries, its library), never a slide's. */
                    ...scene.nodes.filter((n) => !n.hidden && n.type !== "about")
-                     .map((n) => node_of(n, boxes))],
+                     .map((n) => node_of(graph, n, boxes))],
            edges, lines };
 }
 
@@ -154,8 +160,12 @@ export type Build = { mark: string[]; text: string };
 export type Slide = Omit<Drawing, "lines"> & { title: string; text: string; builds: Build[];
                                               focus?: string[] };
 
-/** A presentation as an mndmap deck. */
-export type Deck = { title: string; pace?: number; slides: Slide[] };
+/** A legend row: a colour's name and the colour. */
+export type DeckLegendRow = { name: string; colour?: number; hue?: number };
+
+/** A presentation as an mndmap deck; `legend`, the colormap rows its slides use, in the
+ *  colormap's order, where any card is coloured by one. */
+export type Deck = { title: string; pace?: number; legend?: DeckLegendRow[]; slides: Slide[] };
 
 /** What a drawing names: its nodes' ids, and the line each relation drew as. */
 type Names = { ids: ReadonlySet<Id>; lines: Readonly<Record<Id, string>> };
@@ -227,7 +237,8 @@ export function stage_slide(graph: Graph, scene: Scene, stop: Stop): StageSlide 
 
 /** **One stop as a slide**: what it shows — its diagram, else the model's treemap with the stop's
  *  boxes open — laid out and routed as the app does; a build per step; its `fit` the focus. */
-async function slide_of(graph: Graph, model: Id, stop: Stop): Promise<Slide> {
+async function slide_of(graph: Graph, model: Id, stop: Stop)
+    : Promise<{ slide: Slide; rows: Ranked[] }> {
   const on = stop.show ?? model;
   const kind = diagram_kind(graph, on);
   const scene = kind
@@ -238,8 +249,25 @@ async function slide_of(graph: Graph, model: Id, stop: Stop): Promise<Slide> {
   const { builds, focus } = cues_of(graph, stop, { ids: new Set(drawing.nodes.map((n) => n.id)),
                                                    lines: drawing.lines });
   const { lines: _, ...drawn } = drawing;
-  return { title: stop.title, text: stop.summary, ...drawn, builds,
-           ...(focus.length ? { focus } : {}) };
+  return { slide: { title: stop.title, text: stop.summary, ...drawn, builds,
+                    ...(focus.length ? { focus } : {}) }, rows: rows_of(graph, scene) };
+}
+
+/** A legend row with its rule's place in its colormap. */
+type Ranked = DeckLegendRow & { at: number };
+
+/** **The colormap rows a scene uses**: each coloured block's row, once by name — read from the
+ *  block's look, so a treemap box, which carries only its tint, is keyed too. */
+function rows_of(graph: Graph, scene: Scene): Ranked[] {
+  const out = new Map<string, Ranked>();
+  for (const n of scene.nodes) {
+    const look = graph.blocks[n.id] ? look_of(graph, n.id) : n.data.look;
+    if (!look?.legend || out.has(look.legend.name)) continue;
+    out.set(look.legend.name, { name: look.legend.name, at: look.legend.at,
+                                ...(look.colour !== undefined ? { colour: look.colour }
+                                  : { hue: look.hue! }) });
+  }
+  return [...out.values()];
 }
 
 /** **A model's presentation as a deck** (mndflow lays out, mndmap plays): the one named, else its
@@ -251,6 +279,14 @@ export async function deck_of(graph: Graph, model: Id, name?: string): Promise<D
   if (!p) throw new Error(name ? `no presentation called "${name}": ${all.map((x) => x.name)
     .join(", ") || "none"}` : "the model has no presentation");
   const slides: Slide[] = [];
-  for (const stop of p.stops) slides.push(await slide_of(graph, model, stop));
-  return { title: p.name, ...(p.pace !== undefined ? { pace: p.pace } : {}), slides };
+  const rows = new Map<string, Ranked>();
+  for (const stop of p.stops) {
+    const made = await slide_of(graph, model, stop);
+    slides.push(made.slide);
+    for (const row of made.rows) if (!rows.has(row.name)) rows.set(row.name, row);
+  }
+  /** The legend: only rows some slide uses, in their colormap's order. */
+  const legend = [...rows.values()].sort((a, z) => a.at - z.at).map(({ at: _, ...row }) => row);
+  return { title: p.name, ...(p.pace !== undefined ? { pace: p.pace } : {}),
+           ...(legend.length ? { legend } : {}), slides };
 }

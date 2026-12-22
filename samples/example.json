@@ -762,6 +762,37 @@
         "id": "workspace",
         "parent": null,
         "name": "example",
+        "colormap": "shop-domains",
+        "colormaps": [
+          {
+            "name": "shop-domains",
+            "by": "tag",
+            "description": "Which part of the business a card serves.",
+            "fallback": "kind",
+            "rules": [
+              {
+                "match": "domain/payments",
+                "colour": 6,
+                "name": "Payments"
+              },
+              {
+                "match": "domain/orders",
+                "colour": 7,
+                "name": "Orders"
+              },
+              {
+                "match": "domain/fulfilment",
+                "colour": 5,
+                "name": "Fulfilment"
+              },
+              {
+                "match": "external api",
+                "colour": 8,
+                "name": "Outside"
+              }
+            ]
+          }
+        ],
         "counters": {
           "note": 5,
           "actor": 2,

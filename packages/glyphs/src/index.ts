@@ -1,6 +1,10 @@
 /** The app's icon vocabulary as data — one set, one grid, one weight — with the heads a run may
  *  draw. No React, so theme, views and the kit's plain entry (for mndmap, mndsite) share it. */
 
+export { hue_of, ID_HUES, legend, paint_of, problems, resolve, tag, under, type Colormap,
+         type ColormapBy, type ColormapFallback, type ColormapRule, type LegendRow, type Paint,
+         type Subject } from "./colormap.ts";
+
 export const GRID = 24;
 export const WEIGHT = 1.5;
 

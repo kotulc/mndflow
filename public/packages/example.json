@@ -8,6 +8,37 @@
         "id": "example",
         "parent": null,
         "name": "example",
+        "colormap": "shop-domains",
+        "colormaps": [
+          {
+            "name": "shop-domains",
+            "by": "tag",
+            "description": "Which part of the business a card serves.",
+            "fallback": "kind",
+            "rules": [
+              {
+                "match": "domain/payments",
+                "colour": 6,
+                "name": "Payments"
+              },
+              {
+                "match": "domain/orders",
+                "colour": 7,
+                "name": "Orders"
+              },
+              {
+                "match": "domain/fulfilment",
+                "colour": 5,
+                "name": "Fulfilment"
+              },
+              {
+                "match": "external api",
+                "colour": 8,
+                "name": "Outside"
+              }
+            ]
+          }
+        ],
         "description": "An online shop, invented as mndflow's worked example: customers browse a catalogue, place orders and pay by card; the shop reserves stock, charges through a card processor and books parcels with a carrier. It shows how one system is modelled from every side.",
         "library": {
           "types": [

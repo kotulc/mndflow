@@ -1,11 +1,11 @@
 /** Named components: the types, tags and interface definitions a package holds as data on its
  *  root, beside its blocks. Never blocks, never drawn on a layer; elements carry them by id. */
 
-import { base_of, def_at, def_named, is_tie, packages,
+import { base_of, def_at, def_named, is_tie, package_of, packages, setting_of,
          tags_stated } from "./defs";
 import { groups_of, holders_over, is_region, lattice_of } from "./holders";
 import { shown_name } from "./names";
-import { FORMS, KINDS, type Constraint, type LibraryEntry, type Form, type Graph, type Id,
+import { COLORMAPS_BUILT_IN, FORMS, KINDS, type Colormap, type Constraint, type LibraryEntry, type Form, type Graph, type Id,
          type Interface, type Library, type Mutation, type Tag, type Type } from "./types";
 import { kept } from "./memo";
 
@@ -87,6 +87,18 @@ function held<K extends keyof Library>(graph: Graph, kind: K): Named<NonNullable
 /** The tag with this id. */
 export function tag_at(graph: Graph, id: Id | undefined): Named<Tag> | undefined {
   return id ? all_tags(graph).find((t) => t.id === id) : undefined;
+}
+
+/** **A tag's path** (docs/colormaps.md): its name under the names of the tags it extends,
+ *  outermost first, as `risk/critical`. */
+export function tag_path(graph: Graph, id: Id): string {
+  const names: string[] = [];
+  const seen = new Set<Id>();
+  for (let t = tag_at(graph, id); t && !seen.has(t.id); t = tag_at(graph, t.type)) {
+    seen.add(t.id);
+    names.unshift(t.name);
+  }
+  return names.join("/");
 }
 
 /** Whether an id names a tag. */
@@ -274,4 +286,33 @@ export function given_of(graph: Graph, id: Id): Given[] {
     }
   }
   return out;
+}
+
+
+/** **The colormap a layer's cards are coloured by** (docs/colormaps.md): the name its block says,
+ *  else its package root's, else `kind`; a built-in by its name, else the colormap of that name in
+ *  the layer's own package, then any other. A name naming none is `kind`. `tag` is written out:
+ *  each top-level tag in list order, its own hue where it has one, else the next identity. */
+export function colormap_of(graph: Graph, layer: Id): Colormap | "kind" | "none" {
+  const pkg = package_of(graph, layer);
+  const name = graph.blocks[layer]?.colormap ?? graph.blocks[pkg]?.colormap ?? "kind";
+  if (name === "kind" || name === "none") return name;
+  if (name === "tag") return by_tag(graph);
+  const own = graph.blocks[pkg]?.colormaps ?? [];
+  const all = [...own, ...packages(graph).flatMap((p) => (p.id === pkg ? [] : p.colormaps ?? []))];
+  return all.find((m) => m.name === name) ?? "kind";
+}
+
+/** Whether a name is a built-in colormap's. */
+export function is_built_in_colormap(name: string): boolean {
+  return (COLORMAPS_BUILT_IN as readonly string[]).includes(name);
+}
+
+/** The built-in `tag` colormap: one rule per top-level tag, in list order. */
+function by_tag(graph: Graph): Colormap {
+  const tops = all_tags(graph).filter((t) => !tag_at(graph, t.type));
+  return { name: "tag", by: "tag", fallback: "kind", rules: tops.map((t, i) => {
+    const hue = setting_of(graph, t.id, "style")["hue"];
+    return { match: t.name, ...(typeof hue === "number" ? { hue } : { colour: (i % 8) + 1 }) };
+  }) };
 }

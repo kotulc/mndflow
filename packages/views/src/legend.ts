@@ -1,7 +1,7 @@
 /** What the open layer draws, as the key to reading it. */
 
 import { MARK_MEANING, type Mark, type Role } from "@mnd/core";
-import type { Look, Tint } from "./look";
+import { tint_attrs, type Look, type Tint } from "./look";
 import type { Scene } from "./scene";
 
 /** One row: a swatch and what it means. A kind row paints itself from the look it folds, so the
@@ -17,13 +17,23 @@ export type Row = {
   role?: Role;
   /** Marks only: what standing in for that thing means. */
   about?: string;
-  /** Tags only: the colour its dot wears. */
+  /** Tags and colours: the colour its dot wears. */
   tint?: Tint;
+  /** Colours only: its rule's place in the colormap, which orders the rows. */
+  at?: number;
 };
 
-/** The key to one layer: what its cards are, **what each tag's colour means** — a section of its
- *  own after the blocks — and what they stand in for. */
-export type Legend = { kinds: Row[]; tags: Row[]; marks: Row[] };
+/** The key to one layer: **what each colour means** where a colormap colours its cards (in the
+ *  colormap's order: a colour never stands without its name), what its cards are, what each tag's
+ *  colour means, and what they stand in for. */
+export type Legend = { colours: Row[]; kinds: Row[]; tags: Row[]; marks: Row[] };
+
+/** A look without the colour its colormap gave it: a kind row says what a card is, not what it
+ *  is about. */
+function unmapped(look: Look): Look {
+  const { hue: _h, colour: _c, legend: _l, ...rest } = look;
+  return look.legend ? rest : look;
+}
 
 /** Cards drawn the same way fold together, so one kind restyled by hand counts its variants
  *  separately until `one_per_word` decides which of them the kind looks like. */
@@ -51,6 +61,7 @@ function one_per_word(rows: Iterable<Row>): Row[] {
 /** What the open layer draws, folded and counted. Read off the scene alone: everything a card
  *  wears is already on it, so nothing here asks the graph a second time. */
 export function legend_of(scene: Scene): Legend {
+  const colours = new Map<string, Row>();
   const kinds = new Map<string, Row>();
   const tags = new Map<string, Row>();
   const marks = new Map<string, Row>();
@@ -59,12 +70,20 @@ export function legend_of(scene: Scene): Legend {
     /** A cell is its grid's lattice, not a card of its own. */
     if (n.data.marks.includes("cell")) continue;
 
-    const word = n.data.look?.kind ?? n.data.role ?? "block";
-    const key = kind_key(n.data.look, word, n.data.role);
+    const row = n.data.look?.legend;
+    if (row) {
+      const had = colours.get(row.name);
+      if (had) had.count++;
+      else colours.set(row.name, { key: `colour|${row.name}`, word: row.name, count: 1, at: row.at,
+                                   tint: tint_attrs(n.data.look) });
+    }
+
+    const look = n.data.look ? unmapped(n.data.look) : undefined;
+    const word = look?.kind ?? n.data.role ?? "block";
+    const key = kind_key(look, word, n.data.role);
     const kind = kinds.get(key);
     if (kind) kind.count++;
-    else kinds.set(key, { key, word, count: 1,
-                          ...(n.data.look ? { look: n.data.look } : {}),
+    else kinds.set(key, { key, word, count: 1, ...(look ? { look } : {}),
                           ...(n.data.role ? { role: n.data.role } : {}) });
 
     /** The tags its facts strip wears, as solid dots. */
@@ -83,6 +102,7 @@ export function legend_of(scene: Scene): Legend {
   }
 
   const by_word = (a: Row, z: Row) => a.word.localeCompare(z.word);
-  return { kinds: one_per_word(kinds.values()).sort(by_word),
+  return { colours: [...colours.values()].sort((a, z) => a.at! - z.at!),
+           kinds: one_per_word(kinds.values()).sort(by_word),
            tags: [...tags.values()].sort(by_word), marks: [...marks.values()].sort(by_word) };
 }

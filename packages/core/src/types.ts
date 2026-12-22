@@ -32,6 +32,22 @@ export const DIRECTIONS = ["down", "across"] as const;
 
 export type Direction = (typeof DIRECTIONS)[number];
 
+/** **What a colormap reads first** (docs/colormaps.md): a card's tags, its kind or its folder. */
+export const COLORMAP_BY = ["tag", "kind", "folder"] as const;
+
+/** The colormaps every workspace has without a file: by kind (the look definitions give, the
+ *  default), by top-level tag in list order, and none (ink only). */
+export const COLORMAPS_BUILT_IN = ["kind", "tag", "none"] as const;
+
+/** **A colormap**: ordered rules giving a card its identity colour by what it matches, the rule
+ *  order deciding; `colour` an identity 1..8 (`--mnd-id-N`), else an exact `hue`. Resolved by
+ *  `@mnd/glyphs` `resolve`, whose shape this is. */
+export type Colormap = {
+  name: string; by: (typeof COLORMAP_BY)[number]; description?: string;
+  rules: { match: string; colour?: number; hue?: number; name?: string }[];
+  fallback?: "kind" | "none";
+};
+
 /** Which way a line points: a setting, `line.dir`, said by its definition and overridable on the
  *  line, like any other. */
 export const DIRS = ["none", "forward", "back", "both"] as const;
@@ -224,6 +240,11 @@ export type Block = {
   /** A flow-type diagram's direction; on a package's root, every such diagram's in it
    *  (`direction_of`). */
   direction?: Direction;
+  /** The colormap a diagram's cards are coloured by, by name; on a package's root, every
+   *  diagram's in it (`colormap_named`). */
+  colormap?: string;
+  /** A package root's own colormaps, which it and its importers may name. */
+  colormaps?: Colormap[];
   /** A sequence's fragments: repeats and alternatives across its rows. */
   fragments?: Fragment[];
   /** A model's boxes open where its overview starts; unsaid, its primary parts. */

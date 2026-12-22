@@ -557,6 +557,7 @@ function lay(graph: Graph, r: Read, parent: Id, order: number): void {
       ...(e.description ? { description: e.description } : {}),
       ...(e.source ? { source: e.source } : {}),
       ...(is_direction(e.direction) ? { direction: e.direction } : {}),
+      ...(e.colormap ? { colormap: e.colormap } : {}),
       ...(e.def ? { def: {} } : {}),
       ...(e.settings ? { settings: e.settings as Block["settings"] } : {}),
       ...(e.values.length ? { values: e.values } : {}),
@@ -1044,6 +1045,9 @@ function defined(graph: Graph, slug: Id, text: string | undefined, files: readon
       if (b.package_order) graph.blocks[slug]!.package_order = b.package_order.map(pkg_of);
       /** **A package's flows run its way** unless a flow says otherwise (`direction_of`). */
       if (is_direction(b.direction)) graph.blocks[slug]!.direction = b.direction;
+      /** Its colormaps, and the one its diagrams are coloured by. */
+      if (Array.isArray(b.colormaps)) graph.blocks[slug]!.colormaps = b.colormaps;
+      if (typeof b.colormap === "string") graph.blocks[slug]!.colormap = b.colormap;
       continue;
     }
     forget(graph);
