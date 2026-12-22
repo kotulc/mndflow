@@ -19,7 +19,9 @@ import { CANVAS, SHAPE } from "./size";
  *  never both. */
 export type DeckNode = { id: Id; label: string; role?: string; kind?: string; icon?: string;
                          colour?: number; hue?: number; at: [number, number]; w: number; h: number;
-                         parent?: Id; size?: number; well?: { top: number; tiles: DeckTile[] } };
+                         parent?: Id; size?: number; well?: { top: number; tiles: DeckTile[] };
+                         /** Its place in the upright drawing (`deck_of`). */
+                         portrait?: { at: [number, number]; w: number; h: number } };
 
 /** One tile in a chip's well, as shares of the well's room (mndmap docs/format.md *Wells*). */
 export type DeckTile = { id: Id; label: string; x: number; y: number; w: number; h: number;
@@ -30,7 +32,9 @@ export type DeckTile = { id: Id; label: string; x: number; y: number; w: number;
  *  where a pair has more than one line. */
 export type DeckEdge = { id: string; from: Id; to: Id; label?: string; type?: string;
                          heads: [string, string]; dash?: string; hue?: number; flow?: boolean;
-                         points: [number, number][]; label_at?: [number, number] };
+                         points: [number, number][]; label_at?: [number, number];
+                         /** Its run in the upright drawing (`deck_of`). */
+                         portrait?: { points: [number, number][]; label_at?: [number, number] } };
 
 /** The drawing, and which deck line each relation drew as (a line standing for several says
  *  each), so a step naming a relation finds its line. */
@@ -274,23 +278,51 @@ function rows_of(graph: Graph, scene: Scene): Ranked[] {
 }
 
 /** **A model's presentation as a deck** (mndflow lays out, mndmap plays): the one named, else its
- *  first, laid out at the deck's own canvas (`DECK`), never the editor's, so a deck is one file
- *  wherever it is written. A stop leading `into` another tour is a slide like any other; the host
- *  swaps in the deck of the tour it leads into. */
+ *  first, laid out twice at the deck's own canvases (`DECK`), never the editor's, so a deck is one
+ *  file wherever it is written: landscape, and upright as each node's and line's `portrait`, which
+ *  the player draws on a stage taller than wide. A stop leading `into` another tour is a slide
+ *  like any other; the host swaps in the deck of the tour it leads into. */
 export async function deck_of(graph: Graph, model: Id, name?: string): Promise<Deck> {
+  const wide = await at_canvas(DECK.wide, () => laid_deck(graph, model, name));
+  const tall = await at_canvas(DECK.tall, () => laid_deck(graph, model, name));
+  return { ...wide, slides: wide.slides.map((s, i) => upright(s, tall.slides[i])) };
+}
+
+/** **The canvases a deck is laid out at**: the app's default landscape, and an upright one the
+ *  shape of a phone's stage once the player's bar and caption take theirs. The player scales
+ *  either to the screen that plays it. */
+const DECK = { wide: { w: 1200, h: 750 }, tall: { w: 540, h: 780 } };
+
+/** Something laid out at a canvas, the views' own canvas put back after. */
+async function at_canvas<T>(at: { w: number; h: number }, lay: () => Promise<T>): Promise<T> {
   const was = { ...CANVAS, aspect: SHAPE.aspect };
-  Object.assign(CANVAS, { w: DECK.w, h: DECK.h });
-  SHAPE.aspect = DECK.w / DECK.h;
-  try { return await laid_deck(graph, model, name); }
+  Object.assign(CANVAS, at);
+  SHAPE.aspect = at.w / at.h;
+  try { return await lay(); }
   finally {
     Object.assign(CANVAS, { w: was.w, h: was.h });
     SHAPE.aspect = was.aspect;
   }
 }
 
-/** **The canvas a deck is laid out at**: the app's default landscape; the player scales it to
- *  whatever screen plays it. */
-const DECK = { w: 1200, h: 750 };
+/** **A slide with its upright drawing**, where the upright one draws every node it does, by id;
+ *  else the slide as it is, played landscape everywhere. A line the upright drawing lacks is
+ *  drawn straight. */
+function upright(wide: Slide, tall: Slide | undefined): Slide {
+  const nodes = new Map((tall?.nodes ?? []).map((n) => [n.id, n]));
+  if (!wide.nodes.every((n) => nodes.has(n.id))) return wide;
+  const edges = new Map((tall?.edges ?? []).map((e) => [e.id, e]));
+  return { ...wide,
+    nodes: wide.nodes.map((n) => {
+      const t = nodes.get(n.id)!;
+      return { ...n, portrait: { at: t.at, w: t.w, h: t.h } };
+    }),
+    edges: wide.edges.map((e) => {
+      const t = edges.get(e.id);
+      return t ? { ...e, portrait: { points: t.points,
+                                     ...(t.label_at ? { label_at: t.label_at } : {}) } } : e;
+    }) };
+}
 
 /** The deck, at whatever canvas is set. */
 async function laid_deck(graph: Graph, model: Id, name?: string): Promise<Deck> {
