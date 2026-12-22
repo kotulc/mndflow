@@ -30,3 +30,13 @@
   z-index: 100;
   background: var(--mnd-ground);
 }
+
+/* While the deck is laid out, or where it cannot be: what is happening, and the way back. */
+.deck-wait {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 24px;
+  color: var(--mnd-dim);
+}

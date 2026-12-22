@@ -15,7 +15,7 @@ import { area_of, boxed_place, box_of, clear_of, empty_of, group_way, holds, is_
          type Scene } from "@mnd/views";
 import { Explorer, Menu, editor_slices, useChain } from "@mnd/explorer";
 import { Icon, useZone, WorkspaceHeader } from "@mnd/theme";
-import { BAND as CANVAS_BAND, Stage, still, type Move, type Shot } from "@mnd/stage";
+import { BAND as CANVAS_BAND, Stage, still, typed_in, type Move, type Shot } from "@mnd/stage";
 import { Tray, useDisplay, useTray, type Offered, type Playing } from "@mnd/tray";
 import { shot_of, type Camera } from "./camera";
 import { current_of, usePresent } from "./present";
@@ -105,8 +105,8 @@ export function App({ storage, boot, opening }: {
   }, [s]);
   useEffect(() => {
     document.documentElement.dataset["theme"] = look.name;
-    localStorage.setItem("mnd.theme", theme);
-  }, [theme]);
+    localStorage.setItem("mnd.theme", look.name);
+  }, [look.name]);
 
   const graph = s.graph();
   const view = s.view();
@@ -424,7 +424,7 @@ export function App({ storage, boot, opening }: {
     pressed.current = 0;
     if (!queued) return;
     const key = (e: KeyboardEvent) => {
-      if (e.key !== "ArrowRight") return;
+      if (e.key !== "ArrowRight" || typed_in(e.target)) return;
       e.preventDefault(); e.stopPropagation();
       pressed.current += 1;
     };
@@ -697,7 +697,7 @@ export function App({ storage, boot, opening }: {
           <button className="mnd-tool" title="start a new workspace" onClick={() => {
             if (confirm("Start a new workspace? This session is replaced, and it cannot be undone. Export first to keep a copy.")) s.reset();
           }}><Icon name="remove" /></button>
-          <button className="mnd-tool" title={`theme: ${theme} — click for ${next_look.name}`}
+          <button className="mnd-tool" title={`theme: ${look.name} — click for ${next_look.name}`}
                   onClick={() => set_theme(next_look.name)}>
             <Icon name={look.icon} />
           </button>

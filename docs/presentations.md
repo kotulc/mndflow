@@ -100,7 +100,7 @@ presentations:
 | `title` | stop | yes | the stop's one point, a short phrase |
 | `at` | stop | yes | the block the stop is about: ringed, and the camera's centre |
 | `open` | stop | no | boxes open at this stop; every other box is closed |
-| `fit` | stop | no | blocks the camera must show; default `at` plus every block its steps touch |
+| `fit` | stop | no | blocks the deck's slide focuses on (mndmap's Player); default every block its steps touch, else `at`. On the stage the camera is the editor's |
 | `show` | stop | no | a block whose diagram the stop opens (a flow, a sequence, a class); its steps then light and mark what that diagram draws |
 | `summary` | stop | yes | one line under the title |
 | `into` | stop | no | a sub model's presentation this stop leads into; the stop's `at` (or `show`) is that sub model's own block |
@@ -122,7 +122,7 @@ presentations:
 |---|---|---|
 | 1 | the stop's `open` boxes open and the rest close | 0.6 s, skipped when nothing changes |
 | 2 | `at` is ringed; everything that is neither `at`, around it, inside it, nor a step's end is dimmed (not when `at` is the system itself) | with 1 |
-| 3 | the camera moves to fit `fit` with a margin, never past 4× | 1.1 s, eased |
+| 3 | the camera is the editor's (2026-12-13): the stop is shown as the editor shows it when reached, and no step moves it | — |
 | 3b | with `show`: the camera flies into the block as far as its diagram will stand, then the diagram is entered (as entering a chip does today) | with 3 |
 | 4 | each step in turn: its sentence appears in the tray and is current; on a diagram a relation draws from its start (1 s), a datum travelling it only on a dataflow, where lines carry data, earlier relations a soft accent; **on a treemap a relation rings its two ends**, no line drawn (the user, 2026-11-22); a mark rings its block | one step every `pace` (1.7 s) |
 
@@ -133,7 +133,7 @@ presentations:
 
 **Started from any ▶** (2026-11-21): a chip's or card's header wears a ▶ (with a count where there are several); pressed on the map, it enters the chip and plays its first presentation; pressed in the tray, or on About's notes, it plays there. Starting switches the tray to its overview tab.
 
-**Where you are is always in sight** (the user, 2026-11-21): the card a step's line lands on is ringed with it as the current block, and **the camera moves as little as it can** (the user, 2026-11-21: centring was too much movement and lost the frame): the stop's view holds while the step's cards are in it, else glides (slower than a pick's flight) only as far as brings them in, never past the drawing's edges; a card drawn across a frame counts as the block it stands for, so the stop's fit holds it too.
+**Where you are is always in sight** (the user, 2026-11-21): the card a step's line lands on is ringed with it as the current block, and **the camera never moves for a step** (2026-12-13, replacing a glide toward the step's cards: an editor stays still): the stop's view is the one the editor reached, the whole drawing in it; a reader zooms as in the editor, and ⤢ opens the deck, whose slides focus each step's `fit`.
 
 **The player** (the user, 2026-11-22) is **a bar anchored at the tray's foot**, on every tab, never over the canvas, and **shown only where it has something to play**: while one plays, or where what the tray is about is in a presentation (core `featured`: a model's own; else a stop at it or showing it, or a step marking it or lighting a line it is an end of; a definition through its usages). **Idle**, it holds the regular controls and the presentation's name (a choice where the element is in several) with the stop it starts from: ▶ plays from the first stop showing the element. **Playing**, the bar holds the stop before (⏮, ←), play or pause (▶ / ❚❚, space), the next step then the next stop (⏭, →), stop (■, Escape), the stop's place and name, *into* and *out* where they apply, the deck (⤢), and the pace; and **the overview's answers column is the stop**: the presentation's band, its stops as numbered pills (one goes to its stop), the stop's title and summary, and **every step of the stop**, the one shown lit, those to come faint, **the lit one always kept in view**, a third of the way down its column. The card and the map stay in the lead column, following the step. Starting one opens the tray. **Playing shows without moving anything** (the user, 2026-12-13): the stage wears a frame drawn over it — the accent playing, quiet and dashed paused — and every panel stays where it was. **The reader going elsewhere ends it** (2026-12-12): any view but the one the presentation put the canvas on (a crumb, going up, a double-click, a read) stops play, as does a ▶ start still waiting on a chip when the reader lands elsewhere; the presentation's own moves (a stop showing a diagram, *into*, *out*) never do. A → pressed while a ▶ still flies into its chip is kept, and stepped once it plays.
 

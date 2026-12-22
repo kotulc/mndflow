@@ -202,6 +202,13 @@ function list_for(g: Gesture, scene: Scene, graph: Graph,
   return offers[g.kind];
 }
 
+/** Whether a key went to a field being typed in, which answers for itself. */
+export function typed_in(target: EventTarget | null): boolean {
+  const el = target as HTMLElement | null;
+  return ["INPUT", "TEXTAREA", "SELECT"].includes(el?.tagName ?? "")
+    || el?.isContentEditable === true;
+}
+
 export function Stage({ scene, graph, picked, cells, onAct, onAdjust, onPick, onPickCells, onDrop,
                        menu, said, onSaid, head, empty, lattice, frame, legend, corner, module,
                        dir, type, lit = [], touched = [], shot, onLand, motion = null, entered = false,
@@ -260,11 +267,7 @@ export function Stage({ scene, graph, picked, cells, onAct, onAdjust, onPick, on
   /** The global keys; a field being typed in answers for itself. */
   useEffect(() => {
     const on_key = (e: KeyboardEvent) => {
-      /** A field being typed in answers for itself. */
-      const el = e.target as HTMLElement | null;
-      const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(el?.tagName ?? "")
-        || el?.isContentEditable === true;
-      if (typing) return;
+      if (typed_in(e.target)) return;
       const one = picked.length === 1 ? picked[0]! : null;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
         e.preventDefault();

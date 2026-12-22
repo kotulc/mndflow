@@ -105,6 +105,10 @@ function node_of(node: BoxNode, boxes: readonly { id: Id; a: Box }[]): DeckNode 
              ? { well: { top: round(d.well), tiles: d.tiles.map(tile_of) } } : {}) };
 }
 
+/** The relation a drawn line stands for, as a step names it: a line across the frame by what it
+ *  draws. */
+const relation_of = (r: Id): Id => (r.startsWith(ACROSS) ? r.slice(ACROSS.length) : r);
+
 /** **Every node and line of a scene, as laid out.** Lines are routed as the canvas routes them
  *  (`laid_line`); a line whose ends are not drawn is left out. On a dataflow (`flow`) every line
  *  carries data, so the player sends a datum along it. */
@@ -124,7 +128,7 @@ export function drawing_of(graph: Graph, scene: Scene, flow = false): Drawing {
     const dash = e.data?.wire?.border_style;
     const hue = e.data?.wire?.hue;
     const id = (pairs.get(pair) ?? 0) > 1 && label ? `${pair}: ${label}` : pair;
-    for (const r of [e.id, ...(e.data?.also ?? [])]) lines[r] = id;
+    for (const r of [e.id, ...(e.data?.also ?? [])]) lines[relation_of(r)] = id;
     return [{ id,
               from: e.source, to: e.target, ...(label ? { label } : {}),
               ...(type ? { type: shown_name(graph, type) } : {}),
@@ -181,11 +185,17 @@ function lit(graph: Graph, step: NonNullable<Stop["steps"]>[number], names: Name
   return at ? [at] : [];
 }
 
-/** A stop's builds and focus, read against what a drawing names. */
+/** A stop's builds and focus, read against what a drawing names. The focus is its `fit`, else
+ *  every block its steps touch, else its `at` (presentations.md *The file*). */
 function cues_of(graph: Graph, stop: Stop, names: Names): { builds: Build[]; focus: Id[] } {
+  const touched = (stop.steps ?? []).flatMap((t) => {
+    const r = t.relation ? graph.edges[t.relation] : undefined;
+    return r ? [r.from, r.to] : t.mark ? [t.mark] : [];
+  });
+  const fit = stop.fit ?? (touched.length ? touched : [stop.at]);
   return { builds: (stop.steps ?? []).map((t) => ({ mark: lit(graph, t, names), text: t.text })),
-           focus: (stop.fit ?? []).map((id) => drawn_as(graph, id, names))
-             .filter((x): x is Id => !!x) };
+           focus: [...new Set(fit.map((id) => drawn_as(graph, id, names))
+             .filter((x): x is Id => !!x))] };
 }
 
 /** One node or line as the motion reads it: a node by the box holding it, a line by its ends. */
@@ -208,9 +218,7 @@ export function stage_slide(graph: Graph, scene: Scene, stop: Stop): StageSlide 
                         })];
   const lines: Record<Id, string> = {};
   for (const e of scene.edges) {
-    for (const r of [e.id, ...(e.data?.also ?? [])]) {
-      lines[r.startsWith(ACROSS) ? r.slice(ACROSS.length) : r] = e.id;
-    }
+    for (const r of [e.id, ...(e.data?.also ?? [])]) lines[relation_of(r)] = e.id;
   }
   const { builds, focus } = cues_of(graph, stop, { ids: new Set(nodes.map((n) => n.id)), lines });
   return { nodes, edges: scene.edges.map((e) => ({ id: e.id, from: e.source, to: e.target })),
