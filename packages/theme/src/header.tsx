@@ -43,13 +43,15 @@ export function Header({ name, kind, hued, status, defines, facts, role, icon, h
           </span>
         ) : null}
         <span className="mnd-card-title">{name}</span>
-        {kind || defines || stood ? (
+        {/* **What drops as the row narrows** (face.css): the kind word whole first, then the
+            status, and only then is the name cut. */}
+        {stood ? (
+          <span className="mnd-card-status" title={status!.name} aria-label={status!.name}>
+            <Icon name={stood} size={14} />
+          </span>
+        ) : null}
+        {kind || defines ? (
           <span className={hued ? "mnd-card-meta hued" : "mnd-card-meta"}>
-            {stood ? (
-              <span className="mnd-card-status" title={status!.name} aria-label={status!.name}>
-                <Icon name={stood} size={14} />
-              </span>
-            ) : null}
             {kind}{defines ? <span className="mnd-badge">definition</span> : null}
           </span>
         ) : null}

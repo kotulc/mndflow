@@ -77,5 +77,5 @@ Paths are normalised alike everywhere (`tag`): NFKC, lower case, each segment's 
 | card | its edge and tint in the rule's colour; a block holding a diagram too, over its diagram kind's |
 | tag pill | tinted by the rule its tag matches, when the layer colours by tag |
 | legend | a row per colour rule the view uses, in rule order, then a row per kind colour a fallback shows, then a row per status: everything shown is named; always shown on the stage, in the canvas's foot band |
-| head row | the status icon, in ink, left of the kind word |
+| head row | the status icon, in ink, left of the kind word; as the row narrows, the kind word drops whole first, then the status, and only then is the name cut (with mndmap) |
 | deck | node and box `colour: 1..8` (or `hue`, never both) and `status`; and the deck's `legend: [{ name, colour \| hue \| status }]`, only rows used, status rows after the colours; a family colour (the theme's) is not carried, so drawn plain and not keyed |

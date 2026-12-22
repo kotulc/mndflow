@@ -67,11 +67,20 @@
   gap: var(--hd-gap);
   min-width: 0;
 }
-.mnd-head > .mnd-card-head { gap: calc(6px * var(--hd-k)); }
-.mnd-head .mnd-card-title { font-size: var(--hd-name); line-height: 1.25; }
+/* **What drops as the row narrows** (with mndmap): one line, its items wrapping from the end
+   onto a line clipped away — the kind word whole first, then the status; the name, as wide as it
+   reads, is cut only once it stands alone. */
+.mnd-head > .mnd-card-head {
+  flex-wrap: wrap;
+  max-height: var(--hd-line);
+  overflow: hidden;
+  gap: 0 calc(6px * var(--hd-k));
+}
+.mnd-head .mnd-card-title { flex: 1 1 auto; font-size: var(--hd-name); line-height: 1.25; }
 .mnd-head .mnd-card-title > * { display: block; overflow: hidden; text-overflow: ellipsis; }
 .mnd-head .mnd-card-meta {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: calc(5px * var(--hd-k));
   font-size: calc(11px * var(--hd-k));
@@ -145,7 +154,10 @@
 
 /* **Keep names visible** (2026-11-20): where the facts line says nothing, the name takes both
    lines of the header, so the card keeps its shape and a step's name reads whole. */
-.mnd-head:has(> .mnd-card-facts:empty) > .mnd-card-head { align-items: flex-start; }
+.mnd-head:has(> .mnd-card-facts:empty) > .mnd-card-head {
+  align-items: flex-start;
+  max-height: var(--hd-h);
+}
 .mnd-head:has(> .mnd-card-facts:empty) .mnd-card-title > * {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -308,7 +320,8 @@
 /* The `text` face: its name alone — no border, ground, icon or marks. A label draws so. */
 .card-face[data-face="text"] { border-color: transparent; background: none; }
 .card-face[data-face="text"] { padding: 0; }
-.card-face[data-face="text"] :is(.mnd-marks, .mnd-card-facts, .mnd-card-meta, .mnd-card-icon) { display: none; }
+.card-face[data-face="text"] :is(.mnd-marks, .mnd-card-facts, .mnd-card-meta, .mnd-card-status,
+                                 .mnd-card-icon) { display: none; }
 /* Its one line, sized to fit it: never wrapped. */
 .card-face[data-face="text"] .card-name { white-space: nowrap; }
 
@@ -480,4 +493,9 @@
 }
 
 /* Where a card stands: its status's icon in ink, never its colour, which says what it is about. */
-.mnd-head .mnd-card-status { display: inline-flex; flex: none; color: var(--mnd-ink); }
+.mnd-head .mnd-card-status {
+  display: inline-flex;
+  flex: none;
+  align-self: center;
+  color: var(--mnd-ink);
+}

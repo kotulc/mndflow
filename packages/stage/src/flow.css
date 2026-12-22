@@ -107,7 +107,8 @@
 /* A header line is one unit across, so its card is its name alone, small, centred. */
 .mnd-card.header { padding: 0 4px; font-size: 11px; justify-content: center; }
 .mnd-card.header > .mnd-head { --name-size: 11px; }
-.mnd-card.header :is(.mnd-card-facts, .mnd-card-meta, .mnd-card-icon), .mnd-card.header > .mnd-marks {
+.mnd-card.header :is(.mnd-card-facts, .mnd-card-meta, .mnd-card-status, .mnd-card-icon),
+.mnd-card.header > .mnd-marks {
   display: none;
 }
 /* The left column heads rows, and reads upright. */
