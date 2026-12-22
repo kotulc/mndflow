@@ -32,7 +32,8 @@ export type Legend = { colours: Row[]; kinds: Row[]; tags: Row[]; marks: Row[] }
  *  is about. */
 function unmapped(look: Look): Look {
   const { hue: _h, colour: _c, legend: _l, ...rest } = look;
-  return look.legend ? rest : look;
+  if (!look.legend) return look;
+  return look.legend.kind ? { ...rest, ...(look.hue !== undefined ? { hue: look.hue } : {}) } : rest;
 }
 
 /** Cards drawn the same way fold together, so one kind restyled by hand counts its variants
@@ -102,7 +103,7 @@ export function legend_of(scene: Scene): Legend {
   }
 
   const by_word = (a: Row, z: Row) => a.word.localeCompare(z.word);
-  return { colours: [...colours.values()].sort((a, z) => a.at! - z.at!),
+  return { colours: [...colours.values()].sort((a, z) => a.at! - z.at! || by_word(a, z)),
            kinds: one_per_word(kinds.values()).sort(by_word),
            tags: [...tags.values()].sort(by_word), marks: [...marks.values()].sort(by_word) };
 }

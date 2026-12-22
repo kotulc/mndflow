@@ -61,9 +61,10 @@ export type Look = {
   /** The identity (1..8) its colormap gave it, which `hue` paints; a deck writes this, so the
    *  player follows its theme. */
   colour?: number;
-  /** Its colormap row, for the legend: its name and its rule's place in the colormap; absent
-   *  where no rule coloured it. */
-  legend?: { name: string; at: number };
+  /** Its colormap row, for the legend: its name and its rule's place in the colormap; `kind`
+   *  where no rule matched and its kind's colour shows, keyed by the kind's word after the rules;
+   *  absent where nothing coloured it. */
+  legend?: { name: string; at: number; kind?: true };
 };
 
 /** What a card is when its definition says nothing. */

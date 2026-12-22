@@ -25,15 +25,16 @@ function kind_path(graph: Graph, type: Id): string {
 }
 
 /** **A look coloured by its layer's colormap**: the first rule the card matches gives its hue,
- *  its identity and its legend row; else the colormap's fallback — the look its kind gives, or
- *  none. `kind`, the default, leaves every look as it is. */
+ *  its identity and its legend row; else the colormap's fallback — the look its kind gives, keyed
+ *  by its kind's word after the rules, so no colour shows unnamed — or none. `kind`, the default,
+ *  leaves every look as it is: each card says its kind. */
 export function mapped(graph: Graph, id: Id, look: Look): Look {
   const at = layer_of(graph, id);
   const map = at ? colormap_of(graph, at) : "kind";
   if (map === "kind") return look;
   if (map === "none") return uncoloured(look);
   const hit = resolve(map, subject_of(graph, id));
-  if (!hit) return map.fallback === "none" ? uncoloured(look) : look;
+  if (!hit) return map.fallback === "none" ? uncoloured(look) : keyed(look, map.rules.length);
   return { ...look, hue: hue_of(hit.paint),
            ...("colour" in hit.paint ? { colour: hit.paint.colour } : {}),
            legend: { name: hit.rule.name ?? hit.rule.match, at: map.rules.indexOf(hit.rule) } };
@@ -48,6 +49,12 @@ export function tag_hue(graph: Graph, id: Id, tag: Id): number | undefined {
   if (typeof map === "string" || map.by !== "tag") return undefined;
   const hit = resolve(map, { tags: [tag_path(graph, tag)] });
   return hit ? hue_of(hit.paint) : undefined;
+}
+
+/** A kind's look keyed by its word, where it shows a colour: a hue, or a family not in ink. */
+function keyed(look: Look, at: number): Look {
+  const coloured = look.hue !== undefined || !["neutral", "muted"].includes(look.family);
+  return look.kind && coloured ? { ...look, legend: { name: look.kind, at, kind: true } } : look;
 }
 
 /** A look in ink alone: the neutral family, no hue. */

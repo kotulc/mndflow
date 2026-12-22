@@ -36,7 +36,7 @@ Kept on the package's root block in `package.json`, beside the library:
 | `colour` | `1..8`, the suite's identity colours (`--mnd-id-N`), following the theme |
 | `hue` | `0..360`, an exact hue; exactly one of `colour` and `hue` |
 | `name` (rule) | the legend row; defaults to `match` |
-| `fallback` | `kind` (the card keeps its kind's colour) or `none` (neutral) |
+| `fallback` | `kind` (the card keeps its kind's colour, keyed by its kind's word after the rules) or `none` (neutral) |
 
 ## Paths
 
@@ -61,7 +61,7 @@ Paths are normalised alike everywhere (`tag`): NFKC, lower case, each segment's 
 
 | Surface | Shows |
 |---|---|
-| card | its edge and tint in the rule's colour |
+| card | its edge and tint in the rule's colour; a block holding a diagram too, over its diagram kind's |
 | tag pill | tinted by the rule its tag matches, when the layer colours by tag |
-| legend | a row per rule the view uses, in rule order; always shown on the stage |
-| deck | node and box `colour: 1..8` (or `hue`, never both) and the deck's `legend: [{ name, colour \| hue }]`, only rows used |
+| legend | a row per rule the view uses, in rule order, then a row per kind colour a fallback shows: every colour shown is named; always shown on the stage, one row in the canvas's foot band |
+| deck | node and box `colour: 1..8` (or `hue`, never both) and the deck's `legend: [{ name, colour \| hue }]`, only rows used; a family colour (the theme's) is not carried, so drawn plain and not keyed |

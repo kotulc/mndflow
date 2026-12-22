@@ -263,6 +263,8 @@ function rows_of(graph: Graph, scene: Scene): Ranked[] {
   for (const n of scene.nodes) {
     const look = graph.blocks[n.id] ? look_of(graph, n.id) : n.data.look;
     if (!look?.legend || out.has(look.legend.name)) continue;
+    /** A family's colour is the theme's, which a deck does not carry: drawn plain, unkeyed. */
+    if (look.colour === undefined && look.hue === undefined) continue;
     out.set(look.legend.name, { name: look.legend.name, at: look.legend.at,
                                 ...(look.colour !== undefined ? { colour: look.colour }
                                   : { hue: look.hue! }) });
@@ -286,7 +288,8 @@ export async function deck_of(graph: Graph, model: Id, name?: string): Promise<D
     for (const row of made.rows) if (!rows.has(row.name)) rows.set(row.name, row);
   }
   /** The legend: only rows some slide uses, in their colormap's order. */
-  const legend = [...rows.values()].sort((a, z) => a.at - z.at).map(({ at: _, ...row }) => row);
+  const legend = [...rows.values()]
+    .sort((a, z) => a.at - z.at || a.name.localeCompare(z.name)).map(({ at: _, ...row }) => row);
   return { title: p.name, ...(p.pace !== undefined ? { pace: p.pace } : {}),
            ...(legend.length ? { legend } : {}), slides };
 }
