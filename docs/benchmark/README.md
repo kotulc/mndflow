@@ -30,3 +30,17 @@ The Checkout model is left out: a model draws as a treemap, without lines, so th
 | 6 | **Where mermaid is worse**: its unconnected subgraphs (Data, How it runs) float top-left, out of the file's order, and it has no ports or sides. Ours keeps region order and the externals at the sides. Step 3 must keep both | Shop |
 
 Findings 1–3 are what steps 2–4 address. Finding 4 is a bug on its own; it may be the router dropping labels it has no room for.
+
+## After step 2 (2026-12-21)
+
+Swept over 16 generated flow-type diagrams: the example's two, a 15-step branching flow, and 13 of the code sample's call chains (6–64 steps), each written to mermaid from the graph. The benchmark composites redone are in after/.
+
+| # | Finding | Status |
+|---|---|---|
+| 1 | direction flips with the window | fixed: one layout in every window |
+| 2 | ranks don't follow the flow | fixed where the file lists a loop out of order (inputs first, list order breaks ties); Payment retry's outcomes still sit on different ranks: step 3 |
+| 3 | lines merge and cross | open: steps 3–4 |
+| 4 | labels go missing | fixed: ELK makes rank room for each name; an upright leg is measured by the name's height |
+| 5 | small in the wrong window | worse for tall flows on a wide window; the accepted cost of a fixed direction. `direction: across` is the answer per package or diagram |
+| 7 | **a long chain is a thin strip**, in mermaid too: every code-sample flow is a plain call chain | fixed past mermaid: a plain chain past 12 steps folds into equal columns, by count, never by the canvas |
+| 8 | **a 60-step chain is a list, not a flow** | open, for the translator: a call chain that long says little as a picture; sub flows or a table read better |

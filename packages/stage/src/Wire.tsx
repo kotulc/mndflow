@@ -164,7 +164,7 @@ export function Wire(props: EdgeProps<LineEdge>) {
   const box = placed && on_run(run, placed.at) ? placed
     : name_box(run, middle.length + times.length, fan, data?.level, cards);
   const beside = BESIDE[box.side](box);
-  const shows = line_shows(length_of(run), box.w);
+  const shows = line_shows(length_of(run), box);
   const loud = hot || !!selected;
   const named = shows.name || loud || naming.id === id;
   const ends = shows.ends || loud;

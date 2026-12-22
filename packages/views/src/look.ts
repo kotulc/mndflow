@@ -1,8 +1,9 @@
 /** How a usage of a definition draws. */
 
-import { ALIGNS, ARROWS, BORDERS, config_of, CONTRASTS, DEFAULTS, def_at, icon_named,
+import { alias_of, ALIGNS, ARROWS, BORDERS, config_of, CONTRASTS, DEFAULTS, def_at, icon_named,
          domain_of, FACE_PARTS, FAMILIES, FONTS, HEIGHTS, is_notation, is_box,
-         is_container, is_grid, isa, is_interface, is_tie, kind_word, LARGE_FACES, notation_of,
+         is_container, is_grid, isa, is_interface, is_tie, kind_word, label_of, LARGE_FACES,
+         notation_of,
          PARTS,
          attributes_of, behaviours_of, resolved, setting_of, SHAPES, SHOWN, WEIGHTS, WIDTHS,
          type Definition, type Graph,
@@ -279,6 +280,13 @@ export function wire_of(graph: Graph, id: Id): Wire {
     ...word("from_arrow", line["from_arrow"], ARROWS),
     ...word("to_arrow", line["to_arrow"], ARROWS),
   };
+}
+
+/** **A line's words as drawn**: its name and its handle, each where its look shows it. */
+export function words_of(graph: Graph, id: Id): string {
+  const wire = wire_of(graph, id);
+  return [wire.name ? label_of(graph, id) : "", wire.alias ? alias_of(graph, id, true) : ""]
+    .filter(Boolean).join(" ");
 }
 
 /** One word from a closed set, absent where nobody said. */

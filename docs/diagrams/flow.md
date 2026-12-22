@@ -27,7 +27,7 @@
 | | |
 |---|---|
 | **base** | `flow`, extending `block`, *is behaviour*: view `internal`, layered along the axis |
-| **file** | the flow's own file, a part of its owner (`ingest/translate page.yaml`): its `ports`, its steps in order (list order is step order), its lines with the data they carry. What is across is never written here (context.md, agreed 2) |
+| **file** | the flow's own file, a part of its owner (`ingest/translate page.yaml`): its `ports`, its steps in order (list order is step order), its lines with the data they carry, and `direction: down \| across` where it runs other than its package. What is across is never written here (context.md, agreed 2) |
 | **tool** | `mnd draw flow <selection.json> <out>` (docs/tools/flow.md) |
 
 ```yaml
@@ -52,9 +52,9 @@ relations:
 
 ## Layout
 
-**Context's frame and zones, with the steps as its inside.** The axis runs along the canvas's long side; side traffic is perpendicular to it, at the step it belongs to.
+**Context's frame and zones, with the steps as its inside.** The axis runs the flow's `direction`: `down` unless the flow's file or its package says `across`, never from the canvas's shape (2026-12-14), so a window or the tray never moves it. Side traffic is perpendicular to the axis, at the step it belongs to.
 
-| Zone | Holds | Landscape | Portrait |
+| Zone | Holds | `across` | `down` |
 |---|---|---|---|
 | **start** | the main input, and the caller or trigger | left | above |
 | **read on the way** | what a later step reads | above that step | left of it |
@@ -65,13 +65,23 @@ relations:
 |---|---|
 | **separate chains** | `draw` warns: one story reads best; keep one chain, or join them where the story does (2026-11-21) |
 | **a call tree** | where the main way passes fewer than half the steps, the flow branches more than it runs: it is ranked as a hierarchy, inputs first along the axis, not laned (2026-11-21) |
-| **steps** | one row along the axis; **where one row would leave the drawing far from the canvas's shape, it wraps** (the user, 2026-11-21: every diagram respects the canvas's aspect): cut between steps into rows (columns where the axis runs down), each read the same way, as many as bring it nearest the shape; past a default length (7) whoever draws it cuts sub flows, each a step marked ↳ entered by *into*, only where both sides keep the floor (README *Sub diagrams*) |
+| **steps** | one row along the axis. **A plain chain past 12 steps folds** (2026-12-21: a 30-step call chain read as a thin strip): cut between steps into equal columns (rows where the axis runs across), each read the same way, the count from the steps alone, so every window draws it the same. A flow with anything beside its way (a lane, a branch) never folds, as mermaid draws it. Past a default length (7) whoever draws it may still cut sub flows, each a step marked ↳ entered by *into*, only where both sides keep the floor (README *Sub diagrams*) |
 | **reads and writes of one step** | one port per target on the wall nearest the step; the cards across sit in step order, so lines run straight and never cross |
 | **targets of one port** | one card, its targets as name rows |
 | **a step done once per item** | a short line back to itself, named by what it repeats over (`↻ each page`) |
 | **a step done only sometimes** | its guard in brackets on the line into it (`[versioning.history]`) |
 | **ways that part** | the `decision` mark (base's diamond); see *Branching* |
 | **gaps** | context's fixed lane, between steps too, sized for the data label |
+
+### Layers
+
+**Ranks as mermaid's (dagre's) layers.** Each step sits in one layer across the axis; the layers follow the flow, so a step never ranks before what leads to it.
+
+| Case | How it is ranked |
+|---|---|
+| **order** | inputs first, outputs last; list order breaks ties only, so a loop listed out of order still ranks along the flow (2026-12-21) |
+| **a loop** | entered where the flow comes in: its line back is the one reversed, never the way in |
+| **a line's name** | its layer gap makes room for it, so a name is always drawn (2026-12-21) |
 
 ### Branching and hierarchy
 
@@ -91,8 +101,8 @@ relations:
 | # | Decision |
 |---|---|
 | 1 | a flow is its own block, its ports its signature, drawn as context's frame: a context whose inside is ordered steps |
-| 2 | side traffic crosses the axis at its step: reads above, writes and calls below (landscape) |
-| 3 | long chains cut into sub flows past a default length; wrapping reversed 2026-11-21: a row far from the canvas's shape wraps into rows |
+| 2 | side traffic crosses the axis at its step: reads above, writes and calls below (`across`) |
+| 3 | long chains cut into sub flows past a default length; wrapping reversed 2026-11-21; 2026-12-21: only a plain chain folds, by its step count, never by the canvas |
 | 4 | ways that part: the `decision` diamond |
 | 5 | a guard is its condition in brackets on the line (`[versioning.history]`), never a shape close to the diamond |
 | 6 | a loop is a line back, named by its condition; a mark alone is too easy to miss (2026-11-13, reversing a repeat mark on the step) |

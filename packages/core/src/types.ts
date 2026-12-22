@@ -25,6 +25,13 @@ export type Placing = "auto" | "layered" | "treemap";
 /** The arrangements a diagram kind may say. */
 export const PLACINGS: readonly Placing[] = ["layered", "treemap"];
 
+/** **Which way a flow-type diagram runs** (the user, 2026-12-14; docs/layout-plan.md): down the
+ *  page or across it, said by the diagram, else its package's root, else `down`; never from the
+ *  canvas's shape. */
+export const DIRECTIONS = ["down", "across"] as const;
+
+export type Direction = (typeof DIRECTIONS)[number];
+
 /** Which way a line points: a setting, `line.dir`, said by its definition and overridable on the
  *  line, like any other. */
 export const DIRS = ["none", "forward", "back", "both"] as const;
@@ -214,6 +221,9 @@ export type Block = {
   of?: Id;
   /** A dataflow: the definition whose data it traces (2026-11-15). */
   datum?: Id;
+  /** A flow-type diagram's direction; on a package's root, every such diagram's in it
+   *  (`direction_of`). */
+  direction?: Direction;
   /** A sequence's fragments: repeats and alternatives across its rows. */
   fragments?: Fragment[];
   /** A model's boxes open where its overview starts; unsaid, its primary parts. */

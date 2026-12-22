@@ -28,7 +28,7 @@ import { all_constraints, all_interfaces, all_tags, all_types, is_form,
 import { component_hits, def_hits, def_ref, fits_domain, is_path, package_named, path_to, STEP,
          steps_of } from "./refs";
 import { presentations_of } from "./present";
-import { children, is_reference, ports_on, subtree } from "./tree";
+import { children, is_direction, is_reference, ports_on, subtree } from "./tree";
 import type { Leaf } from "./ports";
 import { BASE_PACKAGE, FORMS, type AboutGroup, type Library, type Attribute, type Block, type Components, type Constraint, type Flow,
          type Form, type Graph,
@@ -556,6 +556,7 @@ function lay(graph: Graph, r: Read, parent: Id, order: number): void {
       ...(e.name ? { name: e.name } : {}), ...(e.body !== undefined ? { body: e.body } : {}),
       ...(e.description ? { description: e.description } : {}),
       ...(e.source ? { source: e.source } : {}),
+      ...(is_direction(e.direction) ? { direction: e.direction } : {}),
       ...(e.def ? { def: {} } : {}),
       ...(e.settings ? { settings: e.settings as Block["settings"] } : {}),
       ...(e.values.length ? { values: e.values } : {}),
@@ -672,6 +673,11 @@ function resolve_block(ctx: Ctx, id: Id, e: Entry): Id | undefined {
   if (e.traits) b.traits = [...e.traits];
   /** A sequence's fragments are plain data, as written. */
   if (e.fragments?.length) b.fragments = e.fragments;
+  /** A flow's direction is down or across; anything else is said, and dropped. */
+  if (e.direction !== undefined && !is_direction(e.direction)) {
+    ctx.notes.push(`${ctx.file.path}: ${e.name || id} runs ${e.direction}; `
+                   + "a direction is down or across");
+  }
   /** A dataflow's datum is a definition. */
   if (e.datum) {
     const datum = def_ref(graph, spelled(ctx.aliases, e.datum), scope(ctx));
@@ -1036,6 +1042,8 @@ function defined(graph: Graph, slug: Id, text: string | undefined, files: readon
       if (b.overrides) graph.blocks[slug]!.overrides = overrides_of(graph, b.overrides, unnamed);
       if (b.shown) graph.blocks[slug]!.shown = b.shown.map(pkg_of);
       if (b.package_order) graph.blocks[slug]!.package_order = b.package_order.map(pkg_of);
+      /** **A package's flows run its way** unless a flow says otherwise (`direction_of`). */
+      if (is_direction(b.direction)) graph.blocks[slug]!.direction = b.direction;
       continue;
     }
     forget(graph);

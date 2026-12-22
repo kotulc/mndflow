@@ -34,7 +34,7 @@ Mermaid's renderer draws a static SVG, so taking it would lose React Flow's node
 | # | Work | Done when |
 |---|---|---|
 | 1 | **Benchmark** (done 2026-12-16, docs/benchmark): the example's flow-type diagrams written once as mermaid; renders saved beside ours | the user has a side-by-side to judge each later step against |
-| 2 | **Fixed direction:** read `direction` from the diagram, else its package, else `down`; drop the both-ways trial and `SHAPE.aspect` for flow-type diagrams | a resize or the tray opening never changes a flow's layout |
+| 2 | **Fixed direction** (done 2026-12-21): read `direction` from the diagram, else its package, else `down`; drop the both-ways trial and `SHAPE.aspect` for flow-type diagrams. Landed with it: line names get rank room (finding 4), flows rank inputs first (finding 2, in part), and only a plain chain past 12 steps folds, by count | a resize or the tray opening never changes a flow's layout |
 | 3 | **One run:** one ELK layered run over the whole diagram (`elk.hierarchyHandling: INCLUDE_CHILDREN`), regions as ELK subgraphs instead of forced bands, asides inside the run | containers no longer laid out piece by piece; fewer crossings on the shop's diagrams |
 | 4 | **ELK's own routes:** take ELK's orthogonal edge sections and ports as the drawn lines; libavoid and `route.ts` only for views ELK doesn't lay out | lines follow the ranks; no line crosses a card |
 | 5 | **Same input, same picture:** no heuristic depends on canvas size; nothing is snapped after layout | the same file always draws the same layout |

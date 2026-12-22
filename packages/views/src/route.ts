@@ -221,6 +221,9 @@ export function middle_of(run: readonly Point[], fan?: Fan): Point & { level: bo
  *  layout's size, in pixels. */
 export const NAMED = { lift: 8, aside: 6, glyph: 6.2, pad: 5, line: 16 };
 
+/** How wide a line's name `chars` long is laid. */
+export const name_w = (chars: number) => chars * NAMED.glyph + NAMED.pad * 2;
+
 /** Which side of its leg a name sits on, and the point on the leg it is set from. */
 export type NameBox = { x: number; y: number; w: number; h: number;
                         side: "above" | "below" | "right" | "left"; at: Point };
@@ -234,7 +237,7 @@ export function name_box(run: readonly Point[], chars: number, fan?: Fan, level 
                          cards: readonly { x: number; y: number; w: number; h: number }[] = [],
                          others: readonly (readonly Point[])[] = []): NameBox {
   const own = fan ? past(fan.end === "to" ? [...run].reverse() : run, fan.by) : run;
-  const [w, h] = [chars * NAMED.glyph + NAMED.pad * 2, NAMED.line];
+  const [w, h] = [name_w(chars), NAMED.line];
   /** **A name sits by a leg its line has alone** (2026-11-21: a trunk several lines share
    *  names none of them), the longest first. */
   const shared = (p: Point, q: Point) => {

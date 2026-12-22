@@ -40,7 +40,7 @@ export function lines_drawn(scene: Scene, routes: ReadonlyMap<Id, readonly Point
     const others = laid.filter((x) => x.e !== e).map((x) => x.run);
     const box = chars ? name_box(run, chars, fan, e.data?.level, taken, others) : undefined;
     /** Shown as the stage shows it, from the laid run; a shown name is kept clear of after. */
-    const shown = box && line_shows(length_of(run), box.w).name;
+    const shown = box && line_shows(length_of(run), box).name;
     if (shown) taken.push(box);
     out.push({ id: e.id, from: e.source, to: e.target, label, run, hops: hops_of(run, others),
                ...(shown ? { name: box } : {}) });
