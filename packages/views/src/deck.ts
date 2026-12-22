@@ -12,6 +12,7 @@ import { routes_of } from "./avoid";
 import { layer_map, opened } from "./map";
 import { layer_scene } from "./layer";
 import { laid_line } from "./svg";
+import { CANVAS, SHAPE } from "./size";
 
 /** One node, placed: absolute `at` and size in pixels, and the holder it sits in. Its colour is
  *  an identity (`colour`, 1..8, `--mnd-id-N`) where its colormap gave one, else an exact `hue`:
@@ -273,9 +274,26 @@ function rows_of(graph: Graph, scene: Scene): Ranked[] {
 }
 
 /** **A model's presentation as a deck** (mndflow lays out, mndmap plays): the one named, else its
- *  first, laid out at the canvas the views are set to. A stop leading `into` another tour is a
- *  slide like any other; the host swaps in the deck of the tour it leads into. */
+ *  first, laid out at the deck's own canvas (`DECK`), never the editor's, so a deck is one file
+ *  wherever it is written. A stop leading `into` another tour is a slide like any other; the host
+ *  swaps in the deck of the tour it leads into. */
 export async function deck_of(graph: Graph, model: Id, name?: string): Promise<Deck> {
+  const was = { ...CANVAS, aspect: SHAPE.aspect };
+  Object.assign(CANVAS, { w: DECK.w, h: DECK.h });
+  SHAPE.aspect = DECK.w / DECK.h;
+  try { return await laid_deck(graph, model, name); }
+  finally {
+    Object.assign(CANVAS, { w: was.w, h: was.h });
+    SHAPE.aspect = was.aspect;
+  }
+}
+
+/** **The canvas a deck is laid out at**: the app's default landscape; the player scales it to
+ *  whatever screen plays it. */
+const DECK = { w: 1200, h: 750 };
+
+/** The deck, at whatever canvas is set. */
+async function laid_deck(graph: Graph, model: Id, name?: string): Promise<Deck> {
   const all = presentations_of(graph, model);
   const p = name ? all.find((x) => x.name === name) : all[0];
   if (!p) throw new Error(name ? `no presentation called "${name}": ${all.map((x) => x.name)
