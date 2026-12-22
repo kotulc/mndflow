@@ -288,10 +288,9 @@ export async function deck_of(graph: Graph, model: Id, name?: string): Promise<D
   return { ...wide, slides: wide.slides.map((s, i) => upright(s, tall.slides[i])) };
 }
 
-/** **The canvases a deck is laid out at**: the app's default landscape, and an upright one the
- *  shape of a phone's stage once the player's bar and caption take theirs. The player scales
- *  either to the screen that plays it. */
-const DECK = { wide: { w: 1200, h: 750 }, tall: { w: 540, h: 780 } };
+/** **The canvases a deck is laid out at**: the app's default landscape, and an upright one about
+ *  a phone's stage, so a phone plays it near 1:1 and its names stay readable whole. */
+const DECK = { wide: { w: 1200, h: 750 }, tall: { w: 360, h: 640 } };
 
 /** Something laid out at a canvas, the views' own canvas put back after. */
 async function at_canvas<T>(at: { w: number; h: number }, lay: () => Promise<T>): Promise<T> {
