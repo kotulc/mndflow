@@ -166,6 +166,9 @@ export function Wire(props: EdgeProps<LineEdge>) {
   const beside = BESIDE[box.side](box);
   const shows = line_shows(length_of(run), box);
   const loud = hot || !!selected;
+  const marked = (id?: string) => (shows.anchors || loud
+    ? { markerStart: head_url(anchor(end.from), id), markerEnd: head_url(anchor(end.to), id) }
+    : {});
   const named = shows.name || loud || naming.id === id;
   const ends = shows.ends || loud;
 
@@ -174,10 +177,7 @@ export function Wire(props: EdgeProps<LineEdge>) {
       <g className={["mnd-wire", loud ? "hot" : "", selected ? "picked" : ""]
            .filter(Boolean).join(" ")} {...attrs} style={tint}
          onMouseEnter={() => set_hot(true)} onMouseLeave={() => set_hot(false)}>
-        <BaseEdge id={id} path={path} style={style}
-                  {...(shows.anchors || loud
-                    ? { markerStart: head_url(anchor(end.from)),
-                        markerEnd: head_url(anchor(end.to)) } : {})} />
+        <BaseEdge id={id} path={path} style={style} {...marked()} />
         {/* A double line is two strokes, not a thicker one. */}
         {look.border_style === "double"
           ? <path className="mnd-wire-core" d={path} /> : null}
@@ -186,7 +186,8 @@ export function Wire(props: EdgeProps<LineEdge>) {
                 d={cross_at(run, way)} />
         ))}
         {/* Lit by the step playing: drawn in over itself. */}
-        {motion && look_now?.now ? <motion.Lit path={path} flow={!!motion.flow} /> : null}
+        {motion && look_now?.now
+          ? <motion.Lit path={path} flow={!!motion.flow} {...marked("mnd-lit")} /> : null}
       </g>
       {(["from", "to"] as const).map((way) => {
         const words = end_words(data, way);

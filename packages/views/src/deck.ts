@@ -167,7 +167,10 @@ export type Build = { mark: string[]; text: string };
 
 /** One stop as a slide: its drawing, its summary the slide's line, a build per step. */
 export type Slide = Omit<Drawing, "lines"> & { title: string; text: string; builds: Build[];
-                                              focus?: string[] };
+                                              focus?: string[];
+                                              /** How it replaces the slide before; unset, the
+                                               *  player's own. */
+                                              transition?: "morph" };
 
 /** A legend row: a colour's name and the colour, or a status's name and the status. */
 export type DeckLegendRow = { name: string; colour?: number; hue?: number; status?: string };
@@ -344,9 +347,14 @@ async function laid_deck(graph: Graph, model: Id, name?: string): Promise<Deck> 
     .join(", ") || "none"}` : "the model has no presentation");
   const slides: Slide[] = [];
   const rows = new Map<string, Ranked>();
+  let drawn: Id | null = null;
   for (const stop of p.stops) {
     const made = await slide_of(graph, model, stop);
-    slides.push(made.slide);
+    /** A slide redrawing the one before morphs: sliding an identical picture past reads as
+     *  nothing happening. */
+    const on = stop.show ?? model;
+    slides.push(on === drawn ? { ...made.slide, transition: "morph" } : made.slide);
+    drawn = on;
     for (const row of made.rows) {
       const key = row.status ? `status|${row.name}` : row.name;
       if (!rows.has(key)) rows.set(key, row);

@@ -138,3 +138,6 @@
 .mnd-head { fill: context-stroke; stroke: none; }
 .mnd-head.open { fill: none; stroke: context-stroke; stroke-width: 1.4; }
 .mnd-head.crow { stroke-width: 0.8; }
+/* A lit line's heads are already in the lit colour: it is drawn over a path with no stroke. */
+[id^="mnd-lit-head-"] .mnd-head { fill: var(--mnd-accent); }
+[id^="mnd-lit-head-"] .mnd-head.open { fill: none; stroke: var(--mnd-accent); }

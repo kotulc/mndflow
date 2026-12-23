@@ -368,6 +368,7 @@ function Canvas(props: FlowViewProps) {
              onAdjust={onAdjust} onGesture={onGesture} />
       {/* The heads every run draws from. */}
       <Heads />
+      <Heads id="mnd-lit" />
       {chrome ? <Background variant={BackgroundVariant.Dots} gap={UNIT} size={1} /> : null}
       {/* The unit, ruled as squares from the layer's origin. */}
       {chrome && lattice ? (

@@ -42,6 +42,12 @@
 /* **Hovered or picked, a line thickens** and says its ends; never a thicker stroke for a count. */
 .mnd-flow .mnd-wire.hot .react-flow__edge-path { stroke-width: 2.5; }
 
+/* A lit line's heads ride a path with no stroke, whose width sizes them: the run's own, so they
+ * cover the head under them. */
+.mnd-flow .mnd-wire .mm-now-head { stroke-width: 1.5; }
+.mnd-flow .mnd-wire.hot .mm-now-head { stroke-width: 2.5; }
+.mnd-flow .mnd-wire[data-border-width] .mm-now-head { stroke-width: var(--card-border-width); }
+
 /* The cross saying an end cannot be reached: the run's own stroke, half a unit in. */
 .mnd-wire-cross { fill: none; stroke: var(--card-line, var(--mnd-dim)); stroke-width: 1.25; }
 .mnd-wire-name.picked { color: var(--mnd-accent); }

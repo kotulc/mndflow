@@ -11,8 +11,9 @@ export type Look = { className: string; now: boolean };
 export type Motion = {
   /** Each node's and line's look, by the id the scene gives it. */
   looks: ReadonlyMap<string, Look>;
-  /** The line drawn in over a lit one; `flow` when a datum travels it. */
-  Lit: ComponentType<{ path: string; flow?: boolean }>;
+  /** The line drawn in over a lit one, its heads filling as it reaches them (`markerStart`,
+   *  `markerEnd`: the line's own markers); `flow` when a datum travels it. */
+  Lit: ComponentType<{ path: string; flow?: boolean; markerStart?: string; markerEnd?: string }>;
   flow?: boolean;
 };
 
