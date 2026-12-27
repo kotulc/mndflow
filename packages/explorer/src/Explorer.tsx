@@ -11,7 +11,7 @@ import { about_of, at_cut, children, domain_of, drop_of, frozen, is_folder, is_i
          owner_def, packages, path,
          shown_name,
          type Act, type Graph, type Id, type Registry, type View } from "@mnd/core";
-import { Icon, Name, NamingContext, Swatch, type IconName, type SwatchAttrs } from "@mnd/theme";
+import { Icon, Name, NamingContext, Rail, Swatch, type IconName, type SwatchAttrs } from "@mnd/theme";
 import { Menu } from "./Menu";
 import type { Chain } from "./chain";
 import { end_of, listed_of, mark_icon, OPENED, opened, parent_of, tree_of,
@@ -64,6 +64,9 @@ export type ExplorerProps = {
     /** The bar's fold: every section at once. */
     fold?: boolean;
   };
+  /** Whether the panel is open; folded, it is a rail at its edge. Without `onShow`, always open. */
+  open?: boolean;
+  onShow?: (open: boolean) => void;
   /** A host's own tools, drawn after the filter and ahead of the bar's own. */
   extra?: ReactNode;
   /** The host's sections and what each holds. */
@@ -164,7 +167,7 @@ function Fold({ icon, tip, onToggle }: { icon: IconName; tip: string; onToggle: 
 
 export function Explorer(props: ExplorerProps) {
   const { graph, view, picked, folded, onAct, onFold, onPick, onOpen, onLeave,
-          menu: offered = true, chain, keys = false, tools: bar = {} } = props;
+          menu: offered = true, chain, keys = false, tools: bar = {}, onShow } = props;
   const show = {
     filter: bar.filter !== false,
     block: bar.block !== false,
@@ -562,6 +565,14 @@ export function Explorer(props: ExplorerProps) {
   const drop = gone && graph.blocks[gone] && !frozen(graph, gone) && gone !== graph.root
     ? () => onAct("delete", { ids: [gone] }) : null;
 
+  if (onShow && props.open === false) {
+    return (
+      <nav className="explorer shut" aria-label="workspace">
+        <Rail at="left" name="explorer" tip="open the explorer" onOpen={() => onShow(true)} />
+      </nav>
+    );
+  }
+
   return (
     /** Everything that is not a row is the workspace, as a drop target. */
     <NamingContext.Provider value={typing}>
@@ -569,6 +580,10 @@ export function Explorer(props: ExplorerProps) {
          style={{ width }}>
       <div className="scroller">
       <div className="bar">
+        {onShow ? (
+          <button className="shut-panel" title="fold the explorer" aria-label="fold the explorer"
+                  aria-expanded onClick={() => onShow(false)}><Icon name="to_left" /></button>
+        ) : null}
         {/* The bar is tools only; the workspace names itself in the tree. */}
         {(props.extra || show.filter || show.block || show.folder || show.remove) ? (
           <span className="tools">

@@ -47,9 +47,16 @@
 .mnd-flow .react-flow__controls-button {
   background: var(--mnd-surface);
   border-bottom: 1px solid var(--mnd-line);
-  fill: var(--mnd-dim);
+  color: var(--mnd-dim);
 }
-.mnd-flow .react-flow__controls-button:hover { background: var(--mnd-raised); fill: var(--mnd-ink); }
+.mnd-flow .react-flow__controls-button svg {
+  max-width: 14px;
+  max-height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.mnd-flow .react-flow__controls-button:hover:not(:disabled) { background: var(--mnd-raised); color: var(--mnd-ink); }
 
 /* ── What a definition picked: the table lives in the theme's `card.css` ── */
 
@@ -531,8 +538,9 @@
 .mnd-box.picked .mnd-box-name { color: var(--mnd-accent); }
 
 /* Where the camera cut from the map to a layer, or back, the new drawing fades in. */
-.mnd-flow.fresh .react-flow__viewport { animation: mnd-fade-in 0.2s ease-out; }
-@keyframes mnd-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.mnd-flow.fresh .react-flow__viewport { animation: mnd-take-over 0.2s ease-out; }
+/* Never from nothing: a frame with no drawing in it reads as a blink. */
+@keyframes mnd-take-over { from { opacity: 0.35; } }
 @media (prefers-reduced-motion: reduce) { .mnd-flow.fresh .react-flow__viewport { animation: none; } }
 
 /* An edit re-lays the layer it touches: what stays slides to its new place, never while dragged.

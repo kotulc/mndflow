@@ -2,7 +2,7 @@
 title: mndflow
 description: Rapid visual modeling for understanding complex systems
 icon: /assets/mark.svg
-icon_mono: true
+icon_mono: accent
 repo_url: https://github.com/kotulc/mndflow
 
 content: ./site/docs

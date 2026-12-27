@@ -408,7 +408,7 @@ export function Stage({ scene, graph, picked, cells, onAct, onAdjust, onPick, on
         onAct("read", { id: on, ...(tile ? { inner: true, ...(area ? { via: area } : {}) } : {}) });
         return;
       }
-      if (!entered) onAct("open", { id: on });
+      if (!entered) onAct("open", { id: on, stay: true });
       onPick([on]);
       return;
     }

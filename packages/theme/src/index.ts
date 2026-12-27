@@ -11,5 +11,5 @@ export { Swatch, type SwatchAttrs } from "./swatch";
 export { Holds, UsedIn, type UsedPlace } from "./uses";
 export { BoxFace, ChipFace, type ChipCell, type ChipData, type ChipFaceProps,
          type ChipTile } from "./chip";
-export { WorkspaceHeader, TrayFrame, useZone,
+export { WorkspaceHeader, TrayFrame, Rail, useZone,
          type WorkspaceHeaderProps, type TrayFrameProps, type Zone } from "./shell";

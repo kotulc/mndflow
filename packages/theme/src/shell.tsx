@@ -5,8 +5,9 @@ import { useState, type CSSProperties, type MouseEvent, type ReactNode,
 import { Icon } from "./icons";
 
 export type WorkspaceHeaderProps = {
-  /** Product name — rendered as the header title when a string. */
-  brand: ReactNode;
+  /** Product name — rendered as the header title when a string. None where the page round it
+   *  already says it. */
+  brand?: ReactNode;
   /** Session / source folder label beside the brand. */
   where?: ReactNode;
   /** Header tools (undo, export, theme, …). */
@@ -27,10 +28,27 @@ export function WorkspaceHeader({ brand, where, children }: WorkspaceHeaderProps
   );
 }
 
+/** **A side panel folded**: a rail at the edge it is docked to, its chevron pointing the way it
+ *  opens and its name down it. The whole rail opens it. */
+export function Rail({ at, name, tip, onOpen }: {
+  at: "left" | "right"; name: string; tip: string; onOpen: () => void;
+}) {
+  return (
+    <button type="button" className="rail" title={tip} aria-label={tip} aria-expanded={false}
+            onClick={onOpen}>
+      <span className="rail-chevron"><Icon name={at === "left" ? "to_right" : "to_left"} /></span>
+      <span className="rail-name">{name}</span>
+    </button>
+  );
+}
+
 /** The tab names are the host's own, so it hands them back exactly as typed. */
 export type TrayFrameProps<T extends string = string> = {
   open: boolean;
   onOpen: (open: boolean) => void;
+  /** **Which edge it is docked to**, which it folds to: the foot, a bar under the canvas, else the
+   *  right side, a rail down the canvas's right. */
+  dock?: "foot" | "side";
   /** Full-height body; omitted when the host has no expand control. */
   big?: boolean;
   onBig?: (big: boolean) => void;
@@ -62,9 +80,16 @@ export type TrayFrameProps<T extends string = string> = {
 
 /** Collapsible tray shell: bar, tabs, and a body slot — no graph types. */
 export function TrayFrame<T extends string>({
-  open, onOpen, big = false, onBig, word, name, note, kind, role, tint, facts, tabs, off = [], tab, onTab,
+  open, onOpen, dock = "foot", big = false, onBig, word, name, note, kind, role, tint, facts, tabs, off = [], tab, onTab,
   tools, tabTools, children, foot,
 }: TrayFrameProps<T>) {
+  if (dock === "side" && !open) {
+    return (
+      <section className="tray shut side" aria-label="Context">
+        <Rail at="right" name={name ?? word} tip="open the tray" onOpen={() => onOpen(true)} />
+      </section>
+    );
+  }
   const on_bar = (e: MouseEvent) => {
     if ((e.target as HTMLElement).closest("button")) return;
     onOpen(!open);
@@ -75,7 +100,10 @@ export function TrayFrame<T extends string>({
                .filter(Boolean).join(" ")} aria-label="Context">
       <div className="tray-bar" onClick={on_bar}
            title={open ? "shut the tray" : "open the tray"}>
-        <span className="tray-chevron"><Icon name={open ? "less" : "more"} /></span>
+        <button type="button" className="tray-chevron" aria-expanded={open}
+                aria-label={open ? "shut the tray" : "open the tray"} onClick={() => onOpen(!open)}>
+          <Icon name={dock === "side" ? "to_right" : open ? "more" : "less"} />
+        </button>
         <span className="tray-context" {...(tint?.["data-family"]
                 ? { "data-family": tint["data-family"] } : {})}
               style={(tint?.style ?? {}) as CSSProperties}>

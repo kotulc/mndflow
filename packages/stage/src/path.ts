@@ -7,6 +7,7 @@
 import { useEffect, useMemo, useState, type RefObject } from "react";
 import { reached, type Graph, type Id } from "@mnd/core";
 import { picked_trace, type Scene } from "@mnd/views";
+import { on_pointed } from "./pointed";
 
 /** What lights: cards and lines, or null where nothing joins. */
 export type Lit = { blocks: readonly Id[]; lines: readonly Id[] } | null;
@@ -65,11 +66,11 @@ function useOver(host: RefObject<HTMLElement>): Id | null {
       clearTimeout(wait);
       set_on(null);
     };
-    el.addEventListener("pointerover", over);
+    const unpoint = on_pointed(el, over);
     el.addEventListener("pointerout", out);
     return () => {
       clearTimeout(wait);
-      el.removeEventListener("pointerover", over);
+      unpoint();
       el.removeEventListener("pointerout", out);
     };
   }, [host]);

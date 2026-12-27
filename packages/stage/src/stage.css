@@ -45,7 +45,15 @@
 .stage > .legend.bottom { bottom: 8px; }
 
 /* The colours alone: one row in the foot band, right of the zoom controls, wrapping upward. */
-.stage > .legend.row { bottom: 8px; max-width: calc(100% - 66px); }
+.stage > .legend.row {
+  bottom: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 12px;
+  max-width: calc(100% - 66px);
+}
+.stage > .legend.row hr { align-self: stretch; margin: 2px 0; border: 0; border-left: 1px solid var(--mnd-line); }
 .stage > .legend.row ul { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 10px; }
 
 .stage > .legend ul { margin: 0; padding: 0; list-style: none; }

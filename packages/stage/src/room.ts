@@ -4,8 +4,8 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useReactFlow, useStore } from "@xyflow/react";
-import { box_of, extent, FRAME, type Frame, type Scene } from "@mnd/views";
-import { BAND, FIT, FLIGHT, MIN_ZOOM, scroll_zoom, still } from "./arrays";
+import { box_of, extent, FRAME, type Scene } from "@mnd/views";
+import { BAND, FLIGHT, MIN_ZOOM, scroll_zoom, still } from "./arrays";
 
 /** A box in drawing units, and the scale the world drew it at, so 100% is its own size. */
 export type Rect = { x: number; y: number; w: number; h: number; scale?: number };
@@ -42,9 +42,10 @@ export function useRoom(scene: Scene) {
   return { frame: scene.frame ?? null, seen };
 }
 
-/** The whole drawing: the frame and anything drawn beyond it (a dataflow's datum band), else an
+/** The whole drawing: a map's root box, whichever of its boxes is in focus; the frame and anything drawn beyond it (a dataflow's datum band), else an
  *  opened grid's own node, else all that is drawn. */
 function whole_of(scene: Scene): Rect {
+  if (scene.areas?.[0]) return scene.areas[0];
   if (scene.frame) {
     const all = [scene.frame, ...scene.nodes.filter((n) => n.id !== FRAME).map(box_of)];
     const [x, y] = [Math.min(...all.map((b) => b.x)), Math.min(...all.map((b) => b.y))];
@@ -191,6 +192,9 @@ export function useCamera(scene: Scene, shot: Shot, seen: Seen,
   /** The flight's timer: a new flight, or leaving, cancels the last. */
   const landing = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(landing.current), []);
+  /** Whether the flight under way is into a chip, which the wheel never breaks off: the view
+   *  entered takes over where it lands. */
+  const entering = useRef(false);
   const told = useRef(onLand);
   told.current = onLand;
 
@@ -224,10 +228,12 @@ export function useCamera(scene: Scene, shot: Shot, seen: Seen,
       ? FLIGHT : 0;
     clearTimeout(landing.current);
     going.current = fly ? to : null;
+    entering.current = !!fly && !!shot.into;
     if (start) void flow.setViewport(start);
     void flow.setViewport(to, { duration: fly });
     landing.current = setTimeout(() => {
       going.current = null;
+      entering.current = false;
       told.current?.(shot);
     }, fly);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -247,13 +253,19 @@ export function useCamera(scene: Scene, shot: Shot, seen: Seen,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [realm]);
 
-  return { cut, fresh };
-}
+  /** **The person takes the camera**, from any flight but one into a chip: whether they may. */
+  const take = useCallback(() => {
+    if (entering.current) return false;
+    going.current = null;
+    return true;
+  }, []);
+  /** The whole drawing, flown to: what the fit button asks. */
+  const show_all = () => {
+    if (!take()) return;
+    void flow.setViewport(landed({ box: null }, scene, seen, null), { duration: still() ? 0 : FLIGHT });
+  };
 
-/** One fit for the controls, the band on every side. */
-export function useFit(frame: Frame | null, seen: { w: number }) {
-  return useMemo(() => (frame && seen.w > BAND * 2
-    ? { padding: (BAND * 2) / (seen.w - BAND * 2), maxZoom: 1 } : FIT), [frame, seen.w]);
+  return { cut, fresh, take, show_all };
 }
 
 /** How long a drawing takes to fade in where the camera cut to it. */

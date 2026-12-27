@@ -31,6 +31,9 @@ const THEMES = [
   { name: "light", icon: "theme_light" },
 ] as const;
 
+/** Whether the window is a phone's, where a panel leaves the drawing no room. */
+const NARROW = () => window.innerWidth < 768;
+
 /** Where this host keeps its definition packages. */
 const CATALOGUE = "/packages/index.json";
 
@@ -66,7 +69,9 @@ export function App({ storage, boot, opening }: {
   const next_look = THEMES[(THEMES.indexOf(look) + 1) % THEMES.length]!;
   /** The tray — open, its tab, what it holds — and how the drawing looks: chrome the shell
    *  holds and the log never sees, kept where every host keeps it. */
-  const t = useTray(boot?.tray ?? true);
+  const t = useTray(!NARROW() && (boot?.tray ?? true));
+  /** Whether the explorer is open. On a phone both panels start folded: the drawing comes first. */
+  const [exploring, set_exploring] = useState(() => !NARROW());
   const { display, onDisplay } = useDisplay({
     card: { ...UNITS.block }, range: CARD,
     ...(boot?.display?.lattice !== undefined ? { lattice: boot.display.lattice } : {}),
@@ -376,15 +381,21 @@ export function App({ storage, boot, opening }: {
       if (s.graph().blocks[id]) act("open", { id, ...(at === undefined ? {} : { at }) });
       return;
     }
-    set_opened((n) => n + 1);
     t.release();
     follow();
     const layer = to.layer!;
+    /** What enters nothing where it is already drawn is only picked, and brought into sight: the
+     *  camera has nowhere to go. */
+    if (entered && layer === view.layer && to.pick) { set_aim(to.pick); return; }
+    set_opened((n) => n + 1);
     const inside = entered && way_of(s.graph(), layer, to.via).some((b) => b.id === entry);
-    /** Flown into from the map, or from a treemap whose entry holds what is read: one read
+    /** **Flown into is what opens**: a block with no view of its own opens the one it is drawn in,
+     *  picked there, so the camera goes to that one's box and never to the block's.
+     *
+     *  Flown into from the map, or from a treemap whose entry holds what is read: one read
      *  outside the entry takes over at once, so the map never shows between. */
     const area = scene.areas && (mapped || inside) && !still()
-      ? area_of(s.graph(), scene, inner ? layer : id) : null;
+      ? area_of(s.graph(), scene, inner || to.pick ? layer : id) : null;
     if (area && area.depth > 0) { set_entering({ area, layer, inside }); return; }
     if (!inside) flushSync(() => set_entry(layer));
   };
@@ -489,7 +500,7 @@ export function App({ storage, boot, opening }: {
     s.go(name, args ?? {});
     /** Opening what holds the layer open is going up out of it. */
     const now = s.view().layer;
-    if (name === "open") went_up(was && was !== now && (!now || path(s.graph(), was)
+    if (name === "open" && !args?.["stay"]) went_up(was && was !== now && (!now || path(s.graph(), was)
       .some((b) => b.id === now)) ? was : null);
     /** Opening, leaving and revealing are navigation's: the sections follow where it went, and
      *  the canvas pans to what it revealed inside a layer. */
@@ -673,19 +684,27 @@ export function App({ storage, boot, opening }: {
     },
   } : null;
 
+  /** Whether there is a step to undo, and one to redo: a checkpoint is never undone. */
+  const last_step = [...s.log()].reverse().find((x) => x.status === "applied");
+  const undoes = !!last_step && !last_step.mutations.some((m) => m.op === "checkpoint");
+  const redoes = s.log().some((x) => x.status === "reverted");
+
   return (
-    <div className={playing ? (playing.paused ? "app presenting paused" : "app presenting") : "app"}
+    <div className={["app", hosted ? "hosted" : "", playing ? "presenting" : "",
+                     playing?.paused ? "paused" : ""].filter(Boolean).join(" ")}
          {...zones.bind}>
-      <WorkspaceHeader brand="mndflow"
+      {/* **The page holding the app names it**, so there the bar starts at the workspace. */}
+      <WorkspaceHeader brand={hosted ? null : "mndflow"}
         where={
           <button className="mnd-where" title="This session is kept in the browser. Export a snapshot to keep a copy elsewhere."
                   onClick={() => void s.save()}>
-            {graph.blocks[graph.root]?.name ?? graph.root} · {Object.values(graph.blocks)
-              .filter((b) => !b.def && b.parent).length} blocks · {s.log().length} steps
+            <b>{graph.blocks[graph.root]?.name ?? graph.root}</b>
+            <span>{counted(Object.values(graph.blocks).filter((b) => !b.def && b.parent).length,
+                           "block")} · {counted(s.log().length, "step")}</span>
           </button>
         }>
-          <button className="mnd-tool" title="undo" onClick={() => s.undo()}><Icon name="undo" /></button>
-          <button className="mnd-tool" title="redo" onClick={() => s.redo()}><Icon name="redo" /></button>
+          <button className="mnd-tool" title="undo" disabled={!undoes} onClick={() => s.undo()}><Icon name="undo" /></button>
+          <button className="mnd-tool" title="redo" disabled={!redoes} onClick={() => s.redo()}><Icon name="redo" /></button>
           <button className="mnd-tool" title="export the workspace" onClick={() => void s.save()}>
             <Icon name="export_workspace" />
           </button>
@@ -740,12 +759,15 @@ export function App({ storage, boot, opening }: {
         shown={(pkg) => is_shown(graph, pkg, toggled)}
         onShown={show_pkg}
         models={models}
-        keys={zones.zone === "explorer"}
+        keys={exploring && zones.zone === "explorer"}
+        tools={{ filter: false }}
+        open={exploring}
+        onShow={set_exploring}
       />
 
       {/** **The tray sits by the canvas's shape** (2026-11-08): right of a landscape canvas, below
         *  a portrait one, so the canvas keeps a steadier shape. */}
-      <main ref={main} className={t.open && aspect > 1 ? "side" : undefined}>
+      <main ref={main} className={aspect > 1 ? "side" : undefined}>
         <div className="theatre">
           <Stage
             scene={trailed}
@@ -826,6 +848,7 @@ export function App({ storage, boot, opening }: {
           {...(lists ? { lists } : {})}
           open={t.open}
           onOpen={t.onOpen}
+          dock={aspect > 1 ? "side" : "foot"}
           {...(t.tab ? { tab: t.tab } : {})}
           onTab={t.onTab}
           /** **One object**: a plain stand-in picked is its block, described and edited as one. */
@@ -854,6 +877,9 @@ export function App({ storage, boot, opening }: {
     </div>
   );
 }
+
+/** A count and what it counts. */
+const counted = (n: number, what: string) => `${n} ${what}${n === 1 ? "" : "s"}`;
 
 /** The editor's sections, made once. */
 const SLICES = editor_slices();

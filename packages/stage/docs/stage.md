@@ -36,6 +36,8 @@
 
 | | Is |
 |---|---|
+| `wheel.ts` · `zoom.ts` · `ZoomTools.tsx` | zooming by hand: the wheel and the trackpad's pinch moving a goal the drawing eases to under the pointer; `--zoom` stepped while the zoom moves and exact at rest, so a frame mostly only scales; the zoom buttons, eased |
+| `pointed.ts` | what the pointer moved onto, never what the camera moved under it: hovering waits for the pointer |
 | `room.ts` | the camera: `useFocus` fits the focus or a stop, flies to a new one and pans to a block revealed inside; across a change of drawing — the map, a view entered from it (`realm_of`) — it cuts; **a focus that changed size, or a view resized, is framed again** unless there is no room left to fit into. `usePage` is the kit's scrolled page |
 | `sync.ts` | React Flow's copy of the arrays, kept in step with the Scene and the selection |
 | `draw.ts` | the right button: a relationship from a card, a grid across the ground |
@@ -59,6 +61,8 @@
 | Rule | |
 |---|---|
 | **the map** | the model's and the library's: boxes and chips, read only. Walls and edges are hairline shadows, since a border under a pixel is drawn at one before the zoom. The camera is held to the map and its band. **Entering** a chip flies into it until it fills the view, then the entered view takes over there and fades in; nothing slides across the change (`cut`, `fresh`). Escape plays it back |
-| **navigation focuses** | on the map a click on a chip or a box goes to it and picks it, flying there; two enter it. Choosing a block in the explorer goes to its area; its open enters; the arrow keys go to the nearest area that way. **The wheel only zooms** |
+| **navigation focuses** | on the map a click on a chip or a box goes to it and picks it, flying there; two enter it. Choosing a block in the explorer goes to its area; its open enters; the arrow keys go to the nearest area that way. **The wheel only zooms**, and a left drag pans, as a map has nothing to sweep up. A click never moves the camera |
+| **one drawing, one identity** | a map entered — a model's overview, a folder — is a drawing of its own (`Scene.entered`), cut to where the camera lands, never flown to as if the map had moved |
+| **flown into is what opens** | a block with no view of its own opens the one it is drawn in, picked there: the camera flies to that one's box. Already in it, it is only picked |
 | **one flight** | every other change of focus or mode flies: zoom eased in scale, the centre in a line. Reduced motion jumps |
 | **edits slide** | in an entered view an edit lays the layer out again, and what stays slides to its new place |
