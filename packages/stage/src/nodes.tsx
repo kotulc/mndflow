@@ -117,6 +117,7 @@ function CardNode({ id, data }: NodeProps<BoxNode>) {
   const look = data.look ?? PLAIN;
   return (
     <CardFace label={data.label} {...(data.kind ? { kind: data.kind } : {})}
+              {...(look.status ? { status: look.status } : {})}
               {...(data.facts ? { facts: data.facts } : {})}
               {...(data.defines ? { defines: true } : {})} {...(data.role ? { role: data.role } : {})}
               {...(look.icon ? { icon: look.icon } : {})}
@@ -459,7 +460,9 @@ function ChipNode({ id, data, width, height }: NodeProps<BoxNode>) {
   /** Its tiles picked, lit the one way everything picked is. */
   const lit = usePicks((data.tiles ?? []).map((t) => t.id));
   const tint = data.look ? tint_attrs(data.look) : undefined;
-  const chip = { ...data, ...(tint ? { tint } : {}) };
+  const chip = { ...data, ...(tint ? { tint } : {}),
+                 ...(data.look?.status ? { status: data.look.status } : {}),
+                 ...(data.look?.icon ? { icon: data.look.icon } : {}) };
   return <ChipFace data={chip} w={width ?? 0} h={height ?? 0} picked={!!selected} lit={lit} />;
 }
 

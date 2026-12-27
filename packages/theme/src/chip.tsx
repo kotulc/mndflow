@@ -32,6 +32,10 @@ export type ChipTile = { id: string; label: string; x: number; y: number; w: num
 /** What a chip draws. */
 export type ChipData = {
   label: string; kind?: string; role?: string; tint?: Tint;
+  /** Its own icon, else its definition's (`card.icon`), worn in place of its role's. */
+  icon?: string;
+  /** Where it stands, drawn in ink beside its kind (`Header`). */
+  status?: { is: string; name: string };
   /** A relation definition's swatch, worn in place of its icon. */
   swatch?: SwatchAttrs;
   /** Its kind of cell, and its name's size in pixels, grown with its cell. */
@@ -54,15 +58,17 @@ export function ChipFace({ data, w, h, picked = false, lit = [] }: ChipFaceProps
   const cell = data.cell ?? "leaf";
   const tint = data.tint ?? null;
   return (
-    <div className={["mnd-chip", cell, picked ? "picked" : ""]
+    <div className={["mnd-map-chip", cell, picked ? "picked" : ""]
            .filter(Boolean).join(" ")}
          {...(tint ? { "data-family": tint["data-family"] } : {})}
          style={{ ...(tint?.style ?? {}), "--name-size": `${data.size ?? 13}px`,
                   "--w": `${w}px`, "--h": `${h}px` } as CSSProperties}>
       <Header name={<span className="mnd-chip-name">{data.label}</span>}
               {...(data.kind && cell !== "actor" && cell !== "external" ? { kind: data.kind } : {})}
-              hued={cell === "diagram"} {...(data.facts ? { facts: data.facts } : {})}
-              {...(data.role ? { role: data.role } : {})} holds={cell === "holds"}
+              hued={cell === "diagram"} {...(data.status ? { status: data.status } : {})}
+              {...(data.facts ? { facts: data.facts } : {})}
+              {...(data.role ? { role: data.role } : {})}
+              {...(data.icon ? { icon: data.icon } : {})} holds={cell === "holds"}
               {...(data.swatch ? { swatch: data.swatch } : {})} />
       {data.toggle ? <Toggle open={false} /> : null}
       {data.well !== undefined && data.tiles?.length ? (

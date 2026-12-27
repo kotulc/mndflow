@@ -12,7 +12,7 @@ import { box_of, extent, lines_drawn, nearest_seat, routes_of, taken_on, ACROSS,
 import { NamingContext } from "@mnd/theme";
 import { CellsContext, DRAGGED, NODE_TYPES } from "./nodes";
 import { PickedContext, picked_by } from "./picked";
-import { CardsContext, EDGE_TYPES, Heads, HopsContext, NamesContext, NowContext,
+import { CardsContext, EDGE_TYPES, Heads, HopsContext, NamesContext,
          RunsContext } from "./Wire";
 import type { Adjust, FlowViewProps, Gesture, Landing } from "./gestures";
 import { BAND, MIN_ZOOM } from "./arrays";
@@ -23,21 +23,16 @@ import { kind_of, spread, LINES } from "./pointer";
 import { paged, useCamera, useFit, useRoom, type Shot } from "./room";
 import { Sweeping } from "./Sweeping";
 import { useSync } from "./sync";
+import { MotionContext } from "./motion";
 
 export type { Adjust, FlowViewProps, Gesture, Landing };
 export { DRAGGED };
-
-/** No step drawing now. */
-const NONE: readonly string[] = [];
-
-/** Where the step now is drawn: over every card and line. */
-const NOW_Z = 1000;
 
 function Canvas(props: FlowViewProps) {
   const { scene, picked = [], onGesture, onRelate, onSweep, onAdjust, onPick, onDrop,
           said, chrome = true, lattice = false, frame: framed = true,
           scroll: paging = false, focus = null, reach: wide = null, widest = null,
-          most = null, onLand, now = NONE } = props;
+          most = null, onLand, motion = null } = props;
   const flow = useReactFlow();
   /** What a double-click's first click was on. The camera may fly off under the pointer between
    *  the two, so the second is about the first's target, not whatever has moved beneath it. */
@@ -210,12 +205,16 @@ function Canvas(props: FlowViewProps) {
   /** Where each line hops the lines it crosses, from the same geometry. */
   const hops = useMemo(() => new Map(drawn.map((l) => [l.id, l.hops] as const)), [drawn]);
 
-  /** **The step now is raised** over every other line and card, so it reads where lines
-   *  overlap. */
-  const now_set = useMemo(() => new Set(now), [now]);
-  const raised = useMemo(() => (now_set.size
-    ? edges.map((e) => (now_set.has(e.id) ? { ...e, zIndex: NOW_Z } : e)) : edges),
-  [edges, now_set]);
+  /** **While a presentation plays**: each node and line in its look, where the editor draws
+   *  it (the user, 2026-12-13: tours move as the editor does). */
+  const shown = useMemo(() => (motion ? held.map((n) => {
+    const look = motion.looks.get(n.id)?.className;
+    return look ? { ...n, className: [n.className, look].filter(Boolean).join(" ") } : n;
+  }) : held), [held, motion]);
+  const lines = useMemo(() => (motion ? edges.map((e) => {
+    const look = motion.looks.get(e.id)?.className;
+    return look ? { ...e, className: [e.className, look].filter(Boolean).join(" ") } : e;
+  }) : edges), [edges, motion]);
 
   /** What lights as picked: the host's pick, read by every node and line. */
   const lit = useMemo(() => picked_by(picked, props.stands_for), [picked, props.stands_for]);
@@ -226,13 +225,14 @@ function Canvas(props: FlowViewProps) {
     <CardsContext.Provider value={cards}>
     <NamesContext.Provider value={names}>
     <HopsContext.Provider value={hops}>
-    <NowContext.Provider value={now_set}>
+    <MotionContext.Provider value={motion}>
     <ReactFlow
       className={["mnd-flow", framed ? "" : "frameless", scene.areas ? "map" : "",
-                  cut ? "cut" : "", cut || fresh ? "fresh" : ""].filter(Boolean).join(" ")}
+                  cut ? "cut" : "", cut || fresh ? "fresh" : "",
+                  motion ? "mm-motion" : ""].filter(Boolean).join(" ")}
       style={{ "--zoom": String(zoom) } as React.CSSProperties}
-      nodes={held}
-      edges={raised}
+      nodes={shown}
+      edges={lines}
       nodeTypes={NODE_TYPES}
       edgeTypes={EDGE_TYPES}
       onNodesChange={changed}
@@ -336,7 +336,7 @@ function Canvas(props: FlowViewProps) {
       {said ? <Panel position="top-center" className="strip">{said}</Panel> : null}
       {/* An open button on the one picked card. */}
       {chrome && only ? (
-        <NodeToolbar nodeId={only} isVisible position={Position.Top} className="mnd-tools">
+        <NodeToolbar nodeId={only} isVisible position={Position.Top} className="mnd-node-tools">
           <button type="button" title="open this layer" onClick={() => tell(only, 2)}>
             open
           </button>
@@ -368,6 +368,7 @@ function Canvas(props: FlowViewProps) {
              onAdjust={onAdjust} onGesture={onGesture} />
       {/* The heads every run draws from. */}
       <Heads />
+      <Heads id="mnd-lit" />
       {chrome ? <Background variant={BackgroundVariant.Dots} gap={UNIT} size={1} /> : null}
       {/* The unit, ruled as squares from the layer's origin. */}
       {chrome && lattice ? (
@@ -377,7 +378,7 @@ function Canvas(props: FlowViewProps) {
       ) : null}
       {chrome && !scroll ? <Controls showInteractive={false} fitViewOptions={fit} /> : null}
     </ReactFlow>
-    </NowContext.Provider>
+    </MotionContext.Provider>
     </HopsContext.Provider>
     </NamesContext.Provider>
     </CardsContext.Provider>

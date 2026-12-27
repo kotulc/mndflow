@@ -7,17 +7,17 @@
   align-items: center;
   gap: 10px;
   padding: 6px 10px;
-  border-bottom: 1px solid var(--divider);
-  background: var(--surface);
+  border-bottom: 1px solid var(--mnd-line);
+  background: var(--mnd-surface);
 }
 
-.harness > header .where { margin-left: auto; color: var(--muted); }
+.harness > header .where { margin-left: auto; color: var(--mnd-dim); }
 
 .harness select {
   font: inherit;
   color: inherit;
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--mnd-surface);
+  border: 1px solid var(--mnd-line);
   border-radius: 3px;
   padding: 1px 4px;
 }
@@ -34,9 +34,9 @@
   margin: 0;
   padding: 8px;
   overflow: auto;
-  border-left: 1px solid var(--divider);
-  background: var(--surface);
-  color: var(--muted);
+  border-left: 1px solid var(--mnd-line);
+  background: var(--mnd-surface);
+  color: var(--mnd-dim);
   font-size: 11px;
   white-space: pre-wrap;
 }

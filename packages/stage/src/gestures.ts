@@ -2,6 +2,7 @@
 
 import type { Id, Point, Side, Spot } from "@mnd/core";
 import type { Scene } from "@mnd/views";
+import type { Motion } from "./motion";
 import type { Shot } from "./room";
 
 /** What a gesture on the canvas meant. */
@@ -44,8 +45,6 @@ export type Landing = { over: string | null; into: string | null;
 export type FlowViewProps = {
   scene: Scene;
   picked?: readonly Id[];
-  /** **The step drawing now** on a diagram: its lines raised over the rest, haloed, drawn in. */
-  now?: readonly Id[];
   /** What an id drawn stands for, where it is not a block's own — a place's box — so it lights
    *  with it. */
   stands_for?: (id: Id) => Id | null;
@@ -92,4 +91,7 @@ export type FlowViewProps = {
   shot?: Shot;
   /** Told each shot the camera landed. */
   onLand?: (shot: Shot) => void;
+  /** **A presentation playing on the drawing** (`motion.ts`): its camera stands in for the
+   *  canvas's own. */
+  motion?: Motion | null;
 };

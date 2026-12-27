@@ -1,12 +1,15 @@
 /** How a usage of a definition draws. */
 
-import { ALIGNS, ARROWS, BORDERS, config_of, CONTRASTS, DEFAULTS, def_at, icon_named,
+import { alias_of, ALIGNS, ARROWS, BORDERS, config_of, CONTRASTS, DEFAULTS, def_at, icon_named,
          domain_of, FACE_PARTS, FAMILIES, FONTS, HEIGHTS, is_notation, is_box,
-         is_container, is_grid, isa, is_interface, is_tie, kind_word, LARGE_FACES, notation_of,
+         is_container, is_grid, isa, is_interface, is_tie, kind_word, label_of, LARGE_FACES,
+         notation_of,
          PARTS,
          attributes_of, behaviours_of, resolved, setting_of, SHAPES, SHOWN, WEIGHTS, WIDTHS,
          type Definition, type Graph,
          type Id, type Settings } from "@mnd/core";
+
+import { mapped } from "./colour";
 
 export type Family = (typeof FAMILIES)[number];
 export type Width = (typeof WIDTHS)[number];
@@ -55,6 +58,16 @@ export type Look = {
   icon?: string;
   /** The hue angle this paints itself with, where somebody gave one instead of naming a family. */
   hue?: number;
+  /** The identity (1..8) its colormap gave it, which `hue` paints; a deck writes this, so the
+   *  player follows its theme. */
+  colour?: number;
+  /** Its colormap row, for the legend: its name and its rule's place in the colormap; `kind`
+   *  where no rule matched and its kind's colour shows, keyed by the kind's word after the rules;
+   *  absent where nothing coloured it. */
+  legend?: { name: string; at: number; kind?: true };
+  /** Where it stands, by its colormap (`@mnd/glyphs` `STATUS_ICON`): the status, its legend
+   *  row's name, and its rule's place. Drawn in ink in the head row, beside its kind. */
+  status?: { is: string; name: string; at: number };
 };
 
 /** What a card is when its definition says nothing. */
@@ -76,8 +89,13 @@ function one<T extends string>(value: unknown, set: readonly T[], fallback: T): 
     ? value as T : fallback;
 }
 
-/** How this usage draws. */
+/** How this usage draws: its own look, coloured by its layer's colormap (`colour.ts`). */
 export function look_of(graph: Graph, id: Id): Look {
+  return mapped(graph, id, own_look(graph, id));
+}
+
+/** How this usage draws by its own settings alone. */
+function own_look(graph: Graph, id: Id): Look {
   const block = graph.blocks[id];
   if (!block) return PLAIN;
 
@@ -279,6 +297,13 @@ export function wire_of(graph: Graph, id: Id): Wire {
     ...word("from_arrow", line["from_arrow"], ARROWS),
     ...word("to_arrow", line["to_arrow"], ARROWS),
   };
+}
+
+/** **A line's words as drawn**: its name and its handle, each where its look shows it. */
+export function words_of(graph: Graph, id: Id): string {
+  const wire = wire_of(graph, id);
+  return [wire.name ? label_of(graph, id) : "", wire.alias ? alias_of(graph, id, true) : ""]
+    .filter(Boolean).join(" ");
 }
 
 /** One word from a closed set, absent where nobody said. */

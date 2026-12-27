@@ -1,0 +1,28 @@
+# mndflow's site: its pages and the app. `npm run build:site` builds the app into it.
+title: mndflow
+description: Rapid visual modeling for understanding complex systems
+icon: /assets/mark.svg
+icon_mono: true
+repo_url: https://github.com/kotulc/mndflow
+
+content: ./site/docs
+output: ./dist/site
+assets: ./site/assets
+
+nav_order:
+  "": [app, guide, agents]
+
+display:
+  crumbs: false
+  navbar:
+    - { title: Open the app, url: /app/ }
+    - { title: mndspace, url: "https://mndspace.io/" }
+    - browse
+    - github
+    - theme
+
+theme:
+  default: dark
+  navbar: background
+  footer: background
+footer: mndflow · MIT Licensed

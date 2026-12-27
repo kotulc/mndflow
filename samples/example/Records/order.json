@@ -26,7 +26,8 @@
   "description": "A customer's request, and the lines on it.",
   "settings": {
     "card": {
-      "face": "table"
+      "face": "table",
+      "icon": "kind_receipt"
     }
   }
 }

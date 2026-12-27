@@ -36,7 +36,7 @@ const K = 2;
 
 /** **Gaps**, each the same everywhere and never scaled per chip: between the root's cells, between
  *  any other two (halved down, by the bias), round what a box holds, and the room a box's header
- *  takes over it (theme `face.css` `.mnd-header`, at 13px, with its padding). */
+ *  takes over it (theme `face.css` `.mnd-head`, at 13px, with its padding). */
 const AIR = { major: 24, inner: 8, outer: 6, title: 46 };
 
 /** **The least a chip is laid at**: a name's room, the header's two lines with the chip's
@@ -52,7 +52,7 @@ const ROUNDS = 6;
  *  laid area, held between the least and the most. */
 const NAME = { least: 11, most: 20, per: 13 };
 
-/** **A chip's room** (theme `flow.css` `.mnd-chip`): its padding over the header, the gap under
+/** **A chip's room** (theme `flow.css` `.mnd-map-chip`): its padding over the header, the gap under
  *  it, the air round its well and under it, the least well worth drawing, the well's inset round
  *  its cells. */
 const CHIP = { top: 8, gap: 8, side: 26, foot: 9, well: 26, inset: 8 };
@@ -633,7 +633,7 @@ function name_size(w: number, h: number): number {
 }
 
 /** A header's height at a name of `size` pixels: its name's line, the gap, the meta line (theme
- *  `face.css` `.mnd-header`). */
+ *  `face.css` `.mnd-head`). */
 function head_h(size: number): number {
   return Math.round(size * 1.25 + 3 + 15);
 }

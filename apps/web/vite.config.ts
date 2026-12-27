@@ -18,7 +18,17 @@ function repo_files(): Plugin {
       res.end(readFileSync(file));
     });
   };
-  return { name: "repo-files", configureServer: send, configurePreviewServer: send };
+  return {
+    name: "repo-files", configureServer: send, configurePreviewServer: send,
+    /** A build carries the bootstrap and the workspace it opens, so any static host will do. */
+    generateBundle() {
+      const boot = readFileSync(join(ROOT, "mndflow.yaml"), "utf8");
+      this.emitFile({ type: "asset", fileName: "mndflow.yaml", source: boot });
+      const opens = /^workspace:\s*(\S+)/m.exec(boot)?.[1];
+      const file = opens && repo_file(opens);
+      if (file) this.emitFile({ type: "asset", fileName: opens.slice(1), source: readFileSync(file) });
+    },
+  };
 }
 
 /** The file a URL may read: the bootstrap, or something under samples. */
@@ -34,12 +44,14 @@ function repo_file(url: string): string | null {
 }
 
 /** The definition packages are served from the repo root. */
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   root: __dirname,
+  /** A build's addresses are relative, so it runs from any folder. */
+  base: command === "build" ? "./" : "/",
   publicDir: resolve(__dirname, "../../public"),
   plugins: [react(), repo_files()],
   /** libavoid's wasm, which its package does not export, served as a url. */
   resolve: { alias: [{ find: /^libavoid-wasm/,
                        replacement: resolve(__dirname, "../../node_modules/libavoid-js/dist/libavoid.wasm") }] },
   build: { chunkSizeWarningLimit: 900 },
-});
+}));

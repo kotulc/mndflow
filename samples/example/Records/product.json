@@ -20,7 +20,8 @@
   "description": "Something that can be ordered.",
   "settings": {
     "card": {
-      "face": "table"
+      "face": "table",
+      "icon": "kind_parcel"
     }
   }
 }

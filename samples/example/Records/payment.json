@@ -21,7 +21,8 @@
   "description": "A charge taken against an order.",
   "settings": {
     "card": {
-      "face": "table"
+      "face": "table",
+      "icon": "kind_card"
     }
   }
 }

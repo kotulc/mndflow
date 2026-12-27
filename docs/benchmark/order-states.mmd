@@ -1,0 +1,14 @@
+%% Order states (state): samples/example/overview/shop/back-office/orders/order-states.yaml
+stateDiagram-v2
+  [*] --> Placed
+  Placed --> Pending
+  Pending --> Paid: charged
+  Pending --> PaymentFailed: declined
+  PaymentFailed --> Pending: retry
+  PaymentFailed --> Cancelled: gave up
+  Paid --> Shipped: handed over
+  Shipped --> Delivered: signed for
+  Delivered --> Closed
+  Cancelled --> Closed
+  Closed --> [*]
+  PaymentFailed: Payment failed

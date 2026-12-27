@@ -1,11 +1,12 @@
 /** What a relationship looks like. */
 
-import { createContext, useContext, useEffect, useRef, useState, type CSSProperties } from "react";
+import { createContext, useContext, useState, type CSSProperties } from "react";
 import { BaseEdge, EdgeLabelRenderer, Position, type EdgeProps } from "@xyflow/react";
 import { avoided_run, crossed, drawn, end_words, heads, line_shows, name_box, route, BARE, NAMED,
          UNIT, type LineEdge, type NameBox, type Wire as Look } from "@mnd/views";
 import { head_url, Heads, Name, useNaming } from "@mnd/theme";
 import { usePicks } from "./picked";
+import { MotionContext } from "./motion";
 
 /** How square a right-angled corner is. */
 const BEND = 6;
@@ -73,13 +74,6 @@ export const NamesContext = createContext<ReadonlyMap<string, NameBox>>(new Map(
 export const HopsContext = createContext<ReadonlyMap<string, readonly { x: number; y: number }[]>>(
   new Map());
 
-/** **The lines of a presentation's step now** (stage `Showing.now`): each haloed and drawn in
- *  over the rest; on a dataflow a datum travels it (Stage `flows`). */
-export const NowContext = createContext<ReadonlySet<string>>(new Set());
-
-/** How long a step's line takes to draw, and its datum to travel it, in seconds. */
-const DRAW = 1;
-
 /** Where a name's box is set from, by the side of its leg it sits on. */
 const BESIDE: Record<NameBox["side"], (b: NameBox) => string> = {
   above: (b) => `translate(${b.at.x}px, ${b.at.y - NAMED.lift}px) translate(-50%, -50%)`,
@@ -129,7 +123,10 @@ export function Wire(props: EdgeProps<LineEdge>) {
   const cards = useContext(CardsContext);
   const names = useContext(NamesContext);
   const hops = useContext(HopsContext);
-  const now = useContext(NowContext).has(id);
+  const motion = useContext(MotionContext);
+  /** Its look while a presentation plays, worn by its words too (mndmap's `mm-edge-label`). */
+  const look_now = motion?.looks.get(id);
+  const playing = motion ? ` mm-edge-label ${look_now?.className ?? ""}`.trimEnd() : "";
   /** A wall's handle faces into the room; the end a line from outside meets faces out
    *  (views `LineData.outer`). */
   const facing = (way: "from" | "to", at: Position) => (data?.outer === way ? TURNED[at] : at);
@@ -167,42 +164,38 @@ export function Wire(props: EdgeProps<LineEdge>) {
   const box = placed && on_run(run, placed.at) ? placed
     : name_box(run, middle.length + times.length, fan, data?.level, cards);
   const beside = BESIDE[box.side](box);
-  const shows = line_shows(length_of(run), box.w);
+  const shows = line_shows(length_of(run), box);
   const loud = hot || !!selected;
+  const marked = (id?: string) => (shows.anchors || loud
+    ? { markerStart: head_url(anchor(end.from), id), markerEnd: head_url(anchor(end.to), id) }
+    : {});
   const named = shows.name || loud || naming.id === id;
   const ends = shows.ends || loud;
 
   return (
     <>
-      <g className={["mnd-wire", loud ? "hot" : "", selected ? "picked" : "", now ? "now" : ""]
+      <g className={["mnd-wire", loud ? "hot" : "", selected ? "picked" : ""]
            .filter(Boolean).join(" ")} {...attrs} style={tint}
          onMouseEnter={() => set_hot(true)} onMouseLeave={() => set_hot(false)}>
-        {/* The step now: a halo of the ground under it, so it reads across what it overlaps. */}
-        {now ? <path className="mnd-wire-halo" d={path} /> : null}
-        <BaseEdge id={id} path={path} style={style}
-                  {...(shows.anchors || loud
-                    ? { markerStart: head_url(anchor(end.from)),
-                        markerEnd: head_url(anchor(end.to)) } : {})} />
+        <BaseEdge id={id} path={path} style={style} {...marked()} />
         {/* A double line is two strokes, not a thicker one. */}
         {look.border_style === "double"
           ? <path className="mnd-wire-core" d={path} /> : null}
-        {now ? (
-          <>
-            <path className="mnd-wire-now" d={path} pathLength={1} />
-            <Datum path={path} />
-          </>
-        ) : null}
         {(["from", "to"] as const).filter((way) => crossed(data, way)).map((way) => (
           <path key={way} className="mnd-wire-cross"
                 d={cross_at(run, way)} />
         ))}
+        {/* Lit by the step playing: drawn in over itself. */}
+        {motion && look_now?.now
+          ? <motion.Lit path={path} flow={!!motion.flow} {...marked("mnd-lit")} /> : null}
       </g>
       {(["from", "to"] as const).map((way) => {
         const words = end_words(data, way);
         if (!words || !ends) return null;
         return (
           <EdgeLabelRenderer key={way}>
-            <div className={`mnd-wire-end nodrag nopan${data?.away ? " mnd-out" : ""}`} {...attrs}
+            <div className={`mnd-wire-end nodrag nopan${data?.away ? " mnd-out" : ""}${playing}`}
+                 {...attrs}
                  data-edge={id}
                  style={{ ...tint, transform: words_at(run, way) }}>
               {words}
@@ -213,7 +206,7 @@ export function Wire(props: EdgeProps<LineEdge>) {
       {((middle || times) && named) || naming.id === id ? (
         <EdgeLabelRenderer>
           {/* `nodrag` and `nopan`, so a press on a name does not pan. */}
-          <div className={`mnd-wire-name nodrag nopan${data?.away ? " mnd-out" : ""}${selected ? " picked" : ""}`}
+          <div className={`mnd-wire-name nodrag nopan${data?.away ? " mnd-out" : ""}${selected ? " picked" : ""}${playing}`}
                data-edge={id} {...attrs}
                style={{ ...tint, transform: beside }}
                title={middle}>
@@ -223,18 +216,6 @@ export function Wire(props: EdgeProps<LineEdge>) {
         </EdgeLabelRenderer>
       ) : null}
     </>
-  );
-}
-
-/** **The datum travelling the step now**, started as it mounts: the edges' drawing outlives it,
- *  so its timeline began long before. */
-function Datum({ path }: { path: string }) {
-  const motion = useRef<SVGAnimateMotionElement>(null);
-  useEffect(() => { motion.current?.beginElement(); }, []);
-  return (
-    <circle className="mnd-wire-datum" r={4}>
-      <animateMotion ref={motion} dur={`${DRAW}s`} path={path} begin="indefinite" fill="freeze" />
-    </circle>
   );
 }
 

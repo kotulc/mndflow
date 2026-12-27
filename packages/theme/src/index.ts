@@ -1,5 +1,5 @@
-export { GRID, HEAD_SHAPES, known, mark_icon, MARK_ICON, names, PATHS, paths, role_icon,
-         ROLE_ICON, WEIGHT, type IconName } from "@mnd/glyphs";
+export { GRID, HEAD_SHAPES, is_status, known, mark_icon, MARK_ICON, names, PATHS, paths,
+         role_icon, ROLE_ICON, STATUS_ICON, WEIGHT, type IconName } from "@mnd/glyphs";
 export { Icon } from "./icons";
 export { Heads, head_url } from "./heads";
 export { Name, NamingContext, useNaming, type Naming, type NameProps } from "./name";

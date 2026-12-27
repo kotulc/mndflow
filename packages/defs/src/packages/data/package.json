@@ -1,0 +1,11 @@
+{
+  "schema": "1.0",
+  "id": "data",
+  "graph": {
+    "root": "data",
+    "blocks": {
+      "data": { "id": "data", "parent": null, "name": "data", "description": "What a system keeps outside itself: databases, documents, files and queues, each an external it reads or writes. Other packages and models extend them." }
+    },
+    "edges": {}
+  }
+}

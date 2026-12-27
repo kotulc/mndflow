@@ -100,7 +100,7 @@ presentations:
 | `title` | stop | yes | the stop's one point, a short phrase |
 | `at` | stop | yes | the block the stop is about: ringed, and the camera's centre |
 | `open` | stop | no | boxes open at this stop; every other box is closed |
-| `fit` | stop | no | blocks the camera must show; default `at` plus every block its steps touch |
+| `fit` | stop | no | blocks the deck's slide focuses on (mndmap's Player); default every block its steps touch, else `at`. On the stage the camera is the editor's |
 | `show` | stop | no | a block whose diagram the stop opens (a flow, a sequence, a class); its steps then light and mark what that diagram draws |
 | `summary` | stop | yes | one line under the title |
 | `into` | stop | no | a sub model's presentation this stop leads into; the stop's `at` (or `show`) is that sub model's own block |
@@ -114,11 +114,15 @@ presentations:
 
 ## How a stop plays
 
+**It plays on the stage, as the editor moves** (the user, 2026-12-12; stable 2026-12-13: an editor stays consistent from block to block and diagram to diagram): each stop is the stage's own drawing — the treemap or the diagram the editor draws — reached as the editor reaches it, the camera the editor's own; nothing morphs and no panel moves. mndmap's kit gives only the looks: `frame` what a step shows and marks, `lights` each node's and line's look, `LitLine` a lit line drawn in (a datum along it on a dataflow). **The focused, chart-deck reading is mndmap's** (the user, 2026-12-13): ⤢ on the player opens the presentation as a deck in mndmap's Player, full screen over the editor, at the stop playing (else the stop ▶ would start from); its ✕ goes back to the editor where it was. Where the kit falls short is a gap reported to mndmap, never forked in mndflow.
+
+**A deck is still written for export** (`mnd presentation deck`): the same stops as an mndmap deck, chips' `size` and `well` included, for a host playing it in mndmap's Player (mndsite).
+
 | Order | What happens | Time |
 |---|---|---|
 | 1 | the stop's `open` boxes open and the rest close | 0.6 s, skipped when nothing changes |
 | 2 | `at` is ringed; everything that is neither `at`, around it, inside it, nor a step's end is dimmed (not when `at` is the system itself) | with 1 |
-| 3 | the camera moves to fit `fit` with a margin, never past 4× | 1.1 s, eased |
+| 3 | the camera is the editor's (2026-12-13): the stop is shown as the editor shows it when reached, and no step moves it | — |
 | 3b | with `show`: the camera flies into the block as far as its diagram will stand, then the diagram is entered (as entering a chip does today) | with 3 |
 | 4 | each step in turn: its sentence appears in the tray and is current; on a diagram a relation draws from its start (1 s), a datum travelling it only on a dataflow, where lines carry data, earlier relations a soft accent; **on a treemap a relation rings its two ends**, no line drawn (the user, 2026-11-22); a mark rings its block | one step every `pace` (1.7 s) |
 
@@ -129,11 +133,11 @@ presentations:
 
 **Started from any ▶** (2026-11-21): a chip's or card's header wears a ▶ (with a count where there are several); pressed on the map, it enters the chip and plays its first presentation; pressed in the tray, or on About's notes, it plays there. Starting switches the tray to its overview tab.
 
-**Where you are is always in sight** (the user, 2026-11-21): the card a step's line lands on is ringed with it as the current block, and **the camera moves as little as it can** (the user, 2026-11-21: centring was too much movement and lost the frame): the stop's view holds while the step's cards are in it, else glides (slower than a pick's flight) only as far as brings them in, never past the drawing's edges; a card drawn across a frame counts as the block it stands for, so the stop's fit holds it too.
+**Where you are is always in sight** (the user, 2026-11-21): the card a step's line lands on is ringed with it as the current block, and **the camera never moves for a step** (2026-12-13, replacing a glide toward the step's cards: an editor stays still): the stop's view is the one the editor reached, the whole drawing in it; a reader zooms as in the editor, and ⤢ opens the deck, whose slides focus each step's `fit`.
 
-**The player** (the user, 2026-11-22; it had got lost among the overview's sections) is **a bar anchored at the tray's foot**, on every tab, never over the canvas, and **shown only where it has something to play**: while one plays, or where what the tray is about is in a presentation (core `featured`: a model's own; else a stop at it or showing it, or a step marking it or lighting a line it is an end of; a definition through its usages). **Idle**, it holds the regular controls and the presentation's name (a choice where the element is in several) with the stop it starts from: ▶ plays from the first stop showing the element. **Playing**, the bar holds the stop before (⏮, ←), play or pause (▶ / ❚❚, space), the next step then the next stop (⏭, →), stop (■, Escape), the stop's place and name, *into* and *out* where they apply, a dive's *resume*, and the pace; and **the overview's answers column is the stop**: the presentation's band, its stops as numbered pills (one goes to its stop), the stop's title and summary, and **every step of the stop**, the one shown lit, those to come faint, **the lit one always kept in view**, a third of the way down its column. The card and the map stay in the lead column, following the step. Starting one opens the tray. Clicking a part dives into it (it opens, the camera fits it); *resume* or Escape goes back. The camera fits calmly, never past 1.5×.
+**The player** (the user, 2026-11-22) is **a bar anchored at the tray's foot**, on every tab, never over the canvas, and **shown only where it has something to play**: while one plays, or where what the tray is about is in a presentation (core `featured`: a model's own; else a stop at it or showing it, or a step marking it or lighting a line it is an end of; a definition through its usages). **Idle**, it holds the regular controls and the presentation's name (a choice where the element is in several) with the stop it starts from: ▶ plays from the first stop showing the element. **Playing**, the bar holds the stop before (⏮, ←), play or pause (▶ / ❚❚, space), the next step then the next stop (⏭, →), stop (■, Escape), the stop's place and name, *into* and *out* where they apply, the deck (⤢), and the pace; and **the overview's answers column is the stop**: the presentation's band, its stops as numbered pills (one goes to its stop), the stop's title and summary, and **every step of the stop**, the one shown lit, those to come faint, **the lit one always kept in view**, a third of the way down its column. The card and the map stay in the lead column, following the step. Starting one opens the tray. **Playing shows without moving anything** (the user, 2026-12-13): the stage wears a frame drawn over it — the accent playing, quiet and dashed paused — and every panel stays where it was. **The reader going elsewhere ends it** (2026-12-12): any view but the one the presentation put the canvas on (a crumb, going up, a double-click, a read) stops play, as does a ▶ start still waiting on a chip when the reader lands elsewhere; the presentation's own moves (a stop showing a diagram, *into*, *out*) never do. A → pressed while a ▶ still flies into its chip is kept, and stepped once it plays.
 
-**The tray follows the presentation** (the user, 2026-11-22; was pinned to the model): while it plays, the tray is about the block the step just shown lands on or marks, else the diagram the stop shows, else the stop's block; a dive's part while diving (web `present.ts` `current_of`). The overview offers no *open* or *read* buttons: opening is a double-click.
+**The tray follows the presentation** (the user, 2026-11-22; was pinned to the model): while it plays, the tray is about the block the step just shown lands on or marks, else the diagram the stop shows, else the stop's block (web `present.ts` `current_of`). The overview offers no *open* or *read* buttons: opening is a double-click.
 
 
 ## Drafted
@@ -180,13 +184,16 @@ presentations:
 
 | Piece | Where |
 |---|---|
-| **the player** (2026-11-21, moved into the tray 2026-11-22): played through, pause, keys; ▶ on headers; the tray following the step | web `present.ts` (`usePresent`: `paused`, `toggle`, `HOLD`); tray `Presentation.tsx` (`Bar` at the tray's foot, `Steps` in the answers column, `bring` keeps the lit step in view), `Tray.tsx` (`foot`, shown only where there is something to play), `Overview.tsx` (`Shell` `playing`); theme `shell.tsx` `TrayFrame` `foot`; theme `header.tsx` (`data-play`); stage `Stage.tsx` `onPlay`; web `App.tsx` `play_from`; web `camera.ts` `fit_of` (1.5×) |
+| **the player** (2026-11-21, moved into the tray 2026-11-22): played through, pause, keys; ▶ on headers; the tray following the step | web `present.ts` (`usePresent`: `paused`, `toggle`, `HOLD`); web `App.tsx` (`played_on`: the reader going elsewhere stops play; `.presenting`/`.paused`, the frame in `motion.css`); tray `Presentation.tsx` (`Bar` at the tray's foot, `Steps` in the answers column, `bring` keeps the lit step in view), `Tray.tsx` (`foot`, shown only where there is something to play), `Overview.tsx` (`Shell` `playing`); theme `shell.tsx` `TrayFrame` `foot`; theme `header.tsx` (`data-play`); stage `Stage.tsx` `onPlay`; web `App.tsx` `play_from` |
 | read and check `presentations:`, `about:`, `open:` in a model file | core `diagram.ts` (`presentation_of`, `stop_of`, `about_of`), `sources.ts` `overview` (names read as blocks, a step's relation as a line the model or the shown diagram has; what names nothing is a note `check` prints) |
-| a presentation's state: presentation, stop, steps shown, dive, the stack entered | core `present.ts` (`Play`, `play_next`, `play_prev`, `play_into`, `play_out`, `pace_of`) |
-| the player: timer, keys, what a stop opens, rings, dims and lights, the camera's fit | web `present.ts` (`usePresent`, `showing_of`, `fit_of`); web `camera.ts` `fit_of` |
+| a presentation's state: presentation, stop, steps shown, the stack entered | core `present.ts` (`Play`, `play_next`, `play_prev`, `play_into`, `play_out`, `pace_of`) |
+| the player: timer and keys | web `present.ts` (`usePresent`: the stop's layer `on` and its `open` boxes) |
+| the drawing played: the stage's own scene, lit by mndmap's kit | views `deck.ts` (`stage_slide`: the stop read against the scene's ids, a build per step); web `motion.tsx` (`usePlayed`: `frame`, `lights`, `LitLine`); stage `motion.ts` (`Motion`: looks and the lit line; the canvas's own camera throughout) |
+| the deck (2026-12-13): a presentation in mndmap's Player | web `DeckOverlay.tsx` (views `deck_of`, mndmap `Player` full screen; its keys kept from the editor); tray `Presentation.tsx` (⤢, `onDeck`) |
+| a tour exported as an mndmap deck | views `deck.ts` (`deck_of`, laid out twice at fixed canvases, never the editor's — landscape 1200×750, and upright 360×640 (a phone stage, played near 1:1) as each node's and line's `portrait`, which the player draws on a stage taller than wide — so the overlay and the cli write one deck; a slide redrawing the layer before it `transition: morph`, else the player's default; `drawing_of`: the frame and its ports as nodes, a map chip's `size` and `well`, `flow` on a dataflow); cli `deck.ts` |
 | the overview: the model root of the one tree view | views `map.ts` `layer_map`, `opened`; views `overview.ts` (`around`, `about_room`, `about_of`) |
 | boxes that open and close per stop, and by hand | views `tree.ts` `layer_tree` (an open set); web `App.tsx` `open`; theme `chip.tsx` `Toggle`; stage `Stage.tsx` (`data-toggle`) |
-| lighting a relation, drawn in order | on a diagram stage `Wire.tsx` (`NowContext`, drawn in; `Datum` on a dataflow), `Stage.tsx` (`stepping`, `PAST`); on a treemap its two ends ringed, web `present.ts` `showing_of` |
+| lighting a relation, drawn in order | views `deck.ts` (a step's `mark` builds); stage `Wire.tsx` (the kit's `LitLine` while lit) |
 | the About band | views `overview.ts` `about_band`; stage `nodes.tsx` `AboutNode` (`data-play` plays, `data-about` picks) |
 | a stop entering a diagram (`show`) | web `App.tsx`: the stop's drawing is read when it is not the one open |
 | the CLI: list, draft, check | cli `tools.ts` (`presentations`, `draft`, `tour`), `main.ts` `presentation`, `unvisited` |
@@ -197,7 +204,7 @@ presentations:
 | Question | Answer |
 |---|---|
 | where the pace setting is kept (2026-11-15) | the file says it; the reader's setting in the player is remembered per viewer and plays over it |
-| where the player lives (the user, 2026-11-22) | a bar at the tray's foot, hidden where nothing is to play; playing, the stop takes the overview's answers column; never over the canvas (2026-11-21's canvas bar covered it), never a section among the answers (2026-11-22's got lost there) |
+| where the player lives (the user, 2026-11-22; 2026-12-13) | a bar at the tray's foot, hidden where nothing is to play; playing, the stop takes the overview's answers column; never over the canvas, never a bar that resizes it (2026-12-12's play bar under the stage was jarring); the focused deck is mndmap's Player (⤢) |
 | what play does (the user, 2026-11-21) | plays through the stops, as a video; pause freezes; ⏮/⏭ still step |
 | a chip's ▶ with several presentations (the user, 2026-11-21) | plays the first; the rest are in the tray's list |
 | how a shown diagram is left (2026-11-15) | the next stop reads the overview again, as leaving a chip does |

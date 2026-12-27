@@ -1,9 +1,9 @@
 /** Where blocks sit: layers, children, order, and the relations drawn among them. */
 
-import { def_at, isa, module_of, setting_of } from "./defs";
+import { def_at, isa, module_of, package_of, setting_of } from "./defs";
 import { behaviour_owner, behaviours_of, is_behaviour } from "./ends";
 import { allocations_of, drawn_in, is_holder, layer_of, region_of } from "./holders";
-import { PLACINGS, type Placing, type Block, type Definition, type Flow, type Graph, type Id,
+import { DIRECTIONS, PLACINGS, type Direction, type Placing, type Block, type Definition, type Flow, type Graph, type Id,
          type Port, type Relation } from "./types";
 import { kept } from "./memo";
 
@@ -427,6 +427,17 @@ export function line_layer(graph: Graph, id: Id): Id | null {
     if (ends.every((x) => x === at || here.has(x))) return at;
   }
   return null;
+}
+
+/** Whether `said` names a direction. */
+export const is_direction = (said: unknown): said is Direction =>
+  DIRECTIONS.includes(said as Direction);
+
+/** **Which way a flow-type diagram runs** (docs/layout-plan.md): its own, else its package root's,
+ *  else down. */
+export function direction_of(graph: Graph, layer: Id): Direction {
+  return graph.blocks[layer]?.direction ?? graph.blocks[package_of(graph, layer)]?.direction
+    ?? "down";
 }
 
 /** How a layer places what it holds: as its diagram kind says. `auto` is what nobody said, and

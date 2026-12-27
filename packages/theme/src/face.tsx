@@ -18,6 +18,8 @@ export type FaceProps = {
   /** What it is called, then what sort of thing it is (with its handle while unnamed). */
   label: string;
   kind?: string;
+  /** Where it stands, drawn in ink beside its kind (`Header`). */
+  status?: { is: string; name: string };
   /** A definition, or a stand-in for one: outlined, and badged in its colour by its name. */
   defines?: boolean;
   /** The meta line's counts, seats and tags, where a host hands them. */
@@ -52,7 +54,7 @@ export type FaceProps = {
   lit?: readonly string[];
 };
 
-export function CardFace({ label, kind, defines, facts, role, icon, swatch, holds, stamps,
+export function CardFace({ label, kind, status, defines, facts, role, icon, swatch, holds, stamps,
                            classes = [],
                            dress = {}, text, table, head = true, clamp, name, title,
                            children, lit }: FaceProps) {
@@ -68,7 +70,8 @@ export function CardFace({ label, kind, defines, facts, role, icon, swatch, hold
       <Stamps stamps={stamps} />
       {named ? (
         <Header name={name ?? <span className="mnd-label card-name">{label}</span>}
-                {...(kind ? { kind } : {})} {...(defines ? { defines } : {})}
+                {...(kind ? { kind } : {})} {...(status ? { status } : {})}
+                {...(defines ? { defines } : {})}
                 {...(facts ? { facts } : {})} {...(role ? { role } : {})}
                 {...(icon ? { icon } : {})} {...(holds ? { holds } : {})}
                 {...(swatch ? { swatch } : {})} />

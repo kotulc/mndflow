@@ -40,14 +40,14 @@ svg.scene {
   --note: var(--s-note-dim, oklch(0.495 0.029 78));
   --note-dim: var(--s-note-stroke, oklch(0.620 0.040 78));
   --face: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  background: var(--bg, var(--ground));
+  background: var(--mnd-ground, var(--ground));
 }
 svg.scene a { cursor: pointer; }
 svg.scene a:hover rect { stroke: var(--lead); stroke-width: 2; }
 svg.scene .frame rect { fill: none; stroke: var(--stroke); stroke-width: 1; }
 svg.scene .frame text {
   fill: var(--dim); font: 11px var(--face); dominant-baseline: middle;
-  paint-order: stroke; stroke: var(--bg, var(--ground)); stroke-width: 6px;
+  paint-order: stroke; stroke: var(--mnd-ground, var(--ground)); stroke-width: 6px;
   stroke-linejoin: round;
 }
 svg.scene .card rect { fill: var(--fill); stroke: var(--line); stroke-width: 1; }
@@ -69,7 +69,7 @@ svg.scene .card.group rect {
 }
 svg.scene .card.group text { fill: var(--faint); dominant-baseline: hanging; }
 svg.scene .card.interface rect {
-  fill: var(--bg, var(--ground)); stroke: var(--stroke); stroke-width: 1.5;
+  fill: var(--mnd-ground, var(--ground)); stroke: var(--stroke); stroke-width: 1.5;
 }
 svg.scene .card.interface.in rect { fill: var(--lead); }
 svg.scene .card.interface.out rect { fill: none; }

@@ -7,6 +7,7 @@ import { dir_of, edges_in, is_aside, is_tie, type Graph, type Id } from "@mnd/co
 import type { Placed } from "./arrange";
 import { loose_unit, type Sized } from "./bands";
 import { centred, floated } from "./float";
+import { flow_dir } from "./way";
 import { snap, GAP, SHAPE } from "./size";
 
 
@@ -17,9 +18,10 @@ export function layered(graph: Graph, layer: Id | null, units: readonly Sized[])
   const ranked = units.filter((it) => !is_aside(graph, it.b.id));
   const ids = new Set(ranked.map((it) => it.b.id));
   /** **Inputs to outputs along the canvas** (the user, 2026-11-21): across a landscape canvas,
-   *  down a portrait one. */
+   *  down a portrait one; a flow its own fixed way (`flow_dir`). */
+  const way = layer ? flow_dir(graph, layer) : undefined;
   const placed = !ranked.length ? []
-    : ranks(graph, layer, ranked, ids, SHAPE.aspect >= 1 ? "LR" : "TB");
+    : ranks(graph, layer, ranked, ids, (way ? way === "RIGHT" : SHAPE.aspect >= 1) ? "LR" : "TB");
   return [...placed, ...floated(graph, layer, aside, placed)];
 }
 

@@ -42,12 +42,12 @@ actors:                                                 # the callers, renamed
 externals:                                              # outside systems that matter, by the
   Database:                                             # overview part reaching each
     at: api
-    type: code.database                                 # optional: wears the database icon
+    type: data.database                                 # optional: wears the database icon
     description: what it is
   Notification services: integrations
 ```
 
-Every key is optional. **Quote a value holding a colon and a space** (`description: "pings: HTTP or email"`): YAML reads it as a mapping otherwise. The brief is checked before anything is written: an external reached from no overview part, and a dial that is no whole number, are refused. Facts see outside *packages* (a framework, a driver), never outside *systems*, so a database or a mail service shows only when the brief names it. An external's `type` names a definition extending `external` (`code.database` wears the database icon); unset, it is a plain external. A model's description seeds its tour; the system's opens the top tour. Run `--dry` first, with the brief's `scope` (a dry run without it plans another library): it prints the plan, the overview's part names (the `parts` keys), the parts too small for the overview (under 3% of the lines; still in the library), each model's brief key, the paths picked (with the function each runs) and the next candidates.
+Every key is optional. **Quote a value holding a colon and a space** (`description: "pings: HTTP or email"`): YAML reads it as a mapping otherwise. The brief is checked before anything is written: an external reached from no overview part, and a dial that is no whole number, are refused. Facts see outside *packages* (a framework, a driver), never outside *systems*, so a database or a mail service shows only when the brief names it. An external's `type` names a definition extending `external` (`data.database` wears the database icon; `data` also has `document`, `file` and `queue`); unset, it is a plain external. A model's description seeds its tour; the system's opens the top tour. Run `--dry` first, with the brief's `scope` (a dry run without it plans another library): it prints the plan, the overview's part names (the `parts` keys), the parts too small for the overview (under 3% of the lines; still in the library), each model's brief key, the paths picked (with the function each runs) and the next candidates.
 
 
 ## What it decides

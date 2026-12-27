@@ -1,0 +1,32 @@
+%% Shop (context, regions as subgraphs): samples/example/overview/shop.yaml
+flowchart TD
+  https((https)) --> gateway
+  subgraph facing[Customer facing]
+    gateway[Gateway]
+    storefront[Storefront]
+  end
+  subgraph back[Back office]
+    payments[Payments]
+    orders[Orders]
+    subgraph fulfilment
+      inventory[Inventory]
+      shipping[Shipping]
+    end
+  end
+  subgraph data[Data]
+    records[Model]
+  end
+  subgraph runs[How it runs]
+    saga[Checkout saga]
+    flow[Fulfilment]
+    deploy[Deployment]
+    dash[Dashboard]
+  end
+  gateway -- routes --> storefront
+  storefront -- pay --> payments
+  storefront -- placed --> orders
+  payments --> charges((charges))
+  orders -- reserve --> inventory
+  orders -- ship --> shipping
+  shipping --> shipments((shipments))
+  hot>hot path] -.- gateway

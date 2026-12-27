@@ -12,7 +12,60 @@
         "parent": null,
         "name": "example",
         "description": "An online shop, invented as mndflow's worked example: customers browse a catalogue, place orders and pay by card; the shop reserves stock, charges through a card processor and books parcels with a carrier. It shows how one system is modelled from every side.",
-        "shown": ["services"],
+        "colormap": "shop-domains",
+        "colormaps": [
+          {
+            "name": "shop-domains",
+            "by": "tag",
+            "description": "Which part of the business a card serves, and where it stands.",
+            "fallback": "kind",
+            "rules": [
+              {
+                "match": "domain/payments",
+                "colour": 6,
+                "name": "Payments"
+              },
+              {
+                "match": "domain/orders",
+                "colour": 7,
+                "name": "Orders"
+              },
+              {
+                "match": "domain/fulfilment",
+                "colour": 5,
+                "name": "Fulfilment"
+              },
+              {
+                "match": "external api",
+                "colour": 8,
+                "name": "Outside"
+              },
+              {
+                "match": "lifecycle/active",
+                "status": "active",
+                "name": "In progress"
+              },
+              {
+                "match": "lifecycle/blocked",
+                "status": "blocked",
+                "name": "Blocked"
+              },
+              {
+                "match": "lifecycle/planned",
+                "status": "planned",
+                "name": "Planned"
+              },
+              {
+                "match": "lifecycle/done",
+                "status": "done",
+                "name": "Done"
+              }
+            ]
+          }
+        ],
+        "shown": [
+          "services"
+        ],
         "library": {
           "types": [
             {
@@ -135,6 +188,30 @@
               "id": "tag.external-api",
               "name": "external api",
               "description": "Speaks to a system nobody here runs."
+            },
+            {
+              "id": "tag.done",
+              "name": "done",
+              "description": "Built and running.",
+              "type": "tag.lifecycle"
+            },
+            {
+              "id": "tag.active",
+              "name": "active",
+              "description": "Being built now.",
+              "type": "tag.lifecycle"
+            },
+            {
+              "id": "tag.blocked",
+              "name": "blocked",
+              "description": "Waiting on something outside the team.",
+              "type": "tag.lifecycle"
+            },
+            {
+              "id": "tag.planned",
+              "name": "planned",
+              "description": "Agreed, not yet started.",
+              "type": "tag.lifecycle"
             }
           ]
         }

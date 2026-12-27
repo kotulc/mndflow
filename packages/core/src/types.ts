@@ -25,6 +25,30 @@ export type Placing = "auto" | "layered" | "treemap";
 /** The arrangements a diagram kind may say. */
 export const PLACINGS: readonly Placing[] = ["layered", "treemap"];
 
+/** **Which way a flow-type diagram runs** (the user, 2026-12-14; docs/layout-plan.md): down the
+ *  page or across it, said by the diagram, else its package's root, else `down`; never from the
+ *  canvas's shape. */
+export const DIRECTIONS = ["down", "across"] as const;
+
+export type Direction = (typeof DIRECTIONS)[number];
+
+/** **What a colormap reads first** (docs/colormaps.md): a card's tags, its kind or its folder. */
+export const COLORMAP_BY = ["tag", "kind", "folder"] as const;
+
+/** The colormaps every workspace has without a file: by kind (the look definitions give, the
+ *  default), by top-level tag in list order, and none (ink only). */
+export const COLORMAPS_BUILT_IN = ["kind", "tag", "none"] as const;
+
+/** **A colormap**: ordered rules giving a card its identity colour, its status or both by what it
+ *  matches, the rule order deciding per channel; `colour` an identity 1..8 (`--mnd-id-N`), else
+ *  an exact `hue`; `status` a `@mnd/glyphs` status. Resolved by `@mnd/glyphs` `resolve` and
+ *  `status_of`, whose shape this is. */
+export type Colormap = {
+  name: string; by: (typeof COLORMAP_BY)[number]; description?: string;
+  rules: { match: string; colour?: number; hue?: number; status?: string; name?: string }[];
+  fallback?: "kind" | "none";
+};
+
 /** Which way a line points: a setting, `line.dir`, said by its definition and overridable on the
  *  line, like any other. */
 export const DIRS = ["none", "forward", "back", "both"] as const;
@@ -214,6 +238,14 @@ export type Block = {
   of?: Id;
   /** A dataflow: the definition whose data it traces (2026-11-15). */
   datum?: Id;
+  /** A flow-type diagram's direction; on a package's root, every such diagram's in it
+   *  (`direction_of`). */
+  direction?: Direction;
+  /** The colormap a diagram's cards are coloured by, by name; on a package's root, every
+   *  diagram's in it (`colormap_named`). */
+  colormap?: string;
+  /** A package root's own colormaps, which it and its importers may name. */
+  colormaps?: Colormap[];
   /** A sequence's fragments: repeats and alternatives across its rows. */
   fragments?: Fragment[];
   /** A model's boxes open where its overview starts; unsaid, its primary parts. */

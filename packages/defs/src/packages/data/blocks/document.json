@@ -1,0 +1,8 @@
+{
+  "id": "document",
+  "name": "document",
+  "type": "external",
+  "description": "A document the system reads or writes: a page of structured text, such as a report, a form or a message body.",
+  "def": {},
+  "settings": { "card": { "icon": "data_document" } }
+}

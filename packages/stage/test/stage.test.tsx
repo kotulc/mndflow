@@ -57,7 +57,7 @@ describe("what a card wears", () => {
   const MARKS = ["reference", "definition", "package", "structure", "data"];
   const worn = (view: { container: HTMLElement }) =>
     Array.from(view.container.querySelectorAll(
-      ".react-flow__node :is(.mnd-role, .mnd-header-icon)"),
+      ".react-flow__node :is(.mnd-role, .mnd-card-icon)"),
                (el) => el.getAttribute("data-role"));
   const stamped = (view: { container: HTMLElement }) =>
     Array.from(view.container.querySelectorAll(".react-flow__node .mnd-mark"),
@@ -88,16 +88,16 @@ describe("what a card wears", () => {
     const view = mount();
     expect(view.container.querySelector(".mnd-frame .mnd-role")?.hasAttribute("data-holds"))
       .toBe(true);
-    expect(card(view, "block_pump").querySelector(".mnd-header-icon")?.hasAttribute("data-holds"))
+    expect(card(view, "block_pump").querySelector(".mnd-card-icon")?.hasAttribute("data-holds"))
       .toBe(false);
   });
 
   /** Never the word the mark already says. */
   it("drops the subtype word where the mark says the same thing", () => {
     const view = mount();
-    for (const el of Array.from(view.container.querySelectorAll(".mnd-header"))) {
-      const word = el.querySelector(".mnd-meta-kind")?.textContent;
-      const role = el.querySelector(".mnd-header-icon")?.getAttribute("data-role");
+    for (const el of Array.from(view.container.querySelectorAll(".mnd-head"))) {
+      const word = el.querySelector(".mnd-card-meta")?.textContent;
+      const role = el.querySelector(".mnd-card-icon")?.getAttribute("data-role");
       expect(word === undefined || word !== role).toBe(true);
     }
   });

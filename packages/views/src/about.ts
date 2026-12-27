@@ -157,10 +157,13 @@ export function boxed_place(graph: Graph, id: Id): Id | null {
   return at > 0 && graph.blocks[id.slice(0, at)] ? box_place(id.slice(0, at), id) : null;
 }
 
-/** **A block's colour on a map**: a diagram's its kind's, whatever it is typed by; else its own. */
+/** **A block's colour on a map**: its colormap's where one keys it; else a diagram's its kind's,
+ *  whatever it is typed by; else its own. Its status is its own either way. */
 export function colour_of(graph: Graph, id: Id): Look {
   const kind = diagram_kind(graph, id);
-  return kind ? entry_look(graph, kind) : look_of(graph, id);
+  const own = look_of(graph, id);
+  if (!kind || own.legend) return own;
+  return { ...entry_look(graph, kind), ...(own.status ? { status: own.status } : {}) };
 }
 
 /** **A tree row's colour edge and count**, for a host to hand its explorer: the block's map colour,

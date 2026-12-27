@@ -6,14 +6,18 @@
  *  a band in order — columns where the flow runs across, rows where it runs down, whichever fits
  *  the canvas — so lines run from band to band. */
 
-import { chain_of, children, drawn_in, edges_in, holders_in, inline, is_aside, is_grid, is_group,
-         is_interface, is_region, is_tie, flow_of, members_of, owner_of, type Graph, type Id, type Side } from "@mnd/core";
+import { chain_of, children, drawn_in, edges_in, holders_in, inline, is_aside,
+         is_grid, is_group, is_interface, is_region, is_tie, flow_of, members_of, owner_of,
+         type Graph, type Id, type Side } from "@mnd/core";
 import type { ELK, ElkNode } from "elkjs/lib/elk-api";
 import { ACROSS, outside_of, wall_of } from "./across";
 import { celled } from "./bands";
 import { flow_wall } from "./seat";
 import { beside } from "./float";
 import { gridded, size_of, SEAT, SHAPE, UNIT } from "./size";
+import { words_of } from "./look";
+import { flow_dir, type Way } from "./way";
+import { name_w, NAMED } from "./route";
 import type { Placed } from "./arrange";
 
 /** A room placed: every block it draws, from its own corner, and the extent they take; banded,
@@ -71,16 +75,15 @@ type Box = { id: Id; w?: number; h?: number; kids?: Box[]; region?: true };
  *  line to one of the room's own ports); `beside`,
  *  each note and the box it is tied to, which it sits next to in one rank; `structure`, a
  *  drawing of what there is rather than of what flows (class, entity), laid whichever way fits
- *  the canvas best. */
+ *  the canvas best; `named`, the longest name on the lines between a pair (`from\nto`), which
+ *  the ranks make room for, as dagre does; `dir`, a flow's fixed way, ELK's name for it. */
 type Spec = { root: Box; lines: [Id, Id][]; main?: Set<string>; ranked?: boolean;
-              walls?: Wall[]; beside?: [Id, Id][]; structure?: boolean };
+              walls?: Wall[]; beside?: [Id, Id][]; structure?: boolean;
+              named?: Record<string, string>; dir?: Way };
+
 
 /** A drawn box pulled toward a wall, and whether by one of the room's own ports. */
 type Wall = [Id, Side, boolean];
-
-/** **The kinds laid along an axis** (docs/diagrams/flow.md *Layout*): steps in one row along the
- *  canvas's long side, never wrapped, each step's first line straight on it. */
-const ALONG = ["flow", "state", "dataflow"];
 
 /** A group's compound: a box of its members. */
 const compound = (id: Id, kids: Box[]): Box => ({ id, kids });
@@ -111,6 +114,8 @@ function spec_of(graph: Graph, layer: Id): Spec {
   };
   const lines: [Id, Id][] = [];
   const beside: [Id, Id][] = [];
+  const named: Record<string, string> = {};
+  const many = new Map<string, number>();
   for (const e of edges_in(graph, layer)) {
     const [a, b] = [lift(e.from), lift(e.to)];
     if (!a || !b || a === b) continue;
@@ -118,12 +123,22 @@ function spec_of(graph: Graph, layer: Id): Spec {
     const note = is_tie(graph, e.id) ? [a, b].find((x) => is_aside(graph, x)) : undefined;
     if (note) {
       if (!beside.some(([n]) => n === note)) beside.push([note, note === a ? b : a]);
-    } else lines.push([a, b]);
+    } else {
+      lines.push([a, b]);
+      const pair = `${a}\n${b}`;
+      const words = words_of(graph, e.id);
+      if (words.length > (named[pair] ?? "").length) named[pair] = words;
+      many.set(pair, (many.get(pair) ?? 0) + 1);
+    }
   }
+  /** Lines one pair draws as one carry how many they are (`×3`), as the stage writes it. */
+  for (const [pair, n] of many) if (n > 1 && named[pair]) named[pair] += `×${n}`;
   const walls = walls_of(graph, layer, lift);
-  const extra = { ...(walls.length ? { walls } : {}), ...(beside.length ? { beside } : {}) };
+  const extra = { ...(walls.length ? { walls } : {}), ...(beside.length ? { beside } : {}),
+                  ...(Object.keys(named).length ? { named } : {}) };
   const kind = graph.blocks[layer]?.def ? layer : graph.blocks[layer]?.type;
-  if (!chain_of(graph, kind).some((d) => ALONG.includes(d.id))) return { root, lines, ...extra };
+  const dir = flow_dir(graph, layer);
+  if (!dir) return { root, lines, ...extra };
   /** A step's first line, in list order, is its main way on. */
   const firsts = new Map<Id, Id>();
   for (const [a, b] of lines) if (!firsts.has(a)) firsts.set(a, b);
@@ -134,11 +149,11 @@ function spec_of(graph: Graph, layer: Id): Spec {
   const start = steps.find((id) => !lines.some(([, b]) => b === id)) ?? steps[0];
   const way = new Set<Id>();
   for (let at = start; at && !way.has(at); at = firsts.get(at)) way.add(at);
-  if (way.size * 2 < steps.length) return { root, lines, ...extra };
+  if (way.size * 2 < steps.length) return { root, lines, dir, ...extra };
   /** **A dataflow ranks by role** (docs/diagrams/dataflow.md): its readers, the ends, last. */
   const ranked = chain_of(graph, kind).some((d) => d.id === "dataflow");
   return { root, lines, main: new Set([...firsts].map(([a, b]) => `${a}\n${b}`)),
-           ...(ranked ? { ranked } : {}), ...extra };
+           dir, ...(ranked ? { ranked } : {}), ...extra };
 }
 
 /** **What is across pulls toward its wall** (2026-11-21: paths readable): each drawn box a line
@@ -247,23 +262,34 @@ async function laid_out(spec: Spec): Promise<Placement> {
     /** The lines among this container's children: each end lifted to the child holding it. */
     const here = new Set(kids.map((k) => k.id));
     const pairs = new Set<string>();
+    /** The longest name on each pair's lines, which its rank gap makes room for. */
+    const names = new Map<string, string>();
     for (const [a, b] of spec.lines) {
       const ca = chain(a), cb = chain(b);
       const ia = ca.indexOf(box.id), ib = cb.indexOf(box.id);
       if (ia < 1 || ib < 1) continue;
       const [ua, ub] = [ca[ia - 1]!, cb[ib - 1]!];
-      if (ua !== ub && here.has(ua) && here.has(ub)) pairs.add(`${ua}\n${ub}`);
+      if (ua === ub || !here.has(ua) || !here.has(ub)) continue;
+      const p = `${ua}\n${ub}`;
+      pairs.add(p);
+      const name = spec.named?.[`${a}\n${b}`] ?? "";
+      if (name.length > (names.get(p) ?? "").length) names.set(p, name);
     }
     /** **A note is laid after the rest**, beside what it is tied to here (`float.ts`). */
     const notes = new Map((spec.beside ?? []).filter(([n, t]) => here.has(n) && here.has(t)));
-    /** A behaviour keeps its file order; anything else is read inputs first (`upstream`). */
+    /** Every container is read inputs first (`upstream`), a behaviour too: its file order breaks
+     *  ties only, so a loop listed out of order still ranks along the flow. */
     const kept = kids.filter((k) => !notes.has(k.id));
-    const ranked_kids = spec.main && box.id === spec.root.id ? kept
-      : upstream(kept.map((k) => k.id), [...pairs].map((p) => p.split("\n") as [Id, Id]))
-        .map((id) => kept.find((k) => k.id === id)!);
+    const ranked_kids = upstream(kept.map((k) => k.id),
+                                 [...pairs].map((p) => p.split("\n") as [Id, Id]))
+      .map((id) => kept.find((k) => k.id === id)!);
     const edges = [...pairs].map((p, i) => {
       const [a, b] = p.split("\n");
+      /** ELK makes room only for a label with text. */
+      const name = names.get(p);
       return { id: `e${i}`, sources: [a!], targets: [b!],
+               ...(name ? { labels: [{ id: `e${i}:name`, text: name, width: name_w(name.length),
+                                       height: NAMED.line }] } : {}),
                ...(spec.main?.has(p) ? { layoutOptions: STRAIGHT } : {}) };
     });
     /** The room's walls as ports, each joined to the children meeting what is across it. */
@@ -296,14 +322,14 @@ async function laid_out(spec: Spec): Promise<Placement> {
         : Math.abs(Math.log(Math.max(1, w) / Math.max(1, h) / how.aim));
       return { out, score };
     };
-    /** A behaviour runs one way, along the canvas's long side, never wrapped. */
+    /** A behaviour runs its one way, never wrapped. */
     const along = spec.main && box.id === spec.root.id;
     const tries = !ranked_kids.length ? [] : along
-      ? [await run({ ...layered(SHAPE.aspect >= 1 ? "RIGHT" : "DOWN"),
+      ? [await run({ ...layered(spec.dir!),
                      "elk.layered.wrapping.strategy": "OFF",
                      ...(spec.ranked ? { "elk.layered.layering.strategy": "LONGEST_PATH" } : {}) })]
       : edges.length || pulls.length
-      ? await Promise.all((spec.structure ? ["DOWN", "RIGHT"] : [flow_way()])
+      ? await Promise.all((spec.structure ? ["DOWN", "RIGHT"] : [spec.dir ?? flow_way()])
           .map((dir) => run({ ...layered(dir),
           ...(ports.length ? { "elk.layered.wrapping.strategy": "OFF",
                                "elk.separateConnectedComponents": "false" } : {}) })))
@@ -316,7 +342,7 @@ async function laid_out(spec: Spec): Promise<Placement> {
     const sizes = new Map(kids.map((k) => [k.id, { w: k.width, h: k.height }]));
     if (along && !spec.ranked && at.size) {
       const order = edges.map((e) => [e.sources[0]!, e.targets[0]!] as [Id, Id]);
-      const wide = SHAPE.aspect >= 1;
+      const wide = spec.dir === "RIGHT";
       const laid = wrapped(laned(at, ranked_kids.map((k) => k.id), order, wide), wide);
       return { ...noted_in(laid, notes, sizes), inner };
     }
@@ -501,7 +527,7 @@ async function joint(E: ELK, spec: Spec, pad: string): Promise<Done> {
       const [a, b] = p.split("\n");
       return { id: `j${i}`, sources: [a!], targets: [b!] };
     }),
-    layoutOptions: { ...layered(flow_way()), "elk.padding": pad,
+    layoutOptions: { ...layered(spec.dir ?? flow_way()), "elk.padding": pad,
                      "elk.hierarchyHandling": "INCLUDE_CHILDREN",
                      "elk.layered.wrapping.strategy": "OFF" } });
   const done = (n: ElkNode): Done => {
@@ -532,8 +558,11 @@ export function upstream(ids: readonly Id[], lines: readonly [Id, Id][]): Id[] {
     const order = ids.filter((id) => left.has(id));
     const sink = order.find((id) => !outs(id) && ins(id));
     const source = order.find((id) => !ins(id));
-    const pick = sink ?? source ?? order.reduce((b, id) =>
-      (outs(id) - ins(id) > outs(b) - ins(b) ? id : b));
+    /** In a cycle: the one sending most more than it takes, then the one most fed from the
+     *  front already placed, so the loop is entered where the flow comes in. */
+    const fed = (id: Id) => lines.filter(([a, b]) => b === id && head.includes(a)).length;
+    const gain = (id: Id) => (outs(id) - ins(id)) * lines.length + fed(id);
+    const pick = sink ?? source ?? order.reduce((b, id) => (gain(id) > gain(b) ? id : b));
     left.delete(pick);
     if (pick === sink) tail.unshift(pick);
     else head.push(pick);
@@ -565,7 +594,7 @@ function noted_in(laid: { w: number; h: number; at: Map<Id, Spot> },
 
 /** **Inputs to outputs along the canvas** (the user, 2026-11-21): left to right on a landscape
  *  canvas, top to bottom on a portrait one; never the other way to fit the shape better. */
-export function flow_way(): "RIGHT" | "DOWN" {
+export function flow_way(): Way {
   return SHAPE.aspect >= 1 ? "RIGHT" : "DOWN";
 }
 
@@ -636,9 +665,14 @@ const AIMS = [0.8, 1, 1.25, 1.6];
 /** A box laid in a container, from its corner. */
 type Spot = { x: number; y: number; w: number; h: number };
 
-/** **A long behaviour wraps** (the user, 2026-11-21: every diagram respects the canvas's
- *  aspect): its lanes cut across the axis between steps into rows (columns where the axis runs
- *  down), each read the same way, as many as bring the whole nearest the canvas's shape. */
+/** How many steps a flow's way runs before it folds. */
+const FOLD = 12;
+
+/** **A long behaviour folds** (2026-12-21: a 30-step call chain read as a thin strip): its way
+ *  cuts across the axis between steps into columns (rows where the axis runs across), each read
+ *  the same way, as few as keep each within `FOLD` steps, cut at the gaps nearest equal shares.
+ *  A way with anything beside it stays whole, as mermaid draws it.
+ *  The count comes from the steps alone, never the canvas, so a window never changes it. */
 function wrapped(laid: { w: number; h: number; at: Map<Id, Spot> }, wide: boolean)
     : { w: number; h: number; at: Map<Id, Spot> } {
   const spots = [...laid.at.values()];
@@ -654,13 +688,8 @@ function wrapped(laid: { w: number; h: number; at: Map<Id, Spot> }, wide: boolea
   const start = runs[0]?.[0] ?? 0;
   const [length, thick] = wide ? [laid.w - start, laid.h] : [laid.h - start, laid.w];
   const pitch = thick + UNIT * 2;
-  /** The rows that bring the whole nearest the shape, each cut at the gap nearest its share. */
-  const shape = (k: number) => {
-    const [a, b] = [length / k, k * pitch];
-    return Math.abs(Math.log((wide ? a / b : b / a) / SHAPE.aspect));
-  };
-  let rows = 1;
-  for (let k = 2; k <= cuts.length + 1; k++) if (shape(k) < shape(rows)) rows = k;
+  /** Only a plain chain folds: where a step stands beside another, the lanes would split. */
+  const rows = cuts.length + 1 < spots.length ? 1 : Math.ceil(spots.length / FOLD);
   if (rows === 1) return laid;
   const chosen = [...new Set(Array.from({ length: rows - 1 }, (_, i) => {
     const aim = start + (length * (i + 1)) / rows;
