@@ -21,7 +21,7 @@ import { shot_of, type Camera } from "./camera";
 import { current_of, usePresent } from "./present";
 import { usePlayed } from "./motion";
 import { DeckOverlay, type Opened } from "./DeckOverlay";
-import { at, useHostTheme } from "./host";
+import { at, useHostBar, useHostTheme, type Tool } from "./host";
 import { browser_files, browser_net } from "./ports";
 
 /** The three looks, each with the mark it wears: the suite's themes (`mndmap/theme.css`). */
@@ -689,41 +689,43 @@ export function App({ storage, boot, opening }: {
   const undoes = !!last_step && !last_step.mutations.some((m) => m.op === "checkpoint");
   const redoes = s.log().some((x) => x.status === "reverted");
 
+  const workspace = graph.blocks[graph.root]?.name ?? graph.root;
+  const held_of = `${counted(Object.values(graph.blocks).filter((b) => !b.def && b.parent).length, "block")} · ${counted(s.log().length, "step")}`;
+  const tools: Tool[] = [
+    { icon: "undo", title: "undo", disabled: !undoes, run: () => s.undo() },
+    { icon: "redo", title: "redo", disabled: !redoes, run: () => s.redo() },
+    { icon: "export_workspace", title: "export the workspace", run: () => void s.save() },
+    { icon: "import_file", title: "import a workspace", run: () => void load() },
+    { icon: "add_folder", title: "import a source folder: a folder of markdown cards and the definitions they name", run: () => void gather() },
+    // The one control that cannot be undone, so it asks first
+    { icon: "remove", title: "start a new workspace", run: () => {
+      if (confirm("Start a new workspace? This session is replaced, and it cannot be undone. Export first to keep a copy.")) s.reset();
+    } },
+  ];
+  const barred = useHostBar(workspace, held_of, tools);
+
   return (
     <div className={["app", hosted ? "hosted" : "", playing ? "presenting" : "",
                      playing?.paused ? "paused" : ""].filter(Boolean).join(" ")}
          {...zones.bind}>
-      {/* **The page holding the app names it**, so there the bar starts at the workspace. */}
-      <WorkspaceHeader brand={hosted ? null : "mndflow"}
+      {/* **The page holding the app names it**, so there the bar starts at the workspace; a page
+          with room for the bar in its ribbon draws it all. */}
+      {!barred && <WorkspaceHeader brand={hosted ? null : "MndFlow"}
         where={
           <button className="mnd-where" title="This session is kept in the browser. Export a snapshot to keep a copy elsewhere."
                   onClick={() => void s.save()}>
-            <b>{graph.blocks[graph.root]?.name ?? graph.root}</b>
-            <span>{counted(Object.values(graph.blocks).filter((b) => !b.def && b.parent).length,
-                           "block")} · {counted(s.log().length, "step")}</span>
+            <b>{workspace}</b>
+            <span>{held_of}</span>
           </button>
         }>
-          <button className="mnd-tool" title="undo" disabled={!undoes} onClick={() => s.undo()}><Icon name="undo" /></button>
-          <button className="mnd-tool" title="redo" disabled={!redoes} onClick={() => s.redo()}><Icon name="redo" /></button>
-          <button className="mnd-tool" title="export the workspace" onClick={() => void s.save()}>
-            <Icon name="export_workspace" />
-          </button>
-          <button className="mnd-tool" title="import a workspace" onClick={() => void load()}>
-            <Icon name="import_file" />
-          </button>
-          <button className="mnd-tool" title="import a source folder: a folder of markdown cards and the definitions they name"
-                  onClick={() => void gather()}>
-            <Icon name="add_folder" />
-          </button>
-          {/* The one control that cannot be undone, so it asks first. */}
-          <button className="mnd-tool" title="start a new workspace" onClick={() => {
-            if (confirm("Start a new workspace? This session is replaced, and it cannot be undone. Export first to keep a copy.")) s.reset();
-          }}><Icon name="remove" /></button>
+          {tools.map((x) => (
+            <button key={x.icon} className="mnd-tool" title={x.title} disabled={x.disabled} onClick={x.run}><Icon name={x.icon} /></button>
+          ))}
           {!hosted && <button className="mnd-tool" title={`theme: ${look.name} — click for ${next_look.name}`}
                   onClick={() => set_theme(next_look.name)}>
             <Icon name={look.icon} />
           </button>}
-      </WorkspaceHeader>
+      </WorkspaceHeader>}
 
       <Explorer
         graph={graph}
