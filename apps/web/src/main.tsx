@@ -5,6 +5,7 @@ import ELK from "elkjs/lib/elk-api.js";
 import elk_worker from "elkjs/lib/elk-worker.min.js?url";
 import { load_avoid, set_elk } from "@mnd/views";
 import wasm from "libavoid-wasm?url";
+import { at } from "./host";
 import { browser_storage } from "./ports";
 import "mndmap/theme.css";
 import "@mnd/theme/ramp.css";
@@ -26,10 +27,10 @@ set_elk(new ELK({ workerUrl: elk_worker }));
 
 /** The workspace and the router are loaded before the app mounts, so the session reads it at once
  *  and lines route round cards from the first draw. Storage empty opens the bootstrap's workspace. */
-void Promise.all([browser_storage(), load_avoid(wasm), fetch("/mndflow.yaml")
+void Promise.all([browser_storage(), load_avoid(wasm), fetch(at("/mndflow.yaml"))
   .then((r) => r.ok ? r.text() : "")]).then(async ([storage, , yaml]) => {
   const boot: Boot = boot_of(yaml);
-  const opening = storage.read() || !boot.workspace ? undefined : await fetch(boot.workspace)
+  const opening = storage.read() || !boot.workspace ? undefined : await fetch(at(boot.workspace))
     .then((r) => r.ok ? r.text() : undefined);
   createRoot(document.getElementById("root")!).render(
     <App storage={storage} boot={boot} opening={opening} />);

@@ -21,6 +21,7 @@ import { shot_of, type Camera } from "./camera";
 import { current_of, usePresent } from "./present";
 import { usePlayed } from "./motion";
 import { DeckOverlay, type Opened } from "./DeckOverlay";
+import { at, useHostTheme } from "./host";
 import { browser_files, browser_net } from "./ports";
 
 /** The three looks, each with the mark it wears: the suite's themes (`mndmap/theme.css`). */
@@ -39,7 +40,7 @@ export function App({ storage, boot, opening }: {
 }) {
   /** The session, made once. */
   const held = useRef<ReturnType<typeof session> | null>(null);
-  const catalogue = boot?.catalogue ?? CATALOGUE;
+  const catalogue = at(boot?.catalogue ?? CATALOGUE);
   held.current ??= session({ storage, files: browser_files(),
                              net: browser_net(), catalogue, floor: FLOOR, opening,
                              ...(boot?.view ? { start: boot.view as ViewKind } : {}) });
@@ -60,6 +61,8 @@ export function App({ storage, boot, opening }: {
   const [theme, set_theme] = useState<string>(
     () => localStorage.getItem("mnd.theme") ?? boot?.theme ?? "neo");
   const look = THEMES.find((t) => t.name === theme) ?? THEMES[0];
+  /** A site holding the app sets its theme, and has the button for it. */
+  const hosted = useHostTheme();
   const next_look = THEMES[(THEMES.indexOf(look) + 1) % THEMES.length]!;
   /** The tray — open, its tab, what it holds — and how the drawing looks: chrome the shell
    *  holds and the log never sees, kept where every host keeps it. */
@@ -104,9 +107,9 @@ export function App({ storage, boot, opening }: {
     return () => window.removeEventListener("mnd:full", full);
   }, [s]);
   useEffect(() => {
-    document.documentElement.dataset["theme"] = look.name;
-    localStorage.setItem("mnd.theme", look.name);
-  }, [look.name]);
+    document.documentElement.dataset["theme"] = hosted ?? look.name;
+    if (!hosted) localStorage.setItem("mnd.theme", look.name);
+  }, [look.name, hosted]);
 
   const graph = s.graph();
   const view = s.view();
@@ -697,10 +700,10 @@ export function App({ storage, boot, opening }: {
           <button className="mnd-tool" title="start a new workspace" onClick={() => {
             if (confirm("Start a new workspace? This session is replaced, and it cannot be undone. Export first to keep a copy.")) s.reset();
           }}><Icon name="remove" /></button>
-          <button className="mnd-tool" title={`theme: ${look.name} — click for ${next_look.name}`}
+          {!hosted && <button className="mnd-tool" title={`theme: ${look.name} — click for ${next_look.name}`}
                   onClick={() => set_theme(next_look.name)}>
             <Icon name={look.icon} />
-          </button>
+          </button>}
       </WorkspaceHeader>
 
       <Explorer

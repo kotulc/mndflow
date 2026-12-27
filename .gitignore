@@ -22,3 +22,7 @@ samples/*
 *.py[cod]
 # Packed glyphs for mndmap (packages/glyphs: npm run pack)
 packages/glyphs/*.tgz
+
+# The site: the app built into it, and its workspace (npm run build:site; mndsite)
+site/assets/app/
+.mndsite/

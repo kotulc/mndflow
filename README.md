@@ -87,6 +87,17 @@ npm run base                         # re-collect base from packages/defs/src/ba
 
 ---
 
+## The site
+
+**The project's pages and the app itself, published with [mndsite](https://github.com/kotulc/mndsite)** on every push to `main` (`.github/workflows/pages.yml`). The pages are `site/docs/`, the settings `mndsite.yaml`. The app is built into `site/assets/app/`, which Git ignores, and `site/docs/app.md` shows it.
+
+```sh
+npm run build:site                    # the app, into the site
+npx github:kotulc/mndsite dev         # the site, http://localhost:3000
+```
+
+---
+
 ## The documents
 
 Under `docs/`, and they describe the **goal state** rather than what is built. They span both mndflow and mndmap:
