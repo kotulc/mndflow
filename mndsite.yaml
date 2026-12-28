@@ -12,18 +12,11 @@ assets: ./site/assets
 nav_order:
   "": [app, overview, guide, agents]
 
-landing_page: /app/   # the project opens on its app; the docs are behind the navbar's icon
+landing_page: /app/   # the project opens on its app; its docs are behind the navbar's icon
 
 display:
   crumbs: false
-  # The mnd projects, each at its own address
-  ribbon:
-    - { title: MndSpace, url: "https://mndspace.io/" }
-    - { title: Projects, url: "https://mndspace.io/projects/" }
-    - { title: MndFlow, url: / }
-    - { title: MndMap, url: "https://kotulc.github.io/mndmap/" }
-    - { title: MndSite, url: "https://kotulc.github.io/mndsite/" }
-    - { title: Studies, url: "https://mndspace.io/studies/" }
+  ribbon: app   # the app's own readout and tools, and no links
   navbar:
     - { title: Docs, url: /overview/, icon: docs }
     - browse
@@ -35,3 +28,4 @@ theme:
   navbar: background
   footer: background
 footer: MndFlow · MIT Licensed
+credit: { title: Powered by MndSpace, url: "https://mndspace.io/" }
