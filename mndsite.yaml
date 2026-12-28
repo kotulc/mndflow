@@ -1,8 +1,8 @@
 # mndflow's site: its pages and the app. `npm run build:site` builds the app into it.
-title: mndflow
+title: MndFlow
 description: Rapid visual modeling for understanding complex systems
 icon: /assets/mark.svg
-icon_mono: true
+icon_mono: accent
 repo_url: https://github.com/kotulc/mndflow
 
 content: ./site/docs
@@ -10,13 +10,15 @@ output: ./dist/site
 assets: ./site/assets
 
 nav_order:
-  "": [app, guide, agents]
+  "": [app, overview, guide, agents]
+
+landing_page: /app/   # the project opens on its app; its docs are behind the navbar's icon
 
 display:
   crumbs: false
+  ribbon: app   # the app's own readout and tools, and no links
   navbar:
-    - { title: Open the app, url: /app/ }
-    - { title: mndspace, url: "https://mndspace.io/" }
+    - { title: Docs, url: /overview/, icon: docs }
     - browse
     - github
     - theme
@@ -25,4 +27,5 @@ theme:
   default: dark
   navbar: background
   footer: background
-footer: mndflow · MIT Licensed
+footer: MndFlow · MIT Licensed
+credit: { title: Powered by MndSpace, url: "https://mndspace.io/" }

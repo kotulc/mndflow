@@ -82,13 +82,36 @@ input:focus { outline: none; border-color: var(--mnd-accent); }
   grid-column: 1 / -1;
   min-width: 0;
   padding: 0 var(--mnd-space-3);
+  /* The body row draws the one rule between them. */
+  border-bottom: none;
+}
+
+/* **In a site's page** (mndsite `layout: app`) the bar is the site navbar's second row: the
+   workspace starts under the site's mark, and the tools stand in its icons' columns. */
+.app.hosted > .mnd-appbar { padding-inline: 24px; }
+.app.hosted > .mnd-appbar .mnd-where { margin-left: -4px; }
+.app.hosted > .mnd-appbar .mnd-tools { gap: 8px; }
+.app.hosted > .mnd-appbar .mnd-tool { width: 36px; padding: 0; }
+@media (max-width: 767px) {
+  .app > .mnd-appbar .mnd-where > span { display: none; }
+  .app.hosted > .mnd-appbar { padding-inline: 24px 16px; }
+  .app.hosted > .mnd-appbar .mnd-tools { gap: 0; }
 }
 
 .mnd-appbar h1 { flex: none; margin: 0; font: inherit; }
 .mnd-appbar h1::before { content: "▚ "; color: var(--mnd-accent); }
 
 /* How much is under the session: a quiet word that saves when pressed. */
-.mnd-identity > button.mnd-where { padding: 2px 4px; }
+.mnd-identity > button.mnd-where {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  padding: 2px 4px;
+  overflow: hidden;
+}
+.mnd-where > b { overflow: hidden; color: var(--mnd-ink); font-weight: 600; text-overflow: ellipsis; }
+.mnd-tool:disabled { opacity: 0.35; background: none; color: var(--mnd-dim); cursor: default; }
 .mnd-identity > button.mnd-where:hover { color: var(--mnd-ink); background: none; }
 
 /* The body row, below the header. */
@@ -293,8 +316,8 @@ input:focus { outline: none; border-color: var(--mnd-accent); }
   flex: none;
   display: flex;
   align-items: center;
+  padding: 2px;
   color: var(--mnd-dim);
-  pointer-events: none;
 }
 
 .tray-bar:hover .tray-chevron { color: var(--mnd-accent); }
@@ -404,3 +427,37 @@ input:focus { outline: none; border-color: var(--mnd-accent); }
   border-left: 1px solid var(--mnd-line);
 }
 .app > main.side > .tray.open.big { width: 100%; }
+
+/* **A side panel folds to its own edge**: a rail as wide as the bars are tall, so its chevron stays
+   in their row. The tray at the foot folds to its bar instead. */
+.rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: var(--bar);
+  height: 100%;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: var(--mnd-surface);
+  color: var(--mnd-dim);
+}
+.rail:hover { color: var(--mnd-ink); }
+.rail:focus-visible { outline-offset: -2px; }
+.rail-chevron { display: grid; place-items: center; flex: none; height: var(--bar); }
+.rail-name {
+  overflow: hidden;
+  max-height: 60%;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+}
+/* Sized here: a tray is a container, so its own width never comes from what it holds. */
+.app > main.side > .tray.shut {
+  width: calc(var(--bar) + 1px);
+  border-top: none;
+  border-left: 1px solid var(--mnd-line);
+}

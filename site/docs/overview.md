@@ -3,7 +3,7 @@ title: Overview
 description: Rapid visual modeling for understanding complex systems
 ---
 
-# mndflow
+# MndFlow
 
 **mndflow turns a system into blocks you can explore.** The system can be code, a set of documents,
 hardware, or something not built yet. You see each layer as a block diagram and move through the same

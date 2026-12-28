@@ -4,9 +4,6 @@ import type { Id } from "@mnd/core";
 import { at_seat, box_of, look_key, perch_id, FRAME, type BoxNode, type Frame,
          type LineEdge, type Scene } from "@mnd/views";
 
-/** Fitting frames what is there; it never magnifies. */
-export const FIT = { padding: 0.25, maxZoom: 1 };
-
 /** How far a press travels before it is a drag. */
 export const NUDGE = 5;
 

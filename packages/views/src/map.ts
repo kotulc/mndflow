@@ -133,12 +133,13 @@ export function layer_map(graph: Graph, layer: Id, open?: readonly Id[],
   const model = used_model(graph, layer);
   if (!model) {
     const kids = layer_tree(graph, layer).map(leaf_of(graph));
-    /** A package or a folder is framed by its own box. */
+    /** A package or a folder is framed by its own box. Each is a drawing of its own (`entered`),
+     *  never the map it is entered from. */
     const filing = is_filing(graph, layer);
     const top = filing ? [framed(layer, kids)] : kids;
     const scene = mapped(graph, { id: MAP_ROOT, kids: top }, "models", [layer], CANVAS, group);
     return narrowed({ ...scene, layer, trail: trail_of(graph, layer),
-                      ...(filing ? { entered: layer } : {}) }, group);
+                      entered: layer }, group);
   }
   const shown = new Set(open ?? opened(graph, layer, model));
   /** A box or a chip that can hold something opens and closes; a group's panel never does, and
@@ -157,7 +158,7 @@ export function layer_map(graph: Graph, layer: Id, open?: readonly Id[],
   const kids = layer_tree(graph, layer, shown).map(toggled);
   const middle = mapped(graph, { id: MAP_ROOT, kids: [framed(layer, kids)] }, "models", [keep],
                         { w: CANVAS.w, h: CANVAS.h - about_room() }, group);
-  return narrowed({ ...around(graph, model, layer, middle), layer,
+  return narrowed({ ...around(graph, model, layer, middle), layer, entered: layer,
                     trail: trail_of(graph, layer) }, group);
 }
 

@@ -34,6 +34,9 @@
 
 /* Folding reads down one column at the panel's right edge: the bar's, then each section's own
    at the far end of its root row. */
+.explorer .bar > .shut-panel { display: inline-flex; margin-left: -4px; padding: 2px; color: var(--mnd-dim); }
+.explorer .bar > .shut-panel:hover { color: var(--mnd-ink); }
+
 .explorer .bar > .fold,
 .explorer .tree li > .fold {
   margin-left: auto;

@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState, type RefObject } from "react";
 import type { Graph, Id } from "@mnd/core";
 import { CardFace, Facts, Holds, UsedIn } from "@mnd/theme";
 import { hover_of, type FaceProps } from "@mnd/views";
+import { on_pointed } from "./pointed";
 
 /** How long the pointer rests before the first card shows, before the next while one has shown
  *  lately, and how long it may be away before the next one waits again, in milliseconds. Both
@@ -126,17 +127,18 @@ function useResting(host: RefObject<HTMLElement>): At | null {
       on = null;
       set_at(null);
     };
-    el.addEventListener("pointerover", over);
+    const unpoint = on_pointed(el, over);
     el.addEventListener("pointerout", out);
     el.addEventListener("pointerdown", away);
-    el.addEventListener("wheel", away, { passive: true });
+    /** Caught on the way down, as the canvas keeps the wheel (`wheel.ts`). */
+    el.addEventListener("wheel", away, { passive: true, capture: true });
     return () => {
       clearTimeout(wait);
       clearTimeout(cool);
-      el.removeEventListener("pointerover", over);
+      unpoint();
       el.removeEventListener("pointerout", out);
       el.removeEventListener("pointerdown", away);
-      el.removeEventListener("wheel", away);
+      el.removeEventListener("wheel", away, true);
     };
   }, [host]);
   return at;

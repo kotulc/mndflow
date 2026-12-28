@@ -2,9 +2,8 @@
 
 import { useCallback, useMemo, useRef } from "react";
 import {
-  Background, BackgroundVariant, Controls, NodeToolbar, Panel, Position,
+  Background, BackgroundVariant, NodeToolbar, Panel, Position,
   PanOnScrollMode, ReactFlow, ReactFlowProvider, SelectionMode, ViewportPortal, useReactFlow,
-  useStore,
 } from "@xyflow/react";
 import type { Point, Spot } from "@mnd/core";
 import { box_of, extent, lines_drawn, nearest_seat, routes_of, taken_on, ACROSS, DRAWN_BY, FRAME, UNIT,
@@ -20,10 +19,13 @@ import { useDrag } from "./drag";
 import { useDraw } from "./draw";
 import { Grips } from "./Grips";
 import { kind_of, spread, LINES } from "./pointer";
-import { paged, useCamera, useFit, useRoom, type Shot } from "./room";
+import { paged, useCamera, useRoom, type Shot } from "./room";
 import { Sweeping } from "./Sweeping";
 import { useSync } from "./sync";
 import { MotionContext } from "./motion";
+import { useWheel } from "./wheel";
+import { useZoom } from "./zoom";
+import { ZoomTools } from "./ZoomTools";
 
 export type { Adjust, FlowViewProps, Gesture, Landing };
 export { DRAGGED };
@@ -48,7 +50,6 @@ function Canvas(props: FlowViewProps) {
   /** Whether the press under way is one, so the pane's own reset leaves the pick alone. */
   const second = useRef(false);
   const { frame, seen } = useRoom(scene);
-  const fit = useFit(frame, seen);
   const { nodes, edges, moved, rewired, chose, again } =
     useSync(scene, picked, frame, onPick, second);
   /** **Where the camera looks**: the host's shot, else the drawing whole — read down the page
@@ -57,9 +58,9 @@ function Canvas(props: FlowViewProps) {
   const shot: Shot = props.shot ?? { box: null, reveal: at_focus ? box_of(at_focus) : null,
                                      ...(paging ? { page: { reach: wide, widest, most } } : {}) };
   const scroll = !!shot.page;
-  const { cut, fresh } = useCamera(scene, shot, seen, onLand);
-  /** The zoom, which the drawing's CSS reads. */
-  const zoom = useStore(useCallback((st) => st.transform[2], []));
+  const { cut, fresh, take, show_all } = useCamera(scene, shot, seen, onLand);
+  const zoom = useZoom();
+  useWheel(!scroll, take);
   /** **Zoom only zooms**: on a map, from the whole map fitted; never below the floor, as before
    *  the canvas is measured. */
   const whole = useMemo(() => {
@@ -266,9 +267,10 @@ function Canvas(props: FlowViewProps) {
       /** Depth is the notation's, not the selection's. */
       elevateNodesOnSelect={false}
       elevateEdgesOnSelect={false}
-      /** Left works what is there, right draws; the middle button pans. */
-      panOnDrag={[1]}
-      selectionOnDrag
+      /** Left works what is there, right draws; the middle button pans. **A map is only read**, so
+          there the left button pans too: it has nothing to sweep up. */
+      panOnDrag={scene.areas ? PAN_MAP : PAN}
+      selectionOnDrag={!scene.areas}
       /** Shift does not start the library's selection. */
       selectionKeyCode={null}
       selectionMode={SelectionMode.Full}
@@ -281,8 +283,9 @@ function Canvas(props: FlowViewProps) {
       /** Deleting is the app's. */
       deleteKeyCode={null}
       zoomOnDoubleClick={false}
-      /** Scrolled, the wheel and the pinch move down the page; the zoom is the fit's. */
-      zoomOnScroll={!scroll}
+      /** Scrolled, the wheel and the pinch move down the page; the zoom is the fit's.
+          Else both zoom, eased (`wheel.ts`). */
+      zoomOnScroll={false}
       zoomOnPinch={!scroll}
       panOnScroll={scroll}
       panOnScrollMode={PanOnScrollMode.Vertical}
@@ -376,7 +379,7 @@ function Canvas(props: FlowViewProps) {
                     gap={UNIT} offset={UNIT / 2}
                     lineWidth={1} className="mnd-lattice" />
       ) : null}
-      {chrome && !scroll ? <Controls showInteractive={false} fitViewOptions={fit} /> : null}
+      {chrome && !scroll ? <ZoomTools onFit={show_all} /> : null}
     </ReactFlow>
     </MotionContext.Provider>
     </HopsContext.Provider>
@@ -410,6 +413,10 @@ export function FlowView({ naming = null, onNamed, ...props }: FlowViewProps) {
     </ReactFlowProvider>
   );
 }
+
+/** The buttons that pan: one array each, so React Flow never sees a fresh one. */
+const PAN = [1];
+const PAN_MAP = [0, 1];
 
 /** The most a map is magnified: enough for a chip to fill the view as it is entered. */
 const MAP_ZOOM = 16;

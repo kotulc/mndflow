@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { FLOOR, modeled } from "@mnd/fixtures";
 import { definition_uses, fold, ROOT } from "@mnd/core";
-import { facts_of, library_map, model_map, model_tree, type BoxNode } from "../src/index";
+import { facts_of, layer_map, library_map, model_map, model_tree, type BoxNode } from "../src/index";
 
 const g = fold(modeled(), FLOOR);
 /** Every package shown, as a viewer toggling them all on sees them. */
@@ -25,6 +25,14 @@ describe("the models' map", () => {
     expect(ids).toEqual(expect.arrayContaining(["shop", "far"]));
     expect(ids).not.toContain("service");
     expect(ids).not.toContain("cards");
+  });
+});
+
+describe("a map entered", () => {
+  it("is a drawing of its own, never the map it was entered from", () => {
+    expect(model_map(g, model_tree(g, all)).entered).toBeUndefined();
+    expect(layer_map(g, "shop").entered).toBe("shop");
+    expect(layer_map(g, ROOT).entered).toBe(ROOT);
   });
 });
 

@@ -44,6 +44,8 @@ export type TrayProps = {
   lists?: "domain" | "structure";
   open: boolean;
   onOpen: (open: boolean) => void;
+  /** Which edge it is docked to and folds to; the foot unless said. */
+  dock?: "foot" | "side";
   /** What the canvas has, which is what the tray is about. The tray never sets it: a table
    *  lights a row of its own, and *view* is what asks for the selection to move. */
   picked: readonly Id[];
@@ -249,6 +251,7 @@ export function Tray(props: TrayProps) {
       foot={foot}
       open={open}
       onOpen={onOpen}
+      {...(props.dock ? { dock: props.dock } : {})}
       big={big}
       onBig={set_big}
       word={word}

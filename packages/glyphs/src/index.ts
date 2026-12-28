@@ -31,8 +31,9 @@ export const PATHS = {
   // shown in the state it names, so `fold_all` is what an open section wears.
   fold_all: "M6.5 9l5.5 5.5L17.5 9",
   unfold_all: "M9 6.5l5.5 5.5L9 17.5",
-  /** Folding the lowest open layer back toward the top rows: a chevron folding against a bar. */
-  fold_branches: "M14 6.5L8.5 12l5.5 5.5M17.5 6v12",
+  /** Folding the lowest open layer back toward the top rows: two chevrons closing on each other,
+   *  so it never reads as a panel folding to its edge. */
+  fold_branches: "M7 4.5l5 5 5-5M7 19.5l5-5 5 5",
   // Playing a presentation (2026-11-21), drawn solid: play, pause, the stops either side, stop.
   play: "M7 5l12 7-12 7z",
   pause: "M6.5 5h4v14h-4zM13.5 5h4v14h-4z",
@@ -47,6 +48,9 @@ export const PATHS = {
   // them with sort.
   more: "M6.5 9.5l5.5 5 5.5-5",
   less: "M6.5 14.5l5.5-5 5.5 5",
+  /** The same for a panel at a side: each points the way the panel will go. */
+  to_left: "M14.5 6.5L9 12l5.5 5.5",
+  to_right: "M9.5 6.5L15 12l-5.5 5.5",
   up: "M12 19.5V6M6 12l6-6 6 6",
   // How much room the panel takes, which is a different question from whether
   // it is open. Arrows to the edges and back, so neither reads as a chevron.

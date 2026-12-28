@@ -87,7 +87,8 @@ beforeAll(async () => {
                                 server: { port: 5190 }, logLevel: "error" });
   await server.listen();
   url = server.resolvedUrls!.local[0];
-  browser = await chromium.launch({ channel: "msedge" });
+  browser = await chromium.launch(process.env["BROWSER"] ? { executablePath: process.env["BROWSER"] }
+    : { channel: "msedge" });
 
   /** The first load compiles the app on demand: done once here, so no test pays for it. */
   const warm = await browser.newPage();

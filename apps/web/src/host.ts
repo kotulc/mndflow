@@ -1,6 +1,7 @@
 /** Where the app is served, and the page it sits in when a site holds it. */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { GRID, paths, type IconName } from "@mnd/glyphs";
 
 /** The suite's themes (`mndmap/theme.css`): a host may ask for any of them. */
 const SUITE = ["light", "dark", "modern", "neo"];
@@ -27,3 +28,30 @@ export function useHostTheme(): string | null {
 }
 
 const suited = (name: unknown): string | null => typeof name === "string" && SUITE.includes(name) ? name : null;
+
+/** A control in the app's bar, by its icon. */
+export type Tool = { icon: IconName; title: string; disabled?: boolean; run: () => void };
+
+/** **The bar handed to the page holding the app**, as data: whether the page draws it (mndsite's
+ *  ribbon, where it has room; `components/AppBar.jsx` lists the messages). `?bar=host` says so on
+ *  opening, and the page tells of each change. */
+export function useHostBar(title: string, detail: string, tools: Tool[]): boolean {
+  const framed = parent !== window;
+  const [taken, set_taken] = useState(() => framed && new URLSearchParams(location.search).get("bar") === "host");
+  const said = JSON.stringify({ type: "mnd:bar", title, detail,
+    tools: tools.map((t) => ({ id: t.icon, label: t.title, icon: paths(t.icon), grid: GRID, disabled: !!t.disabled })) });
+  useEffect(() => { if (framed) parent.postMessage(JSON.parse(said), location.origin); }, [framed, said]);
+
+  const held = useRef(tools);
+  held.current = tools;
+  useEffect(() => {
+    const hear = (e: MessageEvent) => {
+      if (!framed || e.origin !== location.origin || e.source !== parent) return;
+      if (e.data?.type === "mnd:bar-taken") set_taken(!!e.data.taken);
+      if (e.data?.type === "mnd:press") held.current.find((t) => t.icon === e.data.id && !t.disabled)?.run();
+    };
+    window.addEventListener("message", hear);
+    return () => window.removeEventListener("message", hear);
+  }, [framed]);
+  return taken;
+}
