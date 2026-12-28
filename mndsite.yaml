@@ -10,7 +10,7 @@ output: ./dist/site
 assets: ./site/assets
 
 nav_order:
-  "": [app, overview, guide, agents]
+  "": [app, overview, guide, network, agents]
 
 landing_page: /app/   # the project opens on its app; its docs are behind the navbar's icon
 

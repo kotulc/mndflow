@@ -47,6 +47,27 @@ export async function browser_storage(): Promise<Storage> {
   };
 }
 
+/** **A network of sites as a workspace**: the model an index (mndfeed) gives at `?network=<its address>`,
+ *  held for this visit alone. Null when none is asked for; an index that does not answer opens on
+ *  a block saying so. */
+export async function network_of(query: string): Promise<{ storage: Storage; opening: string } | null> {
+  const asked = new URLSearchParams(query).get("network");
+  if (!asked) return null;
+  const storage: Storage = { read: () => null, write() {}, clear() {} };
+  const lost = (name: string) => ({ storage, opening: JSON.stringify({ schema: "1.0", id: "workspace", graph: { root: "workspace",
+    blocks: { workspace: { id: "workspace", parent: null, name } }, edges: {} } }) });
+  let at: URL;
+  try { at = new URL("api/model", new URL(asked, location.href).href.replace(/\/*$/, "/")); } catch { return lost("That is not a network's address"); }
+  if (!["http:", "https:"].includes(at.protocol)) return lost("That is not a network's address");
+  try {
+    const got = await fetch(at, { signal: AbortSignal.timeout(15_000) });
+    if (!got.ok) throw new Error(String(got.status));
+    return { storage, opening: await got.text() };
+  } catch {
+    return lost(`${at.host} could not be reached`);
+  }
+}
+
 /** Every body in a mutation, including those inside a checkpoint's blocks. */
 function bodies(m: Mutation): { body?: unknown }[] {
   if (m.op === "set_body") return [m];
