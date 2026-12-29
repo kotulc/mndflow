@@ -29,6 +29,29 @@ export function useHostTheme(): string | null {
 
 const suited = (name: unknown): string | null => typeof name === "string" && SUITE.includes(name) ? name : null;
 
+/** What a search found in the app, as the page's search box lists it. */
+export type Found = { id: string; label: string; detail?: string; icon?: IconName };
+
+/** **The page's search, reaching into the app**: the page tells what is typed (`mnd:find`), is answered with what the
+ *  app holds of it (`mnd:found`), and says which was chosen (`mnd:pick`). `typed` and `pick` are called for each. */
+export function useHostFind(find: (words: string) => Found[], typed: (words: string) => void, pick: (id: string) => void) {
+  const held = useRef({ find, typed, pick });
+  held.current = { find, typed, pick };
+  useEffect(() => {
+    if (parent === window) return;
+    const hear = (e: MessageEvent) => {
+      if (e.origin !== location.origin || e.source !== parent) return;
+      if (e.data?.type === "mnd:pick" && typeof e.data.id === "string") held.current.pick(e.data.id);
+      if (e.data?.type !== "mnd:find" || typeof e.data.words !== "string") return;
+      held.current.typed(e.data.words);
+      parent.postMessage({ type: "mnd:found", words: e.data.words, items: held.current.find(e.data.words) }, location.origin);
+    };
+    window.addEventListener("message", hear);
+    parent.postMessage({ type: "mnd:finds" }, location.origin);
+    return () => window.removeEventListener("message", hear);
+  }, []);
+}
+
 /** A control in the app's bar, by its icon. */
 export type Tool = { icon: IconName; title: string; disabled?: boolean; run: () => void };
 

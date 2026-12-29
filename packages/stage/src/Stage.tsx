@@ -10,10 +10,9 @@ import { FlowView, type Adjust, type Gesture, type Landing } from "./Flow";
 import { Legend, type Corner } from "./Legend";
 import { moves_of, type Move } from "./moves";
 import { cell_key } from "./nodes";
-import { Icon } from "@mnd/theme";
+import { Crumbs, Icon } from "@mnd/theme";
 import { area_under, boxed_place, box_of, clear_of, holds, swept_cells, towards, BLOCK, CELL,
          type Scene } from "@mnd/views";
-import { Crumbs } from "./Crumbs";
 import { Hover } from "./Hover";
 import { path_rules, usePath } from "./path";
 import type { Motion } from "./motion";

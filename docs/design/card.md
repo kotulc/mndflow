@@ -34,7 +34,8 @@ A card is how a diagram draws a part: the element itself, carrying its own conte
 | *what is it?* | the header: name, its meta line, its kind's icon |
 | *what does it hold or say?* | its face: attributes table, fields and behaviours, body, picture |
 | *what does it connect to?* | seats on its walls, and lines to other cards |
-| *can I go in?* | a stacked edge, and its icon lit |
+| *can I go in?* | a thick border, and its icon lit |
+| *does it have a presentation?* | its ▶; a stack of slides behind it where there is nothing else to open |
 
 
 ## Faces
@@ -69,7 +70,7 @@ A card is how a diagram draws a part: the element itself, carrying its own conte
 | Group | Frame |
 |---|---|
 | parts: blocks, usages, references | solid, filled |
-| diagrams | as a part, with a stacked edge |
+| diagrams | as a part, with a thick border |
 | holders: folder, grid, group, region | heading. A folder is solid neutral, a group is dashed, a region is a band |
 | marks: start, end, decision | the shape alone |
 | annotations: note, label | note on the document face, label on text alone |

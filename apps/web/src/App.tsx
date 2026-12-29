@@ -514,6 +514,15 @@ export function App({ storage, boot, opening }: {
     }
   };
 
+  /** **Opened at a block** (`?open=<id>`): a story or a page links to the part it tells of. A block
+   *  this workspace does not have opens nothing. */
+  const asked = useRef(new URLSearchParams(location.search).get("open"));
+  useEffect(() => {
+    const id = asked.current;
+    asked.current = null;
+    if (id && s.graph().blocks[id]) enter(id);
+  }, []);
+
   /** **In development, actions reachable from the page** (`window.mnd`): a script drives the app
    *  to each diagram to look at it, as a user would by double-click. */
   useEffect(() => {

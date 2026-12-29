@@ -161,14 +161,22 @@
 .mnd-flow .mnd-card.card-face[data-shape="diamond"].definition::after { background: var(--mnd-ground); }
 .mnd-flow .mnd-card.card-face[data-shape="diamond"].picked::before { inset: -2px; background: var(--mnd-accent); }
 
-/* **A card with a drawing of its own wears a stacked edge**: a second card's edge behind it, so
-   what opens reads at a glance, in every theme. A shadow draws only outside the border, so an
-   outlined definition stays clear inside. */
+/* **Two edges, one meaning each, never both**, the same in every tool of the suite (the reader, mndmap, mndsite): a
+   thick border is a card with more inside, and a stack of slides is a presentation, each sheet narrower and further
+   up. The slides draw only outside the border, so an outlined definition stays clear inside. */
+.mnd-flow .mnd-card.card-face { --deep: 0 0 transparent; --slides: 0 0 transparent; }
 .mnd-flow .mnd-card.card-face.container {
-  box-shadow: 3px 3px 0 -1px var(--mnd-ground), 3px 3px 0 0 var(--card-edge, var(--card-line));
+  --deep: inset 0 0 0 2px var(--card-edge, var(--card-line));
+  border-color: var(--card-edge, var(--card-line));
 }
-.mnd-flow .mnd-card.card-face.container.picked {
-  box-shadow: var(--pick-ring), 3px 3px 0 -1px var(--mnd-ground), 3px 3px 0 0 var(--mnd-accent) !important;
+.mnd-flow .mnd-card.card-face.deck {
+  --slides: 0 -5px 0 -3px var(--mnd-ground), 0 -5px 0 -2px var(--card-edge, var(--card-line)),
+            0 -10px 0 -6px var(--mnd-ground), 0 -10px 0 -5px var(--card-line);
+}
+.mnd-flow .mnd-card.card-face:is(.container, .deck) { box-shadow: var(--deep), var(--slides); }
+.mnd-flow .mnd-card.card-face:is(.container, .deck).picked {
+  --deep: 0 0 transparent;
+  box-shadow: var(--pick-ring), var(--slides) !important;
 }
 
 /* An interface, seated on a wall. */
@@ -411,6 +419,8 @@
   border-left: 6px solid var(--card-edge, var(--card-line));
   background: color-mix(in oklch, var(--card-edge, var(--mnd-dim)) 10%, var(--mnd-surface));
 }
+/* What opens has a thick border, as a card's (`.container`), drawn inside so that nothing in it moves */
+.mnd-map-chip:is(.holds, .diagram) { box-shadow: inset 0 0 0 2px color-mix(in oklch, var(--card-edge, var(--mnd-dim)) 70%, transparent); }
 .mnd-map-chip.folder {
   border: 1.5px solid var(--wall);
   border-left: 6px solid var(--mnd-dim);

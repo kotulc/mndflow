@@ -3,8 +3,8 @@
  *  card of a diagram, and the deck written from it, is coloured by one rule set. */
 
 import { BASE_PACKAGE, chain_of, colormap_of, def_at, is_built_in_colormap, layer_of, package_of,
-         packages, path, shown_name, tag_path, tags_of, type Graph, type Id } from "@mnd/core";
-import { hue_of, problems, resolve, status_of, type Subject } from "@mnd/glyphs";
+         packages, path, setting_of, shown_name, tag_path, tags_of, type Graph, type Id } from "@mnd/core";
+import { hue_of, is_status, problems, resolve, status_of, type Subject } from "@mnd/glyphs";
 import type { Look } from "./look";
 
 
@@ -28,8 +28,14 @@ function kind_path(graph: Graph, type: Id): string {
  *  hue, its identity and its legend row, and the first status rule its status; with no colour
  *  rule, the colormap's fallback — the look its kind gives, keyed by its kind's word after the
  *  rules, so no colour shows unnamed — or none. `kind`, the default, leaves every look as it is:
- *  each card says its kind. */
+ *  each card says its kind. A card's own `card.status` stands over a rule's. */
 export function mapped(graph: Graph, id: Id, look: Look): Look {
+  const said = coloured(graph, id, look);
+  const own = setting_of(graph, id, "card")["status"];
+  return is_status(own) ? { ...said, status: { is: own, name: own, at: 0 } } : said;
+}
+
+function coloured(graph: Graph, id: Id, look: Look): Look {
   const at = layer_of(graph, id);
   const map = at ? colormap_of(graph, at) : "kind";
   if (map === "kind") return look;

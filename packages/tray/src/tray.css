@@ -105,9 +105,9 @@
 
 /* The tray's chip, wherever one is offered: an action on what is beside it. */
 .tray .chip {
-  padding: 0 6px;
-  border: 1px solid var(--mnd-accent);
-  border-radius: 2px;
+  padding: 1px 7px;
+  border: 0;
+  border-radius: 0;
   background: var(--mnd-wash);
   color: var(--mnd-accent);
   font: inherit;
@@ -476,9 +476,9 @@ fieldset.fields { padding: 0; }
 .ov .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .ov .chips .chip { display: inline-flex; align-items: center; gap: 4px; }
 .ov .chip-like { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px;
-                 border: 1px solid var(--card-edge, var(--mnd-line)); border-radius: 2px;
+                 background: color-mix(in oklch, var(--card-edge, var(--mnd-dim)) 20%, transparent);
                  font-size: 11px; }
-.ov .chip-like.dim { color: var(--mnd-dim); border-style: dashed; }
+.ov .chip-like.dim { color: var(--mnd-dim); background: var(--mnd-fill); }
 .ov .painted { color: var(--card-edge, var(--mnd-dim)); }
 .ov .faint { color: var(--mnd-dim); font-size: 11px; }
 .ov .stat { display: flex; flex-wrap: wrap; gap: 14px; color: var(--mnd-dim);

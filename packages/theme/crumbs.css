@@ -1,0 +1,29 @@
+/* The trail down to the open layer, over the drawing's top-left corner. Chrome, not the stage's
+   own, so `Viewer` may draw it without `stage.css`. */
+.crumbs {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  right: 10px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  color: var(--mnd-dim);
+  /* The bar spans the canvas; only its steps take the pointer. */
+  pointer-events: none;
+}
+
+/* Steps keep their width; the trail folds into `…` instead (Crumbs.tsx). Folded as far as it goes,
+   the layer's own step gives up room last, to an ellipsis. */
+/* Each step on the canvas's ground, the steps touching, so the trail never reads over the
+   drawing under it. */
+.crumbs > * { pointer-events: auto; padding-inline: 1px; background: var(--mnd-ground); }
+.crumbs > span { display: flex; align-items: center; flex-shrink: 0; min-width: 0; }
+.crumbs.tight > span:last-of-type { flex-shrink: 1; }
+.crumbs button { padding: 1px 4px; white-space: nowrap; min-width: 0; overflow: hidden;
+                 text-overflow: ellipsis; }
+.crumbs button:hover { color: var(--mnd-accent); }
+.crumbs > span:last-of-type button { color: var(--mnd-ink); }
+.crumbs b { color: var(--mnd-dim); font-weight: 400; white-space: pre; flex-shrink: 0; }
+.crumbs .up { margin-right: 4px; flex-shrink: 0; }

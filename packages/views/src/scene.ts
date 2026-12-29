@@ -94,7 +94,7 @@ export type BoxData = {
 
 /** What a card wears as classes: everything true of it at once, as against the one system
  *  mark it carries. */
-export type CardClass = "container" | "reference" | "missing" | "note" | "label" | "group"
+export type CardClass = "container" | "deck" | "reference" | "missing" | "note" | "label" | "group"
                  /** A definition, or a stand-in for one: outlined on the canvas. */
                  | "definition"
                  /** A relation definition, drawn as a wire swatch, and whether its lines point. */

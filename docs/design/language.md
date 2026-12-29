@@ -33,7 +33,7 @@
 |---|---|---|---|---|
 | **chip** | treemap | *what is it, what does it gather, and how much?* | 0–3 | flat fill, colour edge on the left, no seats |
 | **box** | map | *where does it live?* | title | outline, title top-left, no fill of its own |
-| **card** | diagram; on the map only as a tile | *what is this part?* | 0–3 | full border, seats on its walls, stacked edge if it opens |
+| **card** | diagram; on the map only as a tile | *what is this part?* | 0–3 | full border, seats on its walls, a thick border if it opens, a stack of slides if it is a presentation, never both |
 | **line** | diagram | *what joins these two parts, and which way?* | 0–3 | a stroke between seats |
 | **hover card** | over any of the above | *everything about it, briefly* | 4 | floating, shadowed, read only |
 | **overview** | tray, first tab | *its description, presentations, how it is used, where it lives* | 4 | tray panel: picture left, answers right |

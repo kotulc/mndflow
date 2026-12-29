@@ -91,6 +91,9 @@ export const HEIGHTS = ["uniform", "free"] as const;
 /** What a card's large face shows under its name, in the order said. */
 export const PARTS = ["attributes", "behaviours", "body", "preview"] as const;
 
+/** Where a card stands: the names of `@mnd/glyphs` `STATUS_ICON`. */
+export const STATUSES = ["done", "active", "blocked", "planned"] as const;
+
 /** The large faces: each an engine renderer mapping what a card has onto how it reads — a
  *  `table` of its attributes with its body under it, a `document` of its body, a `picture` of
  *  what its source points at. Unsaid, a card has no large face: its name is the whole of it. */
@@ -218,8 +221,10 @@ const card: Component = {
     ?? sized("card.size", config["size"])
     /** `shape` is what it is drawn as. */
     ?? one_of("card.shape", config["shape"], SHAPES)
+    /** `status` is where it stands, said by the card itself, over any its colormap gives. */
+    ?? one_of("card.status", config["status"], STATUSES)
     ?? stray("card", config, ["align", "icon", "alias", "height", "name",
-                              "face", "size", "shape"]),
+                              "face", "size", "shape", "status"]),
 };
 
 /** How a card is painted: its colour, its border, and its name. */

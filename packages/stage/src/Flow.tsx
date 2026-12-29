@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useRef } from "react";
 import {
-  Background, BackgroundVariant, NodeToolbar, Panel, Position,
+  Background, BackgroundVariant, ConnectionLineType, NodeToolbar, Panel, Position,
   PanOnScrollMode, ReactFlow, ReactFlowProvider, SelectionMode, ViewportPortal, useReactFlow,
 } from "@xyflow/react";
 import type { Point, Spot } from "@mnd/core";
@@ -236,6 +236,7 @@ function Canvas(props: FlowViewProps) {
       edges={lines}
       nodeTypes={NODE_TYPES}
       edgeTypes={EDGE_TYPES}
+      connectionLineType={ConnectionLineType.Step}
       onNodesChange={changed}
       onEdgesChange={rewired}
       onSelectionChange={chose}

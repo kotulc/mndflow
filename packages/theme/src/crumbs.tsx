@@ -4,16 +4,14 @@
  *  readable. */
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { Icon } from "@mnd/theme";
-import type { Act } from "@mnd/core";
-import type { Scene } from "@mnd/views";
+import { Icon } from "./icons";
 
 export type CrumbsProps = {
-  trail: Scene["trail"];
+  trail: readonly { id: string; label: string }[];
   /** What the trail starts from, ahead of it: a host's section, drawn whole on a click. */
   head?: { label: string; onOpen: () => void } | null;
   /** `open` with an id goes to that layer; `open` alone goes up one. */
-  onAct: Act;
+  onAct: (name: "open", args?: { id: string }) => void;
 };
 
 /** One step as drawn: its words and where a click goes. */
@@ -50,14 +48,14 @@ export function Crumbs({ trail, head, onAct }: CrumbsProps) {
   const shown = folded ? [steps[0]!, null, ...steps.slice(1 + folded)] : steps;
 
   return (
-    <nav ref={bar} className={["crumbs", folded === most && most ? "tight" : ""]
+    <nav ref={bar} aria-label="Where you are" className={["crumbs", folded === most && most ? "tight" : ""]
       .filter(Boolean).join(" ")}>
       {trail.length ? <button className="up" title="up one layer"
                               onClick={() => onAct("open")}><Icon name="up" /></button> : null}
       {shown.map((s, i) => (
         <span key={s?.id ?? "@fold"}>
           {i > 0 ? <b> / </b> : null}
-          {s ? <button title={s.label} onClick={s.go}>{s.label}</button> : (
+          {s ? <button title={s.label} aria-current={i === shown.length - 1 || undefined} onClick={s.go}>{s.label}</button> : (
             /** The folded steps, named in its tip; a click goes to the innermost of them. */
             <button className="fold" title={hidden.map((h) => h.label).join(" / ")}
                     onClick={hidden.at(-1)?.go}>…</button>

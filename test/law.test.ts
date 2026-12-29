@@ -14,6 +14,8 @@ const ALLOWED: Record<string, readonly string[]> = {
   fixtures: ["core", "defs"],
   /** The icon set and line heads as data, shared by the drawing and other apps. */
   glyphs: [],
+  /** System cards: read, joined, checked, and written as a model or a deck. Shared with every mnd project. */
+  cards: ["glyphs"],
   theme: ["glyphs"],
   /** Sizing, placement and the notation, in one package. */
   views: ["core", "glyphs"],
@@ -129,7 +131,8 @@ describe("only core may name a closed set", () => {
   it("finds none outside core", () => {
     const wrong: string[] = [];
     for (const from of packages()) {
-      if (from === "core") continue;
+      // Cards know nothing of the engine: their words are a writer's, not its settings
+      if (from === "core" || from === "cards") continue;
       for (const file of sources(join(PACKAGES, from, "src"))) {
         for (const hit of readFileSync(file, "utf8").matchAll(CLOSED)) {
           wrong.push(`${relative(ROOT, file).replace(/\\/g, "/")}: ${hit[0]!.slice(0, 48)}…`);

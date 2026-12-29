@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { is_container, type Graph, type Id } from "@mnd/core";
 import { project, set_card, type Config } from "@mnd/views";
-import { Crumbs, FlowView, Legend, lit_rules, type Corner, type Gesture } from "@mnd/stage";
+import { FlowView, Legend, lit_rules, type Corner, type Gesture } from "@mnd/stage";
+import { Crumbs } from "@mnd/theme";
 
 /** Nothing picked, as one constant so it never reads as a change. */
 const NONE: readonly Id[] = [];
