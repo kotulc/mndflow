@@ -165,6 +165,28 @@ export const PATHS = {
   status_blocked: "M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M6.4 6.4l11.2 11.2",
   status_planned: "M14.07 4.27A8 8 0 0 1 17.46 6.15M18.93 8A8 8 0 0 1 20 11.72M19.73 14.07A8 8 0 0 1 17.85 17.46M16 18.93A8 8 0 0 1 12.28 20M9.93 19.73A8 8 0 0 1 6.54 17.85M5.07 16A8 8 0 0 1 4 12.28M4.27 9.93A8 8 0 0 1 6.15 6.54M8 5.07A8 8 0 0 1 11.72 4",
 
+  // What a system card is about, where its author names an icon (`@mnd/cards` `ICONS`).
+  about_search: "M10.5 4.5a6 6 0 1 0 0 12 6 6 0 0 0 0-12M15 15l5 5",
+  about_globe: "M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17M3.5 12h17M12 3.5c2.4 2.3 3.5 5.2 3.5 8.5s-1.1 6.2-3.5 8.5c-2.4-2.3-3.5-5.2-3.5-8.5s1.1-6.2 3.5-8.5",
+  /** A deck: the slide on top, played, over the edges of those behind it. */
+  about_slides: "M3.5 9h17v11.5h-17zM5.5 6h13M7.5 3h9M10.25 11.75l4.5 3-4.5 3z",
+  about_graph: "M6 4a2.25 2.25 0 1 0 0 4.5 2.25 2.25 0 0 0 0-4.5M18 7.5a2.25 2.25 0 1 0 0 4.5 2.25 2.25 0 0 0 0-4.5M9 15.5a2.25 2.25 0 1 0 0 4.5 2.25 2.25 0 0 0 0-4.5M8.2 6.9l7.65 2.2M6.65 8.4l1.75 7.15M10.7 16.3l5.7-4.95",
+  about_hub: "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M12 3v6M12 15v6M3 12h6M15 12h6",
+  about_feed: "M5.5 17a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3M4 11a9 9 0 0 1 9 9M4 5a15 15 0 0 1 15 15",
+  about_cloud: "M7 18.5a4 4 0 0 1-.5-7.95 5.5 5.5 0 0 1 10.7-1.2A4.6 4.6 0 0 1 17 18.5z",
+  about_chart: "M4 4v16h16M8 16v-4M12 16V8M16 16v-6",
+  about_clock: "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M12 7.5V12l3 2",
+  about_mail: "M3.5 6h17v12h-17zM3.5 7l8.5 6 8.5-6",
+  about_money: "M3 6.5h18v11H3zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M6 9.5v0M18 14.5v0",
+  about_agent: "M5 8.5h14v10H5zM12 8.5V5M12 5a1 1 0 1 0 0-2 1 1 0 0 0 0 2M9 12v2M15 12v2M3 12v3M21 12v3",
+  about_device: "M7 3h10v18H7zM10.5 18h3",
+  about_book: "M12 6.5c-2-1.5-4.5-2-8-2v13c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-13c-3.5 0-6 .5-8 2M12 6.5v13",
+  about_people: "M9 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6M3 19.5c0-3.7 2.5-6 6-6s6 2.3 6 6M15.5 5.3a3 3 0 0 1 0 5.4M17.5 13.9c2.2.7 3.5 2.7 3.5 5.6",
+  about_bolt: "M13 3L5.5 13.5H12L11 21l7.5-10.5H12z",
+
+  /** The mnd mark's frame; its pixels are filled (`SOLID`). */
+  mnd: "M1 1h22v22H1z",
+
   // Domain kinds, for a definition's own `icon`.
   kind_card: "M3.5 6.5h17v11h-17zM3.5 10h17M6.5 14.5h4",
   kind_receipt: "M6 3.5h12v17l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5zM9 8h6M9 11.5h6M9 15h3.5",
@@ -282,12 +304,29 @@ export type IconName = keyof typeof PATHS;
 
 /** Whether a name is one this set draws. */
 export function known(name: string): name is IconName {
-  return name in PATHS;
+  return Object.hasOwn(PATHS, name);
 }
 
 /** What one name draws. */
 export function paths(name: IconName): string {
   return PATHS[name];
+}
+
+/** The mnd mark, a pixel a letter, as the home page ends on it. All of it is ink: the mark has no colour. */
+const MARK = ["XX.....XX", "XXX...XXX", "XXXX.XXXX", "XX.XXX.XX", "XX..X..XX", "XX.....XX", "XX.....XX", "XX.....XX", "XX.....XX"];
+const PIXELS = MARK.flatMap((row, y) => [...row].flatMap((c, x) => c === "X" ? [`M${3 + x * 2} ${3 + y * 2}h1.75v1.75h-1.75z`] : [])).join("");
+
+/** What an icon fills in ink, over what it strokes. */
+export const SOLID: Partial<Record<IconName, string>> = { mnd: PIXELS };
+
+/** An icon's marks as SVG, by its name or its path, for an `svg` that strokes and does not fill: one that is
+ *  part filled says so itself, so every tool draws it whole. */
+export function drawn(icon: string): string {
+  const name = known(icon) ? icon : (Object.keys(SOLID) as IconName[]).find((n) => PATHS[n] === icon);
+  const solid = name && SOLID[name];
+  // Only a path's own letters and numbers are ever written out
+  const line = `<path d="${name ? PATHS[name] : /^[\w\s.,-]*$/.test(icon) ? icon : ""}"${solid ? ' style="stroke:currentColor;stroke-width:1;stroke-opacity:.55"' : ""}/>`;
+  return solid ? `${line}<path d="${solid}" style="fill:var(--mnd-ink,currentColor);stroke:none"/>` : line;
 }
 
 /** Every name in the set, for a caller that wants to check its own table. */

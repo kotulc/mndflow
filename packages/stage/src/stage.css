@@ -7,7 +7,7 @@
   overflow: hidden;
 }
 
-/* The crumbs are chrome, and dressed in `@mnd/theme/shell.css` — so the kit's `Viewer` may draw
+/* The crumbs are chrome, and dressed in `@mnd/theme/crumbs.css` — so the kit's `Viewer` may draw
    them without this sheet. */
 
 /* What an empty layer says: why it is empty, and what else there is. Read, never clicked. */

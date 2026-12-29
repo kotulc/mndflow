@@ -9,6 +9,8 @@
     "test:browser": "vitest run -c vitest.browser.config.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint:css": "node scripts/lint-css.mjs",
+    "release:cards": "node scripts/release-cards.mjs",
+    "release:reader": "node scripts/release-reader.mjs",
     "release:kit": "node scripts/release-kit.mjs",
     "base": "npm run start -s -w @mnd/cli -- collect ../../packages/defs/src/base ../../packages/defs/src/base.json --bare",
     "example": "npm run start -s -w @mnd/cli -- collect ../../samples/example ../../samples/example.json --workspace && npm run start -s -w @mnd/cli -- collect ../../samples/example ../../public/packages/example.json",

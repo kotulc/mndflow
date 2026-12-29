@@ -169,7 +169,8 @@
 | **open** | Enter, double-click or →: on the map, enters the chip or the box; in the library a package or a folder enters as the library's treemap rooted at it and a definition holding parts its drawing, in the models a package or a folder enters as its treemap and a model its drawing; in an entered view, a double-click on a card that opens enters it in turn. A click on the map focuses a chip or a box, the camera flying to it. Zoom never focuses or enters. Notation has no row; picked on the canvas, it is revealed where it is. ← and Backspace leave for the room holding the focus |
 | **canvas context** | what the canvas has in focus. Highlighting and breadcrumbs show it, never what is browsed |
 | **reveal** | a row picked within the structure the canvas draws picks it in place where the canvas already draws it, else moves the canvas to the layer it sits on and picks it there; browsing outside it never does. A reference is revealed as itself; following it to what it stands for is a gesture of its own |
-| **stacked edge** | the second card's edge behind a card that opens: what has a drawing of its own reads at a glance |
+| **thick border** | round a card that opens: what has a drawing of its own reads at a glance |
+| **stack of slides** | the sheets behind a presentation, never behind a card that opens |
 | **branch** | the row of the focus and the rows under it, lit subtly in the explorer |
 | **crumbs** | the explorer's path to the focus: the section, the package, every room on the way — a region last where it is the focus, never other notation — folded to `…` from the outside in where it would overrun the canvas |
 | **navigation** | `read_at`, `open_at`, `leave_at`, `reveal_at` and `held_at` in core: where the canvas goes, and what the sections hold for it. The one rule both apps use |

@@ -3,7 +3,7 @@
 import { alias_of, attributes_of, def_of, dir_of, domain_of, frozen, head_of, inline, is_group,
          is_definition,
          lens_of, is_box, opens, flow_of, is_notation, is_flat, notation_of, is_interface, is_named,
-         is_participant,
+         is_participant, presentations_of,
          base_of, resolved, role_of, shape_of, shown_name, stamps_of, subtypes, used_by,
          way_of, type Graph, type Id } from "@mnd/core";
 import { body_lines, face_table, face_text, handle_of } from "./face";
@@ -48,8 +48,10 @@ export function marks_of(graph: Graph, id: Id): CardClass[] {
     if (flow === "out" || flow === "both") out.push("out");
   }
   /** Whether it opens onto a drawing of its own: what it holds, what its definition holds, or
-   *  what a reference previews. The card wears a stacked edge, and its icon lights. */
+   *  what a reference previews. The card wears a thick border, and its icon lights. */
   if (opens(graph, id)) out.push("container");
+  /** It is a presentation and holds nothing to go into: a stack of slides. A card is one or the other. */
+  else if (presentations_of(graph, id).length) out.push("deck");
   /** Wearing its type rather than a name somebody chose. */
   if (!is_named(graph, id)) out.push("unnamed");
   /** A header, and one heading a row reads upright in its one-unit column. A participant is a

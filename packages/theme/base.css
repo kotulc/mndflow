@@ -5,6 +5,7 @@
  * what follows is the app's alone. */
 
 @import "./shell.css";
+@import "./crumbs.css";
 
 /* ── A name being typed where it is read ── */
 .mnd-naming {

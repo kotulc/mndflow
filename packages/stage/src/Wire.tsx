@@ -8,8 +8,6 @@ import { head_url, Heads, Name, useNaming } from "@mnd/theme";
 import { usePicks } from "./picked";
 import { MotionContext } from "./motion";
 
-/** How square a right-angled corner is. */
-const BEND = 6;
 /** How far in from its end the cross saying an end cannot be reached sits: half a unit, clear of
  *  the head and of the middle. */
 const CROSS_IN = UNIT / 2;
@@ -145,7 +143,7 @@ export function Wire(props: EdgeProps<LineEdge>) {
                       data?.fan, data?.module === "tie", cards);
   const fan = given || routed ? undefined : data?.fan;
   /** Hops only where the run is the one they were found on. */
-  const path = drawn(run, BEND, given || routed ? hops.get(id) ?? [] : []);
+  const path = drawn(run, given || routed ? hops.get(id) ?? [] : []);
   const look = data?.wire ?? BARE;
   /** **Its anchors**: a head where it has one, else a short bar where it meets the card; a tie
    *  none. */

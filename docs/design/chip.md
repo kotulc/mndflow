@@ -35,8 +35,8 @@ A ladder of fill and border, strongest first.
 
 | Cell | Fill and border | Well |
 |---|---|---|
-| **holds parts** | strongest fill, 1.5px border in its hue, 6px left accent | a plain recess; its parts as a treemap |
-| **diagram** | middle fill, 1px border in its hue, 6px left accent | framed in its hue like a small canvas, a right-aligned **diagram** tab on the frame; its blocks as a treemap, never laid as the diagram draws them, never with lines |
+| **holds parts** | strongest fill, thick border in its hue (it opens, as a card's does), 6px left accent | a plain recess; its parts as a treemap |
+| **diagram** | middle fill, thick border in its hue, 6px left accent | framed in its hue like a small canvas, a right-aligned **diagram** tab on the frame; its blocks as a treemap, never laid as the diagram draws them, never with lines |
 | **leaf** | quiet fill, thin border, 6px left accent | none |
 | **actor** | no fill, an outline in its hue, square: a chip is never rounded (2026-11-21) | none |
 | **external** | no fill, thin semi-transparent neutral border (never dashed), name muted | none |

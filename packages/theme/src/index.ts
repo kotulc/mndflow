@@ -1,6 +1,7 @@
 export { GRID, HEAD_SHAPES, is_status, known, mark_icon, MARK_ICON, names, PATHS, paths,
          role_icon, ROLE_ICON, STATUS_ICON, WEIGHT, type IconName } from "@mnd/glyphs";
 export { Icon } from "./icons";
+export { Crumbs, type CrumbsProps } from "./crumbs";
 export { Heads, head_url } from "./heads";
 export { Name, NamingContext, useNaming, type Naming, type NameProps } from "./name";
 export { Inline, Markdown, plain } from "./markdown";

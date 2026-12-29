@@ -184,7 +184,7 @@ function line(edge: LineEdge, scene: Scene, runs: ReadonlyMap<string, { x: numbe
   const data = edge.data;
   const end = heads(data);
   const at = { x: box.x + box.w / 2, y: box.y + box.h / 2 + 4, anchor: "middle" };
-  return `<g class="route ${data?.module ?? "line"}"><path d="${drawn(run, 6)}"`
+  return `<g class="route ${data?.module ?? "line"}"><path d="${drawn(run)}"`
     + (end.from === "none" ? `` : ` marker-start="url(#${key}-${end.from})"`)
     + (end.to === "none" ? `` : ` marker-end="url(#${key}-${end.to})"`) + ` />`
     + (middle

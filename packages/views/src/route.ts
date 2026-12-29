@@ -153,9 +153,9 @@ function tidy(run: Point[]): Point[] {
 /** How far a hop rises over the line it crosses. */
 export const HOP = 8;
 
-/** **The run as a path**, its corners rounded, and **a hop at each of `hops`** (2026-11-21: a
+/** **The run as a path**, its corners square, and **a hop at each of `hops`** (2026-11-21: a
  *  crossing never reads as a join): a half circle over the line crossed, on a level leg. */
-export function drawn(run: readonly Point[], bend: number, hops: readonly Point[] = []): string {
+export function drawn(run: readonly Point[], hops: readonly Point[] = []): string {
   if (run.length < 2) return "";
   let at = run[0]!;
   let d = `M${at.x},${at.y}`;
@@ -172,22 +172,7 @@ export function drawn(run: readonly Point[], bend: number, hops: readonly Point[
     d += ` L${to.x},${to.y}`;
     at = to;
   };
-  for (let i = 1; i < run.length - 1; i++) {
-    const p = run[i - 1]!;
-    const c = run[i]!;
-    const n = run[i + 1]!;
-    /** **A corner bends tighter for a hop beside it** (a crossing near a corner drew none): the
-     *  curve stops short of a hop on either level leg it joins. */
-    const near = hops.filter((h) => (h.y === c.y && p.y === c.y && on_leg(h, p, c))
-      || (h.y === c.y && n.y === c.y && on_leg(h, c, n)))
-      .map((h) => Math.abs(h.x - c.x) - HOP - 1);
-    const r = Math.max(0, Math.min(bend, len(p, c) / 2, len(c, n) / 2, ...near));
-    line(toward(c, p, r));
-    const to = toward(c, n, r);
-    d += ` Q${c.x},${c.y} ${to.x},${to.y}`;
-    at = to;
-  }
-  line(run[run.length - 1]!);
+  for (const to of run.slice(1)) line(to);
   return d;
 }
 

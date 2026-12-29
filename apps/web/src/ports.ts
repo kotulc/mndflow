@@ -1,6 +1,7 @@
 /** What the browser binds. */
 
 import { createStore, del, get, keys, setMany } from "idb-keyval";
+import { graph_of, model_of, type System } from "@mnd/cards";
 import type { Files, Log, Mutation, Net, Storage } from "@mnd/core";
 
 const DB = createStore("mnd", "workspace");
@@ -47,22 +48,29 @@ export async function browser_storage(): Promise<Storage> {
   };
 }
 
-/** **A network of sites as a workspace**: the model an index (mndfeed) gives at `?network=<its address>`,
- *  held for this visit alone. Null when none is asked for; an index that does not answer opens on
- *  a block saying so. */
-export async function network_of(query: string): Promise<{ storage: Storage; opening: string } | null> {
-  const asked = new URLSearchParams(query).get("network");
+/** **A model opened to be read**: a network of sites (`?network=<its index>`, the model mndfeed gives), or a
+ *  system of cards (`?system=<its system.json>`), held for this visit alone. Null when neither is asked
+ *  for; one that does not answer opens on a block saying so. */
+export async function network_of(query: string): Promise<{ storage: Storage; opening: string; system?: System } | null> {
+  const said = new URLSearchParams(query);
+  const cards = said.get("system");
+  const asked = cards ?? said.get("network");
   if (!asked) return null;
   const storage: Storage = { read: () => null, write() {}, clear() {} };
   const lost = (name: string) => ({ storage, opening: JSON.stringify({ schema: "1.0", id: "workspace", graph: { root: "workspace",
     blocks: { workspace: { id: "workspace", parent: null, name } }, edges: {} } }) });
   let at: URL;
-  try { at = new URL("api/model", new URL(asked, location.href).href.replace(/\/*$/, "/")); } catch { return lost("That is not a network's address"); }
-  if (!["http:", "https:"].includes(at.protocol)) return lost("That is not a network's address");
+  const wrong = `That is not a ${cards ? "system" : "network"}'s address`;
+  try { at = cards ? new URL(cards, location.href) : new URL("api/model", new URL(asked, location.href).href.replace(/\/*$/, "/")); } catch { return lost(wrong); }
+  if (!["http:", "https:"].includes(at.protocol)) return lost(wrong);
   try {
     const got = await fetch(at, { signal: AbortSignal.timeout(15_000) });
     if (!got.ok) throw new Error(String(got.status));
-    return { storage, opening: await got.text() };
+    const text = await got.text();
+    if (!cards) return { storage, opening: text };
+    const system = graph_of(JSON.parse(text));
+    if (!system) return lost("That address holds no system cards");
+    return { storage, opening: JSON.stringify(model_of(system)), system };
   } catch {
     return lost(`${at.host} could not be reached`);
   }

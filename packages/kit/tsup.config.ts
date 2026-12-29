@@ -27,7 +27,7 @@ const SHEETS = [
 
 /** The chrome, for a host that wants the header, the tray's frame or the crumbs. One sheet,
  *  and the theme's own, so this entry reaches no panel the map does not already allow. */
-const SHELL = ["../theme/shell.css"];
+const SHELL = ["../theme/shell.css", "../theme/crumbs.css"];
 
 /** One file, with every `@import` at the top of it.
  *
