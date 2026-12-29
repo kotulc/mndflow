@@ -24,4 +24,4 @@ model from several sides.
 
 - [Use the app](/guide): what each part of the window does.
 - [Work with agents](/agents): the same model from the command line.
-- [mndspace](https://mndspace.io/how-it-fits/): how mndflow, mndmap and mndsite fit together.
+- [mndspace](https://mndspace.io/concepts/): how mndflow, mndmap and mndsite fit together.
