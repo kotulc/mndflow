@@ -23,7 +23,7 @@ export function drawing(system: System, core: System, d: Drawing, name: string):
   const card = system.cards.find((c) => c.id === d.of);
   try {
     if (d.view === "pages" || d.view === "links") return card ? pages_of(card) : "";
-    const deck = visual(core as never, d.view === "flow" ? { layout: "flow", inside: d.of } : d.view === "connections" ? { layout: "around", of: d.of } : { layout: "links", cards: card!.kids });
+    const deck = visual(core as never, d.view === "flow" ? { layout: "flow", inside: d.of } : d.view === "connections" ? { layout: "around", of: d.of } : { layout: "links", cards: core.cards.find((c) => c.id === d.of)!.kids });
     const slide = deck.slides[0]!;
     return whole(slide, name);
   } catch { return ""; }

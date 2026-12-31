@@ -5,6 +5,7 @@ import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { around, front, graph_of } from "@mnd/cards";
 import { App } from "../src/App";
 import { cards_of } from "../src/reader/pages";
+import { drawing } from "../src/reader/pictures";
 import { opening, sites_in, views_of } from "../src/reader/places";
 import { Reader } from "../src/reader/Reader";
 import { system_at, system_of_files } from "../src/reader/systems";
@@ -44,6 +45,10 @@ test("the library lists every site, the app's own first, with its drawings, comp
   expect(own!.things.some((t) => /^(From|Into) /.test(t.says))).toBe(true);
   const ids = [own!, ...linked].flatMap((s) => s.drawings.map((d) => d.id));
   expect(new Set(ids).size).toBe(ids.length);
+});
+
+test("every drawing in the library has a picture, where its site's pages are in the system too", () => {
+  for (const site of sites_in(space)) for (const d of site.drawings) expect([d.id, drawing(space, core, d, "art").slice(0, 4)]).toEqual([d.id, "<svg"]);
 });
 
 test("what passes between two systems is a place of its own, between who gives it and who takes it", () => {

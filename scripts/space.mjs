@@ -1,7 +1,7 @@
 /** The example the app opens on (`apps/web/public/mndspace.json`): MndSpace as its own index tells of it, at the addresses it is published
  *  at. Run it with a space running: `npm run example:space -- http://localhost:4401` (in mndspace: `npm run space -- --port 4401`). */
 import { writeFileSync } from "node:fs";
-import { with_pages, graph_of } from "../packages/cards/src/index.ts";
+import { front, graph_of, with_pages } from "../packages/cards/src/index.ts";
 
 const from = (process.argv[2] ?? "https://mndspace.io").replace(/\/*$/, "/");
 /** Where each site is published, by its name; the rest are at their own address already. */
@@ -11,11 +11,13 @@ const published = (text) => Object.entries(LIVE).reduce((t, [name, at]) => t.rep
 const read = async (path) => { const r = await fetch(new URL(path, from)); if (!r.ok) throw new Error(`${path}: ${r.status}`); return JSON.parse(published(await r.text())); };
 
 let system = graph_of(await read("api/system"));
-// The studies are sites of their own, and no part of how the suite works
+// Other sites beside the home's card are no part of how the suite works
+const home = system.home ?? front(system);
 const own = new Set();
-for (let grew = system.cards.filter((c) => c.id === system.home); grew.length; grew = system.cards.filter((c) => grew.some((g) => g.id === c.parent))) grew.forEach((c) => own.add(c.id));
+for (let grew = system.cards.filter((c) => c.id === home); grew.length; grew = system.cards.filter((c) => grew.some((g) => g.id === c.parent))) grew.forEach((c) => own.add(c.id));
 const kept = (l) => own.has(l.from) && own.has(l.to);
 const holders = system.cards.filter((c) => own.has(c.id) && c.pages);
+if (!own.size) throw new Error("No card holds the rest there: is it MndSpace?");
 system = { ...system, cards: system.cards.filter((c) => own.has(c.id)), lines: system.lines.filter(kept), flow: system.flow?.filter(kept) };
 delete system.home;
 // With its pages in it, so that nothing has to answer for them
