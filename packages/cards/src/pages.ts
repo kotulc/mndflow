@@ -7,13 +7,13 @@ import { icon_of, ink_of, usual_icon, type Ink } from "./look.ts";
 import { slug } from "./text.ts";
 
 /** A page by its address in the site, `/guide/start`; `links` are addresses in the same site, `size` its words,
- *  `folder` what the folder it opens is called (else the folder's own name: an index is often only "Overview"). */
-export type Page = { url: string; name: string; desc?: string; tags?: string[]; links?: string[]; size?: number; folder?: string };
+ *  `sections` its headings with an opening line each, `folder` what the folder it opens is called (else the folder's own name: an index is often only "Overview"). */
+export type Page = { url: string; name: string; desc?: string; tags?: string[]; links?: string[]; size?: number; sections?: { title: string; body: string }[]; folder?: string };
 
 const bare = (url: string) => url.replace(/[?#].*$/, "").replace(/^\/+|\/+$/g, "");
 const said = (part: string) => part.replace(/[-_]+/g, " ").replace(/^./, (c) => c.toUpperCase());
 /** The words a page is drawn as large as: eased, so a short one is still seen. */
-const words = (size = 0) => Math.sqrt(240 + size);
+const words = (size = 0) => Math.sqrt(120 + size);
 const blank = () => ({ inputs: [], outputs: [], maintains: [], tags: [], facts: [], body: "", sections: [], file: "", line: 0, kids: [] as string[] });
 
 export function system_of_pages({ title, description, pages }: { title: string; description?: string; pages: readonly Page[] }): System {
@@ -28,7 +28,7 @@ export function system_of_pages({ title, description, pages }: { title: string; 
     const up = path.includes("/") ? put(path.slice(0, path.lastIndexOf("/"))) : undefined;
     const p = listed.get(path);
     const ink: Ink = up?.ink ?? { colour: turn++ % 8 + 1 };
-    const card: Entry = { ...blank(), id: free(path), name: p?.name ?? said(path.split("/").at(-1)!), ink, icon: "data_document", is: "page", size: p?.size ?? 0, tags: [...p?.tags ?? []],
+    const card: Entry = { ...blank(), id: free(path), name: p?.name ?? said(path.split("/").at(-1)!), ink, icon: "data_document", is: "page", size: p?.size ?? 0, sections: [...p?.sections ?? []], tags: [...p?.tags ?? []],
       ...(p?.desc && { description: p.desc }), ...(p && { page: path ? `${path}/` : "./" }), ...(up && { parent: up.id }) };
     by.set(path, card);
     if (up) {

@@ -1,8 +1,0 @@
-{
-  "id": "calls",
-  "name": "calls",
-  "type": "line",
-  "description": "One component asks another to do something.",
-  "def": {},
-  "settings": { "line": { "dir": "forward" } }
-}

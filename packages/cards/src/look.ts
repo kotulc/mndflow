@@ -54,6 +54,8 @@ export type Look = { by?: "type" | "tag" | "card" | "none"; cards: Rule[]; types
 /** What a card's face may show under its name and icon, which it always has. */
 export const SHOWN = ["type", "status", "description", "tags", "parts"] as const;
 export type Shown = (typeof SHOWN)[number];
+/** What it shows unless the look says: all but its status, which most cards of a system share. */
+export const USUAL_FACE: Shown[] = SHOWN.filter((x) => x !== "status");
 
 export const PLAIN_LOOK: Look = { cards: [], types: [], tags: [], problems: [] };
 

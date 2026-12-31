@@ -6,18 +6,11 @@
     "dev": "npm run dev -w @mnd/web",
     "build:site": "npm run build -w @mnd/web -- --outDir ../../site/assets/app --emptyOutDir",
     "test": "vitest run",
-    "test:browser": "vitest run -c vitest.browser.config.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint:css": "node scripts/lint-css.mjs",
     "release:cards": "node scripts/release-cards.mjs",
     "release:reader": "node scripts/release-reader.mjs",
-    "release:kit": "node scripts/release-kit.mjs",
-    "base": "npm run start -s -w @mnd/cli -- collect ../../packages/defs/src/base ../../packages/defs/src/base.json --bare",
-    "example": "npm run start -s -w @mnd/cli -- collect ../../samples/example ../../samples/example.json --workspace && npm run start -s -w @mnd/cli -- collect ../../samples/example ../../public/packages/example.json",
-    "elements": "npm run start -s -w @mnd/cli -- collect ../../samples/elements ../../samples/elements.json --workspace",
-    "code": "npm run start -s -w @mnd/ts -- ../.. ../../samples/code && npm run start -s -w @mnd/cli -- collect ../../samples/code ../../samples/code.json --workspace",
-    "samples": "npm run packages && npm run example && npm run elements",
-    "packages": "node scripts/packages.mjs"
+    "example:space": "vite-node scripts/space.mjs"
   },
   "dependencies": {
     "@xyflow/react": "^12.3.5",
@@ -25,14 +18,12 @@
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
-    "@rollup/plugin-yaml": "^5.0.0",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/react": "^16.3.2",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.3",
     "happy-dom": "^20.11.2",
-    "json-schema-to-typescript": "^15.0.3",
     "playwright": "^1.56.1",
     "rollup-plugin-dts": "^6.5.1",
     "tsup": "^8.5.1",

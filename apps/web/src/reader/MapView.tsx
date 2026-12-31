@@ -1,27 +1,75 @@
-/** A layer as a map: what holds what, and how much. A click tells of a card, a double click goes inside. */
-import type { CSSProperties } from "react";
+/** The pages a card holds, as a map: what holds what, and how much there is to read. A click tells of one, a double click
+ *  goes inside. */
+import { useMemo, type CSSProperties } from "react";
 import type { Entry, System } from "@mnd/cards";
-import { Glyph, inked, Mark } from "./marks";
+import { Glyph, inked } from "./marks";
+import { counted } from "./places";
 import { opens } from "./pages";
-import type { Tile } from "./tiles";
+import { HEAD, type Tile } from "./tiles";
 
 /** `at` is where the map stands, `tiles` what is on it. */
-type Props = { at: CSSProperties; system: System; tiles: Tile[]; name: string; look: (id: string) => string; onPick: (id: string) => void; onEnter: (id: string) => void };
+type Props = { at: CSSProperties; system: System; tiles: Tile[]; name: string; look: (id: string) => string; onClear: () => void; onPick: (id: string) => void; onEnter: (id: string) => void };
 
-export function MapView({ at, system, tiles, name, look, onPick, onEnter }: Props) {
-  const by = new Map(system.cards.map((c) => [c.id, c]));
-  const says = (what: "type" | "description") => !system.show || system.show.includes(what);
+/** How a tile's words are set: a line of its name and how wide a letter of it is about, then of the rest; a large tile's name is larger. */
+const NAME = { small: { line: 19, letter: 7.9 }, large: { line: 24, letter: 9.4 } };
+const LINE = 19, LETTER = 6.35, EDGE = 24, FOOT = 24;
+/** What is in a tile, in columns this wide at least: a line for each title, the lines of its text, and the room over it. */
+const LIST = { w: 230, name: 110, title: 20, text: 18, gap: 10, most: 4 };
+/** Words read in a minute. */
+const PACE = 220;
+
+/** How many lines `text` takes, word by word, in a room `per` letters wide. */
+function lines_of(text: string, per: number): number {
+  let [n, at] = [1, 0];
+  for (const word of text.split(/\s+/)) { if (at && at + 1 + word.length > per) { n++; at = word.length; } else at += (at ? 1 : 0) + word.length; }
+  return n;
+}
+
+/** A page's sections or a folder's pages, as `room` has place for them: all with as much of their text as fits evenly, else their
+ *  titles, else the first of those and how many more. Nothing where not even two would show. */
+export function listed(all: { title: string; body: string }[], w: number, room: number): { items: typeof all; cols: number; lines: number; cut?: true } | null {
+  const { title, text, gap, most } = LIST;
+  const wide = Math.max(1, Math.min(3, Math.floor(w / LIST.w)));
+  if (!all.length || room < gap + title) return null;
+  // As few columns as show them all, so that the text stands in its lines
+  for (let cols = 1; cols <= wide; cols++) {
+    const each = room / Math.ceil(all.length / cols) - gap - title;
+    if (each >= text * (cols < wide ? 2 : 1) && all.some((s) => s.body)) return { items: all, cols, lines: Math.min(most, Math.floor(each / text)) };
+  }
+  const rows = Math.floor((room - gap) / (title + 4));
+  const side = Math.max(1, Math.min(4, Math.floor(w / LIST.name)));
+  for (let cols = 1; cols <= side; cols++) if (rows * cols >= all.length) return { items: all, cols, lines: 0 };
+  // The last place says how many are left out
+  const places = rows * side;
+  return places < 2 ? null : { items: [...all.slice(0, places - 1), { title: `${all.length - places + 1} more`, body: "" }], cols: side, lines: 0, cut: true };
+}
+
+export function MapView({ at, system, tiles, name, look, onClear, onPick, onEnter }: Props) {
+  const by = useMemo(() => new Map(system.cards.map((c) => [c.id, c])), [system]);
   const draw = (t: Tile) => {
     const card: Entry = by.get(t.id)!;
-    const small = t.h < 74 || t.w < 120;
     const n = card.kids.length || card.pages?.count;
-    return <li key={t.id} className={`rd-tile ${look(t.id)}${t.open ? " open" : opens(card) ? " deep" : ""}${small ? " small" : ""}`} style={{ ...inked(card.ink), left: t.x, top: t.y, width: t.w, height: t.h }}>
-      <button type="button" onClick={() => onPick(t.id)} onDoubleClick={() => (opens(card) ? onEnter : onPick)(t.id)}
-        aria-label={[card.name, n && `${n} inside`].filter(Boolean).join(", ")}>
-        <span className="rd-tile-head"><b>{card.name}</b>{t.w > 104 && <Glyph icon={card.icon} />}</span>
-        {!t.open && !small && says("type") && <Mark card={card} show={system.show} />}
-        {!t.open && !small && says("description") && card.description && <span className="rd-tile-said" style={{ WebkitLineClamp: Math.max(1, Math.floor((t.h - 72) / 19)) }}>{t.h > 92 && card.description}</span>}
-        {!t.open && !!n && !small && <small>{n} inside</small>}
+    const held = n ? counted(n, "page") : "";
+    const told = held ? held : card.size ? `${Math.max(1, Math.round(card.size / PACE))} min read` : "";
+    // What there is room for: its name, whole lines of what it is, what is in it, and how much there is to read
+    const large = !t.open && t.w >= 260 && t.h >= 170;
+    const set = large ? NAME.large : NAME.small;
+    const left = t.h - 20 - lines_of(card.name, (t.w - EDGE) / set.letter) * set.line;
+    const foot = !t.open && !!told && left >= FOOT && t.w >= 110;
+    const room = left - (foot ? FOOT : 0) - 3;
+    const need = card.description ? lines_of(card.description, (t.w - EDGE) / LETTER) : 0;
+    const lines = t.open || !need || t.w < 90 ? 0 : Math.min(need, 6, Math.floor(room / LINE));
+    const within = card.kids.length ? card.kids.flatMap((k) => by.get(k) ?? []).map((k) => ({ title: k.name, body: k.description ?? "" }))
+      : card.sections.length ? card.sections : (card.pages?.top ?? []).map((p) => ({ title: p.name, body: "" }));
+    const list = t.open || t.w < 90 ? null : listed(within, t.w - EDGE, room - (lines > 0 ? lines * LINE + 3 : 0));
+    return <li key={t.id} data-id={t.id} className={`rd-tile ${look(t.id)}${t.open ? " open" : opens(card) ? " deep" : ""}${large ? " large" : ""}`} style={{ ...inked(card.ink), left: t.x, top: t.y, width: t.w, height: t.h }}>
+      <button type="button" onClick={(e) => { e.stopPropagation(); (t.open && e.nativeEvent.offsetY > HEAD || look(t.id).includes("picked") && e.detail < 2 ? onClear : () => onPick(t.id))(); }} onDoubleClick={() => (opens(card) ? onEnter : onPick)(t.id)}
+        aria-label={[card.name, held].filter(Boolean).join(", ")}>
+        <b className={left < LINE ? "one" : ""}>{t.open && <Glyph icon={card.icon} />}{card.name}</b>
+        {lines > 0 && <span className="rd-tile-said" style={{ WebkitLineClamp: lines }}>{card.description}</span>}
+        {list && <span className={`rd-tile-list${list.cut ? " cut" : ""}`} style={{ gridTemplateColumns: `repeat(${list.cols}, minmax(0, 1fr))` }}>{list.items.map((s, i) => <span key={i}><span>{s.title}</span>
+          {list.lines > 0 && s.body && <span className="rd-tile-said" style={{ WebkitLineClamp: list.lines }}>{s.body}</span>}</span>)}</span>}
+        {foot && <small>{told}</small>}
       </button>
       {t.open && <ul>{t.kids.map(draw)}</ul>}
     </li>;

@@ -11,21 +11,13 @@
   },
   "dependencies": {
     "@mnd/cards": "*",
-    "@mnd/core": "*",
-    "@mnd/defs": "*",
-    "@mnd/explorer": "*",
-    "@mnd/stage": "*",
-    "@mnd/theme": "*",
-    "@mnd/tray": "*",
-    "@mnd/views": "*",
-    "elkjs": "^0.12.0",
+    "@mnd/glyphs": "*",
     "@xyflow/react": "^12.3.5",
-    "idb-keyval": "^6.3.0",
-    "mndmap": "git+https://github.com/kotulc/mndmap.git#02d56e5a5d9aa12586ab6541ba2133d40bab8dd6",
+    "elkjs": "^0.12.0",
+    "mndmap": "git+https://github.com/kotulc/mndmap.git#8926897537e9f89eec72114a50b569d4dac74b16",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
-  },
-  "devDependencies": {
-    "@rollup/plugin-yaml": "^5.0.0"
+    "react-dom": "^18.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1"
   }
 }

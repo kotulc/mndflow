@@ -3,7 +3,6 @@
   "include": [
     "packages/*/src",
     "packages/*/test",
-    "packages/*/dev",
     "apps/*/src"
   ],
   "exclude": [

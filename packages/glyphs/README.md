@@ -1,13 +1,17 @@
 # glyphs
 
-**The icon set, line heads and colormaps as data**: SVG paths on one 24-unit grid at one stroke weight, which icon each role and system mark wears, the heads a line may draw, the colormap rules and the statuses (docs/colormaps.md). No React, no DOM, no dependencies, so the drawing (theme, views) and other apps (mndmap, mndsite, through `@mnd/kit`) draw from one set.
+The icons, line heads, colormaps and statuses of the mnd projects, as data. There is no React, no page and no dependency, so
+every project draws from one set. Icons are SVG paths on a grid of 24 units, in one stroke weight.
 
 | Export | Holds |
 |---|---|
-| `PATHS`, `paths`, `known`, `names`, `GRID`, `WEIGHT` | every icon by name |
-| `ROLE_ICON`, `role_icon` | the icon each role wears |
-| `MARK_ICON`, `mark_icon` | the icon each system mark stamps |
-| `HEAD_SHAPES` | the heads a line may draw: arrows, diamonds, crow's feet, the anchor bar, a message's dot |
-| `Colormap`, `resolve`, `status_of`, `legend`, `problems` | a colormap's rules: per channel, the first a card's paths match (colour, status), the legend rows used, what is wrong |
-| `STATUS_ICON`, `is_status`, `Status` | the statuses (done, active, blocked, planned) and the icon each wears |
-| `tag`, `under`, `ID_HUES`, `hue_of` | a path normalised, whole-segment prefix, the suite's eight identity hues |
+| `PATHS`, `paths`, `known`, `names`, `GRID`, `WEIGHT` | Every icon by name |
+| `drawn`, `SOLID` | An icon as markup to draw, and the few that are filled |
+| `ROLE_ICON`, `role_icon`, `MARK_ICON`, `mark_icon` | The icon a role or a mark has |
+| `HEAD_SHAPES` | The heads a line can have |
+| `resolve`, `status_of`, `legend`, `problems`, `paint_of` | What a [colormap](../../docs/colormaps.md) gives a card, the legend it needs, and what is wrong with it |
+| `STATUS_ICON`, `is_status` | The statuses, and the icon of each |
+| `tag`, `under` | A tag written the usual way, and whether one is under another |
+| `ID_HUES`, `hue_of` | The eight shared hues |
+
+How a change here reaches MndMap is in [Packages](../README.md#change-one).

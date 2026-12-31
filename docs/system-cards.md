@@ -22,7 +22,7 @@ write a card, for a person or an agent, is `mnd guide` (mndspace's `template/AGE
 | any `.md`, in any subfolder | a card |
 | `look.yaml` | the look |
 | `relations.md` | how cards may relate |
-| `deck.md` | the author's own presentation |
+| `deck.md` | a presentation, and no card |
 | `README`, `AGENTS`, `CLAUDE` and the like | about the folder; only a card written out in it counts |
 
 ## Lines
@@ -48,10 +48,10 @@ write a card, for a person or an agent, is `mnd guide` (mndspace's `template/AGE
 
 ## Presentations
 
-`presentation` (or `slides`, `deck`, `presented at`) names a web page that plays a card's presentation. Such a card has
-**Present** on it. Where it holds nothing to go into it is drawn as a stack of slides, in the explorer, on a slide and in a
-still; one that opens has the thick border alone. A site's own deck is that of the card
-which holds all the rest, or in a network of the site's card.
+`presentation` (or `slides`, `deck`, `presented at`) names a web page that plays a card's presentation. Such a card has a button
+that looks like a small stack of slides. The whole card is drawn as a stack only where there is nothing
+inside it to open. One that opens has a thick border instead. The card which holds all the rest, where it names none, has
+a walk through them (`deck_of`), with its number of slides. The reader makes that itself.
 
 ## Flow [#flow]
 
@@ -65,6 +65,12 @@ which holds all the rest, or in a network of the site's card.
 
 Flow is apart from relations: it is always known, and its lines are drawn only in a flow. A relation `found in: inputs and
 outputs` draws them among the relations too.
+
+## Around a card, and as a slide
+
+- `around` gives one card, everything a line or the flow joins it to in any layer, and what goes in or out of it at the ends.
+- `scene` writes one diagram as a slide: Markdown with a `mndmap` block naming the cards (`layout: flow`, `links`, `around`, `map` or `profile`).
+- A page of such slides has `system:` at its top. It holds names and never drawings, so its slides follow the cards.
 
 ## Look
 
@@ -125,7 +131,7 @@ What a site publishes, and what every tool reads:
 | `flow` | what each card gives another, as lines of the kind `data`: what a flow is drawn from |
 | `relations`, `show` | the author's relations and what a card shows, for a network that joins several systems |
 | `notes` | what is wrong (`error`) or could be better (`advice`), with the file and line |
-| `deck`, `present`, `explorer`; a card's `page` and `deck` | where a site shows them, from the file's own address: the deck's file, the page that plays it, the diagram; the card's page, and what plays its presentation |
+| `deck`, `present`, `explorer`, `reader`; a card's `page` and `deck` | where a site shows them, from the file's own address: the deck's file, the page that plays it, the diagram, what draws it in a frame on any page; the card's page, and what plays its presentation |
 | `home` | in a network's system, the card a drawing of it opens inside. `#*` in the explorer's address is all of it |
 
 ## Other graphs

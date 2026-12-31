@@ -1,33 +1,23 @@
 /** Where the app is served, and the page it sits in when a site holds it. */
 
-import { useEffect, useRef, useState } from "react";
-import { GRID, paths, type IconName } from "@mnd/glyphs";
+import { useEffect, useRef } from "react";
+import { held as page, wear } from "mndmap/library";
+import type { IconName } from "@mnd/glyphs";
 
-/** The suite's themes (`mndmap/theme.css`): a host may ask for any of them. */
-const SUITE = ["light", "dark", "modern", "neo"];
+const asked = new URLSearchParams(typeof location === "undefined" ? "" : location.search);
 
-/** An address of the app's own (`/samples/example.json`), under wherever its files are served. */
-export function at(path: string): string {
-  return /^\/(?!\/)/.test(path) ? import.meta.env.BASE_URL + path.slice(1) : path;
-}
-
-/** The theme of the page holding the app, or null when it stands alone: `?theme=` says it on
- *  opening, and the page tells of each change (mndsite's `layout: app`). */
-export function useHostTheme(): string | null {
-  const [theme, set_theme] = useState<string | null>(() => suited(new URLSearchParams(location.search).get("theme")));
+/** Wear the theme of the page holding the app: `?theme=` says it on opening, and the page tells of each change (mndsite's
+ *  `layout: app`). Alone, it is the one last chosen in the suite. */
+export function useHostTheme(): void {
   useEffect(() => {
-    const hear = (e: MessageEvent) => {
-      if (e.origin !== location.origin || e.data?.type !== "mnd:theme") return;
-      const said = suited(e.data.theme);
-      if (said) set_theme(said);
-    };
+    let kept: string | null = null;
+    try { kept = localStorage.getItem("mnd.theme"); } catch { /* the usual one */ }
+    wear(asked.get("theme") ?? kept ?? "dark");
+    const hear = (e: MessageEvent) => { if ((e.origin === location.origin || e.source === parent) && e.data?.type === "mnd:theme") wear(e.data.theme); };
     window.addEventListener("message", hear);
     return () => window.removeEventListener("message", hear);
   }, []);
-  return theme;
 }
-
-const suited = (name: unknown): string | null => typeof name === "string" && SUITE.includes(name) ? name : null;
 
 /** What a search found in the app, as the page's search box lists it. */
 export type Found = { id: string; label: string; detail?: string; icon?: IconName };
@@ -38,7 +28,7 @@ export function useHostFind(find: (words: string) => Found[], typed: (words: str
   const held = useRef({ find, typed, pick });
   held.current = { find, typed, pick };
   useEffect(() => {
-    if (parent === window) return;
+    if (parent === window || !page.site) return;
     const hear = (e: MessageEvent) => {
       if (e.origin !== location.origin || e.source !== parent) return;
       if (e.data?.type === "mnd:pick" && typeof e.data.id === "string") held.current.pick(e.data.id);
@@ -52,29 +42,5 @@ export function useHostFind(find: (words: string) => Found[], typed: (words: str
   }, []);
 }
 
-/** A control in the app's bar, by its icon. */
-export type Tool = { icon: IconName; title: string; disabled?: boolean; run: () => void };
-
-/** **The bar handed to the page holding the app**, as data: whether the page draws it (mndsite's
- *  ribbon, where it has room; `components/AppBar.jsx` lists the messages). `?bar=host` says so on
- *  opening, and the page tells of each change. */
-export function useHostBar(title: string, detail: string, tools: Tool[]): boolean {
-  const framed = parent !== window;
-  const [taken, set_taken] = useState(() => framed && new URLSearchParams(location.search).get("bar") === "host");
-  const said = JSON.stringify({ type: "mnd:bar", title, detail,
-    tools: tools.map((t) => ({ id: t.icon, label: t.title, icon: paths(t.icon), grid: GRID, disabled: !!t.disabled })) });
-  useEffect(() => { if (framed) parent.postMessage(JSON.parse(said), location.origin); }, [framed, said]);
-
-  const held = useRef(tools);
-  held.current = tools;
-  useEffect(() => {
-    const hear = (e: MessageEvent) => {
-      if (!framed || e.origin !== location.origin || e.source !== parent) return;
-      if (e.data?.type === "mnd:bar-taken") set_taken(!!e.data.taken);
-      if (e.data?.type === "mnd:press") held.current.find((t) => t.icon === e.data.id && !t.disabled)?.run();
-    };
-    window.addEventListener("message", hear);
-    return () => window.removeEventListener("message", hear);
-  }, [framed]);
-  return taken;
-}
+/** A control over the content, by its icon. */
+export type Tool = { icon: IconName; title: string; run: () => void };
