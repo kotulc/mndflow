@@ -2,7 +2,7 @@
  *  A system is plain data (`system.json`), read by the diagram, the deck, the site and the index alike. */
 
 import type { IconName, Status } from "@mnd/glyphs";
-import { color_hint, icon_hint, icon_of, ink_of, PLAIN_LOOK, rule_for, status_of, usual_icon, type Ink, type Look, type Rule, type Shown } from "./look.ts";
+import { color_hint, icon_hint, icon_of, ink_of, PLAIN_LOOK, rule_for, status_of, USUAL_FACE, usual_icon, type Ink, type Look, type Rule, type Shown } from "./look.ts";
 import { no_relation, relation_of, STANDARD, type Relation } from "./relations.ts";
 import { VERBS, type Card, type Said } from "./read.ts";
 import { items, key, line, nearest, slug, thing } from "./text.ts";
@@ -15,6 +15,8 @@ export type Entry = Omit<Card, "relations" | "color" | "status" | "icon" | "part
   page?: string;
   /** A page of the card it is inside and no card itself, and its length in words; on a card, what pages it has. */
   is?: "page"; size?: number; pages?: Pages;
+  /** How many slides the walk through what it holds has, for a tool that plays one; `deck` is a page of its author's. */
+  slides?: number;
 };
 
 /** A card's pages before they are read: how many, the largest by name, and the system they are (`system_of_pages`),
@@ -37,10 +39,10 @@ export type Note = { level: "error" | "advice"; card?: string; file?: string; li
 export type System = { version: 1; title: string; description?: string; cards: Entry[]; lines: Line[]; legend: Key[]; tags: { name: string; ink: Ink }[]; notes: Note[];
   /** What passes from card to card, whether or not a relation draws it: what `flow_of` follows. */
   flow?: Line[];
-  /** Where a site plays the cards' deck and explores them, from the system's own address. */
-  deck?: string; explorer?: string;
-  /** The page that plays that deck, and the card a drawing of many sites opens inside. */
-  present?: string; home?: string;
+  /** Where a site explores the cards, from the system's own address; `reader`, what draws them in a frame on any page. */
+  explorer?: string; reader?: string;
+  /** The card a drawing of many sites opens inside. */
+  home?: string;
   /** Its pages, where no one card holds the rest to have them. */
   pages?: Pages;
   /** The relations its author defined, for an index to draw every site's lines by, and what a card's face shows. */
@@ -223,7 +225,8 @@ export function join(cards: readonly Card[], look: Look = PLAIN_LOOK, { title = 
   if (how === "tag") for (const r of look.tags) if (r.ink && entries.some((e) => same(e.ink, r.ink))) legend.push({ name: r.label ?? r.name, ink: r.ink });
   // One colour explains nothing
   if (legend.length < 2) legend.length = 0;
-  for (const s of ["done", "active", "blocked", "planned"] as const) if (entries.some((e) => e.status === s)) legend.push({ name: s, status: s });
+  const show = look.show ?? USUAL_FACE;
+  if (show.includes("status")) for (const s of ["done", "active", "blocked", "planned"] as const) if (entries.some((e) => e.status === s)) legend.push({ name: s, status: s });
 
   const drawn = related(lines, rules);
   legend.push(...drawn.legend);
@@ -260,7 +263,7 @@ export function join(cards: readonly Card[], look: Look = PLAIN_LOOK, { title = 
   if (tops.length > NEAR) notes.push({ level: "advice", text: `there are ${tops.length} cards side by side, more than a reader takes in at once. Put some inside others with "part of: ..."` });
   notes.sort((a, b) => Number(a.level === "advice") - Number(b.level === "advice"));
   return { version: 1, title, ...(description && { description }), cards: entries, lines: drawn.lines, ...(flow.length && { flow }), legend, tags: look.tags.flatMap((r) => r.ink ? [{ name: r.name, ink: r.ink }] : []),
-    ...(look.relations?.length && { relations: look.relations }), ...(look.show && { show: look.show }), notes };
+    ...(look.relations?.length && { relations: look.relations }), show, notes };
 }
 
 /** Whether a line is of the relation called so. */
@@ -358,6 +361,47 @@ export function flow_of(system: System, parent?: string): { cards: Entry[]; ends
   const drawn = [...lines.filter((l) => [l.from, l.to].every((id) => cards.some((c) => c.id === id))), ...out];
   return !lines.length && !(ends.some((e) => e.side === "in") && ends.some((e) => e.side === "out")) ? null
     : { cards: cards.filter((c) => drawn.some((l) => l.from === c.id || l.to === c.id)), ends, lines: drawn };
+}
+
+/** **One card and all it works with**, wherever that is in the system: what it takes and from whom, what it gives and to whom,
+ *  and how it relates. The lines of the cards inside it are its own. Another card is drawn as large as it can be without
+ *  holding this one. What nobody gives it, or takes from it, is an end. */
+export function around(system: System, id: string): { cards: Entry[]; ends: End[]; lines: Line[] } {
+  const by = new Map(system.cards.map((c) => [c.id, c]));
+  const holds = new Set<string>();
+  for (let at = by.get(id); at; at = at.parent ? by.get(at.parent) : undefined) holds.add(at.id);
+  const other = (from: string): string | undefined => {
+    let at = by.get(from);
+    while (at?.parent && !holds.has(at.parent)) at = by.get(at.parent);
+    return at && !holds.has(at.id) ? at.id : undefined;
+  };
+  const inside = (from: string) => { for (let at = by.get(from); at; at = at.parent ? by.get(at.parent) : undefined) if (at.id === id) return true; return false; };
+  const out = new Map<string, Line>();
+  const found = new Set([id]);
+  // What passes between two says more than how they relate, and is drawn first; a link between their pages, last
+  for (const l of [...system.flow ?? [], ...system.lines.filter((l) => l.kind !== "link"), ...system.lines.filter((l) => l.kind === "link")]) {
+    const [a, b] = [inside(l.from), inside(l.to)];
+    if (a === b) continue;
+    const far = other(a ? l.to : l.from);
+    if (!far) continue;
+    const [from, to] = a ? [id, far] : [far, id];
+    const had = out.get(`${from}>${to}`);
+    found.add(far);
+    if (!had) out.set(`${from}>${to}`, { ...l, from, to });
+    else if (l.label && l.kind !== "link" && !had.label.split(", ").includes(l.label)) out.set(`${from}>${to}`, { ...had, label: [had.label, l.label].filter(Boolean).join(", "), ...both(had, l) });
+  }
+  const own = by.get(id);
+  const same = (a: string, b: string) => key(thing(a)) === key(thing(b));
+  const ends: End[] = [];
+  const lines = [...out.values()];
+  for (const [side, said] of [["in", own?.inputs ?? []], ["out", own?.outputs ?? []]] as const) for (const x of said) {
+    if ((system.flow ?? []).some((l) => (side === "in" ? inside(l.to) && !inside(l.from) : inside(l.from) && !inside(l.to)) && same(l.label, x))) continue;
+    const end = `${side}.${slug(thing(x))}`;
+    if (ends.some((e) => e.id === end)) continue;
+    ends.push({ id: end, name: thing(x), side });
+    lines.push({ ...(side === "in" ? { from: end, to: id } : { from: id, to: end }), label: "", kind: "data" });
+  }
+  return { cards: system.cards.filter((c) => found.has(c.id)), ends, lines };
 }
 
 /** A line's name, short enough for a drawing: its first two, and how many more. */

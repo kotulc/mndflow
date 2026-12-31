@@ -1,6 +1,6 @@
 # mndflow's site: its pages and the app. `npm run build:site` builds the app into it.
 title: MndFlow
-description: Rapid visual modeling for understanding complex systems
+description: Explore a system through its diagrams
 icon: /assets/mark.svg
 icon_mono: accent
 repo_url: https://github.com/kotulc/mndflow
@@ -8,23 +8,29 @@ repo_url: https://github.com/kotulc/mndflow
 content: ./site/docs
 output: ./dist/site
 assets: ./site/assets
+cards: { from: ./cards, explorer: / }
+hub: { title: MndSpace, url: "https://mndspace.io/" }
 
+# The library, which is the front page, then the same four folders as every project's docs, from first steps to details
 nav_order:
-  "": [app, overview, guide, system, network, agents]
+  "": [get-started, configure, customize, advanced]
+  get-started: [introduction, guide]
+  advanced: [share, agents]
 
-landing_page: /app/   # the project opens on its app; its docs are behind the navbar's icon
+# The cards' own pages are gone: the app has it all
+moved:
+  /system/: /
+  /system/explore/: /
+  /system/mndflow/: /
 
 display:
-  crumbs: false
-  ribbon: app   # the app's own readout and tools, and no links
   navbar:
-    - theme
-    - { title: Docs, url: /overview/, icon: docs }
     - github
+    - { title: Docs, url: /get-started/introduction/, icon: docs }
+    - theme
 
 theme:
   default: dark
   navbar: background
   footer: background
 footer: MndFlow · MIT Licensed
-credit: { title: Powered by MndSpace, url: "https://mndspace.io/" }

@@ -2,7 +2,7 @@
  *  say. It names the cards and never repeats them, so it stays right as they change; written out, it is
  *  its author's to reorder and reword. */
 
-import { flow_of, front, layer, short, type Entry, type System } from "./join.ts";
+import { around, flow_of, front, layer, short, type Entry, type System } from "./join.ts";
 
 /** Lines told one by one on a slide, and cards given a slide each. */
 const TOLD = 8;
@@ -51,6 +51,33 @@ function flowing(system: System, title: string, text: string, parent?: string): 
   }
   return [`## ${title}\n\n${text}\n\n${block("layout: flow", ...(parent ? [`inside: ${parent}`] : []), "builds:", ...steps)}`];
 }
+
+/** What a slide of a story shows: one of a system's diagrams, or (`card`) one card with what goes in and comes out. */
+export type Scene = { view: "flow" | "relations" | "map" | "around" | "pages" | "links" | "card"; of?: string; title?: string; text?: string };
+
+/** A scene as a slide's Markdown, or nothing where the system has no such thing to show. */
+export function scene(system: System, { view, of, title, text }: Scene): string {
+  const card = of ? system.cards.find((c) => c.id === of) : undefined;
+  const name = card?.name ?? system.title;
+  const head = (usual: string, says: string) => [title ?? usual, text ?? says] as const;
+  if (view === "flow") return flowing(system, ...head(`How ${name} works`, "What goes in, what each part passes on, and what comes out."), of)[0] ?? "";
+  if (view === "relations") return connected(system, ...head(`How ${name}'s parts relate`, "Each line says how one relates to another."), of)[0] ?? "";
+  if (view === "card") return card ? `## ${title ?? name}\n\n${text ?? card.description ?? ""}\n\n${block("layout: profile", `cards: [${card.id}]`)}` : "";
+  if (view === "around") {
+    if (!card || !around(system, card.id).lines.length) return "";
+    const [t, s] = head(`Around ${name}`, `Everything ${name} works with.`);
+    return `## ${t}\n\n${s}\n\n${block("layout: around", `of: ${card.id}`)}`;
+  }
+  const kids = system.cards.filter((c) => !c.outside && (view === "map" ? !c.is : !!c.is) && (of ? c.parent === of : view === "map" ? !c.parent : true));
+  if (!kids.length) return "";
+  if (view === "map") { const [t, s] = head(`What ${name} holds`, "Everything in it. Open a card to read it."); return `## ${t}\n\n${s}\n\n${block("layout: map", ...(of ? [`inside: ${of}`] : []))}`; }
+  // Pages are no part of what a site publishes of its cards, so they are written out
+  const [t, s] = head(`${name}'s pages`, "What there is to read.");
+  return `## ${t}\n\n${s}\n\n${block("layout: cards")}\n\n${kids.slice(0, EACH).map((k) => `### ${k.name}\n\n${k.description ?? ""}`.trim()).join("\n\n")}`;
+}
+
+/** How many slides the deck of a system has: its title's, then one for each heading. */
+export const slides_in = (system: System) => 1 + (deck_of(system).match(/^## /gm)?.length ?? 0);
 
 export function deck_of(system: System, { source = "system.json" } = {}): string {
   // Where one card holds all the rest, the walk is through what it holds

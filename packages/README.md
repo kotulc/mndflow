@@ -1,46 +1,32 @@
-# The Monorepo
+# Packages
 
-**The package map, and the one home of what each package may depend on.** One repo, npm workspaces, one version, never published. Boundaries exist to enforce direction and to let each package be proven on its own; they are not an API surface anyone has to keep. The seams, the kit's surface and what each package proves are in `docs/spec.md`.
+What MndFlow shares with the other mnd projects. Neither package touches a page or a browser, and neither is published to npm:
+the projects that use them carry a copy.
 
+| Package | Holds | Uses | Copied into |
+|---|---|---|---|
+| [`cards`](cards/src) | Reads system cards, joins them into one system, checks them, and works out flows, relations and slides | `glyphs`, `yaml` | MndMap, MndSite, MndFeed |
+| [`glyphs`](glyphs) | Icons, line heads, colormaps and statuses, as data | nothing | MndMap |
 
-## The one law
+What the card reader does, rule by rule, is in [`docs/system-cards.md`](../docs/system-cards.md).
 
-**Dependencies run one way, and only `core` may name a closed set.** Any other package enumerating sorts of things is doing the engine's job in the wrong place. Both halves are a test (`test/law.test.ts`): the workspace graph must match the tables below, and no package outside `core` may declare a closed set.
+## Rules
 
+`test/law.test.ts` checks these:
 
-## The packages
+- `cards` may import `glyphs`. No other import between packages is allowed.
+- A package is imported by its name, never by a path inside it.
+- A package never uses browser storage or starts a download. That is for the app.
 
-| Core | Purpose | Depends on |
-|---|---|---|
-| core | the graph, the log, the door, the action set, navigation, the ports | — |
-| views | sizing, placement, seats and routing, projecting a layer to a **Scene** — one way to draw | core, glyphs |
-| defs | the shipped definition packages. **Data, no code** | core |
-| glyphs | the icon set and line heads as data, shared by the drawing and by other apps through the kit (mndmap, mndsite) | — |
-| theme | the ramp as CSS custom properties, the icon component, and the shell's chrome | glyphs |
-| fixtures | sample **logs**, and sample **files** for the seam. Shared by the CLI, every suite and every dev harness | core, defs |
+## Change one
 
-Headless — no React, no DOM, no `window`.
+Change it here, never in a copy. Then, from the root of the repository:
 
-| Presentation | Purpose | Depends on |
-|---|---|---|
-| stage | the drawing, framed: a Scene mounted on **React Flow** and driven | core, views, theme |
-| explorer | the section chain, and the menu that hangs off it | core, theme |
-| tray | what the open layer holds, as rows, and every card drawn as the canvas draws it — and the tray and display state every shell keeps | core, views, theme |
+```sh
+npm test
+npm run release:cards                # copy the card reader into the projects beside this one
+npm run release:cards -- --check     # say whether each copy is current
+```
 
-**One surface each, and never a `ui` package.** Each carries its own dev server, so a surface is runnable before the app hosting it exists.
-
-| App | Purpose |
-|---|---|
-| web | Vite. The editor |
-| cli | headless. Folds, checks, runs actions, projects to text. **The harness, and an agent's way in** |
-
-Apps bind ports and nothing else.
-
-
-## The one that ships
-
-| | Purpose | Depends on |
-|---|---|---|
-| kit | the whole headless stack as **one built package**, plus `kit/react`, `kit/react.css`, `kit/shell` and `kit/shell.css`. Bundled, so nothing outside sees a workspace | core, defs, explorer, views, stage, theme, tray |
-
-**Packed, never published** — `npm run release:kit` writes the tarball a host such as mndmap installs. It re-exports and adds nothing, so it cannot put a dependency anywhere the map does not already allow, and it declares its siblings as **build** dependencies because it carries them.
+`glyphs` is packed instead: `npm run pack -w @mnd/glyphs` writes a `.tgz` in `packages/glyphs`. It goes in MndMap's `vendor`
+folder, where MndMap's `package.json` names it by its version.

@@ -4,9 +4,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const SKIP = new Set(["node_modules", "dist", ".types", ".vite", ".git"]);
+const SKIP = new Set(["node_modules", "dist", ".vite", ".git", ".mndsite", "site"]);
 
-/** Every stylesheet in the workspace, dev harnesses included. */
+/** Every stylesheet in the workspace. */
 function sheets(dir, found = []) {
   for (const name of readdirSync(dir)) {
     if (SKIP.has(name)) continue;
@@ -40,8 +40,8 @@ const files = sheets(root).map((file) => ({
   css: readFileSync(file, "utf8"), pkg: owner(file),
 }));
 
-/** The theme declares on `:root`, so what it defines is in scope everywhere. */
-const global = new Set();
+/** The theme declares on `:root`, so what it defines is in scope everywhere; its colors are MndMap's, which the suite shares. */
+const global = defs(readFileSync(fileURLToPath(import.meta.resolve("mndmap/theme.css")), "utf8"));
 for (const f of files) if (f.pkg === "theme") for (const n of defs(f.css)) global.add(n);
 
 const scoped = new Map();

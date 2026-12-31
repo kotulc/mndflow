@@ -1,8 +1,0 @@
-{
-  "id": "file",
-  "name": "file",
-  "type": "external",
-  "description": "A file the system reads or writes by its path: a configuration file, an upload, an export.",
-  "def": {},
-  "settings": { "card": { "icon": "data_file" } }
-}

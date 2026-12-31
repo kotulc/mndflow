@@ -4,7 +4,7 @@ icon: graph
 color: red
 description: The interactive graph explorer and component visualization utility.
 purpose: Support visual user inspection of related systems.
-inputs: docs (system cards and models), config (colors and icons)
+inputs: docs (system cards), config (colors and icons)
 outputs: diagrams
 maintains: glyphs, icons, accent color maps and system visual design language (communicated via inspection and legend)
 
@@ -26,15 +26,6 @@ description: Draws a system to move around in, with all a card says beside it.
 inputs: system
 outputs: diagrams
 depends on: Card reader, Glyphs
-
-## Model editor
-
-type: app
-status: active
-description: Edits a model as blocks and lines, and keeps every change so it can be undone.
-inputs: models
-outputs: models
-depends on: Glyphs
 
 ## Glyphs
 

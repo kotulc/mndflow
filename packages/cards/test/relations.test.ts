@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { drawn, paths, SOLID } from "@mnd/glyphs";
-import { COLORS, graph_of, layer, read_relations, read_system, relations_file, STANDARD, system_of_pages } from "../src/index.ts";
+import { COLORS, graph_of, layer, read_relations, read_system, relations_file, STANDARD, scene, system_of_pages } from "../src/index.ts";
 
 const card = (name: string, ...lines: string[]) => ({ name: `${name}.md`, text: `# ${name}\n\ndescription: What ${name} is.\n${lines.join("\n")}\n` });
 const set = [card("Shop", "relations: asks Ledger", "opens: Desk", "outputs: orders"), card("Ledger", "inputs: orders"), card("Desk", "purpose: Shows what Ledger holds.")];
@@ -110,5 +110,15 @@ describe("a graph from anywhere", () => {
   it("opens a ring of parents", () => {
     const s = graph_of({ cards: [{ id: "a", parent: "b" }, { id: "b", parent: "c" }, { id: "c", parent: "b" }] })!;
     expect(s.cards.filter((c) => !c.parent)).toHaveLength(1);
+  });
+});
+
+describe("a diagram as a slide", () => {
+  const s = read_system([{ name: "shop.md", text: "# Shop\n\ndescription: Sells.\ncontains: Till, Books\ninputs: money\noutputs: report\n" }, { name: "till.md", text: "# Till\n\ndescription: Takes.\ninputs: money\noutputs: sales\n" }, { name: "books.md", text: "# Books\n\ndescription: Counts.\ninputs: sales\noutputs: report\n" }]);
+  it("names its cards, and is none for what is not there", () => {
+    const page = ([{ view: "around", of: "till" }, { view: "flow", of: "shop", title: "A sale" }, { view: "around", of: "nobody" }, { view: "map", of: "shop" }] as const).map((of) => scene(s, of)).join("\n\n");
+    expect([...page.matchAll(/^## (.*)/gm)].map((m) => m[1])).toEqual(["Around Till", "A sale", "What Shop holds"]);
+    expect(page).toContain("layout: around\nof: till");
+    expect(page).toContain("layout: map\ninside: shop");
   });
 });

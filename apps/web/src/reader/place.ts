@@ -30,13 +30,15 @@ export function height(c: Entry, show?: Show): number {
   const lines = shows(show, "description") ? Math.min(3, Math.ceil((c.description?.length ?? 0) * 6.7 / (WIDE - 30))) : 0;
   const parts = shows(show, "parts");
   const held = parts ? Math.min(WITHIN, c.kids.length) : 0;
-  return HEAD + (lines ? lines * ROW + 8 : 0) + (c.tags.length && shows(show, "tags") ? 32 : 0) + (held ? Math.ceil(held / 2) * TILE + 20 : 0) + (held || parts && c.pages || c.deck ? 32 : 0);
+  return HEAD + (lines ? lines * ROW + 8 : 0) + (c.tags.length && shows(show, "tags") ? 32 : 0) + (held ? Math.ceil(held / 2) * TILE + 20 : 0) + (held || parts && c.pages || c.deck || c.slides ? 32 : 0);
 }
 
 /** An end's height, and the room a frame keeps round what it holds, and over it for its name. */
 const END = 38;
 const ROUND = 22;
 const OVER = 52;
+/** What a frame's name and its icon take at the left of its head, and its presentation at the right. */
+const said = (c: Entry) => ({ before: 78 + c.name.length * 9, after: c.deck || c.slides ? 116 : ROUND });
 /** The room between it and what goes in or comes out. */
 const CLEAR = 28;
 
@@ -50,17 +52,17 @@ const WAYS = ["RIGHT", "DOWN"].flatMap((way) => ["GREEDY", "DEPTH_FIRST", "MODEL
 const made = new Map<string, Promise<Placed>>();
 
 /** The layer laid out for a canvas `aspect` times as wide as tall; kept, so going back is at once. */
-export function place(elk: ELK, cards: readonly Entry[], lines: readonly Line[], aspect: number, show?: Show, ends: readonly End[] = []): Promise<Placed> {
+export function place(elk: ELK, cards: readonly Entry[], lines: readonly Line[], aspect: number, show?: Show, ends: readonly End[] = [], holder?: Entry): Promise<Placed> {
   const shape = aspect > 1.3 ? 1.7 : aspect > .9 ? 1.1 : .6;
-  const key = JSON.stringify([cards.map((c) => [c.id, height(c, show)]), ends, lines, shape]);
+  const key = JSON.stringify([cards.map((c) => [c.id, height(c, show)]), ends, lines, shape, holder && said(holder)]);
   const had = made.get(key);
   if (had) return had;
-  const next = laid(elk, cards, lines, shape, show, ends);
+  const next = laid(elk, cards, lines, shape, show, ends, holder);
   made.set(key, next);
   return next;
 }
 
-async function laid(elk: ELK, cards: readonly Entry[], lines: readonly Line[], shape: number, show: Show, ends: readonly End[]): Promise<Placed> {
+async function laid(elk: ELK, cards: readonly Entry[], lines: readonly Line[], shape: number, show: Show, ends: readonly End[], holder?: Entry): Promise<Placed> {
   const graph = (options: Record<string, string>): ElkNode => ({
     id: "layer",
     layoutOptions: { "elk.algorithm": "layered", "elk.edgeRouting": "ORTHOGONAL", "elk.aspectRatio": String(shape), "elk.spacing.nodeNode": "44",
@@ -89,8 +91,11 @@ async function laid(elk: ELK, cards: readonly Entry[], lines: readonly Line[], s
   const down = best.layoutOptions?.["elk.direction"] === "DOWN";
   const xs = [left, right, ...across.filter((p) => down && p.y > top && p.y < foot).map((p) => p.x)];
   const ys = [top, foot, ...across.filter((p) => !down && p.x > left && p.x < right).map((p) => p.y)];
-  const [x, y] = [Math.min(...xs) - ROUND, Math.min(...ys) - OVER];
-  const frame = { x, y, w: Math.max(...xs) + ROUND - x, h: Math.max(...ys) + ROUND - y };
+  // Drawn down, lines come in through its head: it is as wide as keeps what it says there out of their way
+  const into = new Set(ends.filter((e) => e.side === "in").map((e) => e.id));
+  const heads = down && holder ? best.edges!.filter((e) => into.has(lines[Number(e.id)]!.from)).flatMap((e) => { const s = e.sections![0]!; return [s.startPoint, ...s.bendPoints ?? [], s.endPoint]; }).filter((p) => p.y <= top).map((p) => p.x) : [];
+  const [x, y] = [Math.min(Math.min(...xs) - ROUND, ...heads.map((h) => h - said(holder!).before)), Math.min(...ys) - OVER];
+  const frame = { x, y, w: Math.max(Math.max(...xs) + ROUND, ...heads.map((h) => h + said(holder!).after)) - x, h: Math.max(...ys) + ROUND - y };
   const boxes = new Map(best.children!.map((c) => [c.id, { x: c.x!, y: c.y!, w: c.width!, h: c.height! }]));
   // The ends stand clear of the frame, over its name too when the layers run down
   const [at, size] = down ? ["y", "h"] as const : ["x", "w"] as const;

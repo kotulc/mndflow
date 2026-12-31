@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fold, read } from "@mnd/core";
-import { FLOOR } from "@mnd/defs";
-import { deck_of, join, noted, read_system, layer, model_of, read_cards, read_look } from "../src/index.ts";
+import { deck_of, join, noted, read_system, layer, read_cards, read_look } from "../src/index.ts";
 
 /** Cards as their author first wrote them: headings over plain lines, in a page about something else. */
 const PAGE = `# mndfeed
@@ -113,7 +111,10 @@ describe("the look", () => {
   it("colours by type, a card's own word first, and explains it", () => {
     expect(inks("types: { engine: blue gear }")).toEqual([{ colour: 7 }, { colour: 1 }, { colour: 6 }]);
     expect(system(cards, "types: { engine: { color: blue, name: Engines } }").legend).toEqual([
-      { name: "Engines", ink: { colour: 7 } }, { name: "store", ink: { colour: 1 } }, { name: "done", status: "done" }]);
+      { name: "Engines", ink: { colour: 7 } }, { name: "store", ink: { colour: 1 } }]);
+    // A status is explained only where the look has cards show it
+    expect(system(cards).show).not.toContain("status");
+    expect(system(cards, "show: [status]").legend.at(-1)).toEqual({ name: "done", status: "done" });
   });
   it("colours by card where types tell nothing apart, or when asked", () => {
     expect(join(read_cards(PAGE, "R.md", { whole: false })).cards.map((c) => c.ink)).toEqual([{ colour: 1 }, { colour: 2 }, { colour: 3 }]);
@@ -126,13 +127,6 @@ describe("the look", () => {
 
 describe("what is written from it", () => {
   const s = system(`${PAGE}\n### Parts\ndescription: p\ntype: engine\ntags: core\nstatus: planned\n\n#### Inner\ndescription: i\ntype: person\nuses: MndFlow\n`);
-  it("is a model MndFlow opens with no faults", () => {
-    const opened = read(JSON.stringify(model_of(s)), FLOOR);
-    expect(opened.faults).toEqual([]);
-    const { blocks } = fold(opened.log);
-    expect(blocks["system.inner"]).toMatchObject({ parent: "system.parts", type: "actor" });
-    expect(blocks["system.parts"]).toMatchObject({ type: "type.engine", settings: { card: { status: "planned" } } });
-  });
   it("is a deck naming cards that exist", () => {
     const deck = deck_of(s);
     for (const [, named] of deck.matchAll(/^cards: \[(.*)\]$/gm)) for (const id of named!.split(", ")) expect(s.cards.map((c) => c.id)).toContain(id);
