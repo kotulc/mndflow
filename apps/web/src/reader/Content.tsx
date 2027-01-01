@@ -86,7 +86,7 @@ function Everything({ contents, picked: asked, at, only, from, go }: ContentProp
     return { id: `${n}`, source: l.from, target: l.to, type: "straight", focusable: false, className: `rd-tie ${l.relation} ${on ? "lit" : lit ? "quiet" : ""}` };
   }), [drawn, lit, picked, typed, tag]);
 
-  const fit = useCallback((duration = 300) => void flow.fitView({ padding: { top: "16px", right: "56px", bottom: "60px", left: "16px" }, maxZoom: 1.15, duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : duration }), [flow]);
+  const fit = useCallback((duration = 300) => void flow.fitView({ padding: { top: "56px", right: "56px", bottom: "60px", left: "16px" }, maxZoom: 1.15, duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : duration }), [flow]);
   // The one picked is brought near, whoever picked it; with none, all there is
   useEffect(() => {
     if (listed) return;
