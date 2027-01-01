@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { front, graph_of, slug } from "@mnd/cards";
 import { App } from "./App";
 import { held } from "mndmap/library";
+import { contents_from } from "./reader/contents";
 import { elk } from "./reader/elk";
 import { system_at, system_from, type Shown } from "./reader/systems";
 import "mndmap/theme.css";
@@ -27,6 +28,6 @@ void (async () => {
   const title = held.site && (await said(new URL("mnd.json", held.site).href))?.title;
   const own = typeof title === "string" ? slug(title) : undefined;
   const asked = new URLSearchParams(location.search).get("system");
-  const [all, first] = await Promise.all([network(own), asked ? system_at(new URL(asked, location.href).href) : undefined]);
-  createRoot(document.getElementById("root")!).render(<App network={all} {...(own && { own })} first={first} elk={elk} />);
+  const [all, contents, first] = await Promise.all([network(own), held.hub ? contents_from(new URL("api/content", held.hub).href, SOON) : null, asked ? system_at(new URL(asked, location.href).href) : undefined]);
+  createRoot(document.getElementById("root")!).render(<App network={all} contents={contents} {...(own && { own })} first={first} elk={elk} />);
 })();

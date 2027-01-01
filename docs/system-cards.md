@@ -1,7 +1,7 @@
 # System cards
 
 A system card is Markdown about one thing. A set of cards is read as one **system**, which every mnd tool shows: the diagram
-(mndflow), the presentation (mndmap), the site (mndsite) and the network (mndfeed). The reader is `packages/cards`. How to
+(mndflow), the presentation (mndmap), the site (mndsite) and the network (mndhub). The reader is `packages/cards`. How to
 write a card, for a person or an agent, is `mnd guide` (mndspace's `template/AGENTS.md`). This page is what the code does.
 
 ## Reading
@@ -143,5 +143,5 @@ What a site publishes, and what every tool reads:
 
 ## Copies
 
-`npm run release:cards` puts the reader in mndfeed, mndsite and mndmap as one file each. `npm run release:reader` puts the
+`npm run release:cards` puts the reader in mndhub, mndsite and mndmap as one file each. `npm run release:reader` puts the
 diagram reader in mndsite. mndmap's copy reads YAML with the `js-yaml` mndmap already has. Change them here, then run these; add `-- --check` to `release:cards` to see whether the copies are current.

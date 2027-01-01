@@ -30,6 +30,8 @@ With `?system=<address>`, the system at that address. Otherwise the first of the
 | `#mndmap/` | Inside a card |
 | `#mndmap` | The drawing a card is in, with that card picked |
 | `?view=connections` | One of the ways to draw it |
+| `?content=` | All the network's content, from its hub's `api/content`. `&at=mndmap` keeps to a site, `&kind=image` to a kind |
+| `?content=<address>` | The same, with one page or medium picked |
 
 ## Where things are
 
@@ -42,6 +44,7 @@ With `?system=<address>`, the system at that address. Otherwise the first of the
 | `reader/place.ts`, `reader/elk.ts` | Lay a drawing out, with ELK in a worker |
 | `reader/Drawn.tsx`, `reader/marks.tsx` | Draw cards, frames and lines, on React Flow |
 | `reader/MapView.tsx`, `reader/tiles.ts` | The pages of a card, as a treemap |
+| `reader/Content.tsx`, `reader/contents.ts` | All the content, as a map or a list |
 | `reader/Outline.tsx`, `reader/Panel.tsx` | The two sidebars |
 | `reader/things.ts` | What passes between cards, as something to open |
 | `reader/Present.tsx`, `reader/deck.ts` | Play a presentation, with MndMap |

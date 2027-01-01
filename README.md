@@ -8,6 +8,7 @@ how they relate, what each one connects to, and what there is to read about it.
 
 - **Nobody draws the diagrams.** They follow from what the cards say, so they change when the cards do.
 - **It only shows.** Cards are edited where they are written, by a person or an agent, and never in the app.
+- **It shows all content.** Every page, post and medium of a network, and what links to, shows or holds it.
 - **It shows any system.** A folder of cards, a site, a network of sites, or any graph as JSON.
 
 ## Run it
@@ -20,14 +21,14 @@ npm run dev        # http://localhost:5173
 ```
 
 To write and check cards, or to draw them without the app, use the `mnd` command from
-[mndspace](https://github.com/kotulc/mndspace): `mnd card`, `mnd check`, `mnd read`, `mnd draw`.
+[mndhub](https://github.com/kotulc/mndhub): `mnd card`, `mnd check`, `mnd read`, `mnd draw`.
 
 ## What is here
 
 | Folder | Holds |
 |---|---|
 | `apps/web` | The app: its library, the diagrams and the details beside them |
-| `packages/cards` | Reads cards, joins them into a system and checks them. MndMap, MndSite and MndFeed each carry a copy |
+| `packages/cards` | Reads cards, joins them into a system and checks them. MndMap, MndSite and MndHub each carry a copy |
 | `packages/glyphs` | The icons, line heads, colors and statuses, as data |
 | `site/docs` | The pages of the site. Its settings are in `mndsite.yaml` |
 | `cards` | MndFlow's own system cards |

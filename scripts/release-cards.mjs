@@ -19,7 +19,7 @@ const CHECK = process.argv.includes("--check");
 /** Where each project keeps its copy, by the module kind it reads; `face` is the
  *  little a page needs in the browser; `shared`, for a project with `js-yaml` of its own, reads with that. The first folder that exists is used. */
 const HOMES = [
-  { in: ["../mndfeed"], put: { mjs: "src/cards.mjs" } },
+  { in: ["../mndhub"], put: { mjs: "src/cards.mjs" } },
   { in: ["../mndsite-landing", "../mndsite"], put: { cjs: "scripts/cards.js", face: "components/cardface.mjs" } },
   { in: ["../mndmap"], put: { shared: "vendor/mnd-cards.js", dts: "vendor/mnd-cards.d.ts" } },
 ];

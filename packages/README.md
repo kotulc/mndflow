@@ -5,7 +5,7 @@ the projects that use them carry a copy.
 
 | Package | Holds | Uses | Copied into |
 |---|---|---|---|
-| [`cards`](cards/src) | Reads system cards, joins them into one system, checks them, and works out flows, relations and slides | `glyphs`, `yaml` | MndMap, MndSite, MndFeed |
+| [`cards`](cards/src) | Reads system cards, joins them into one system, checks them, and works out flows, relations and slides | `glyphs`, `yaml` | MndMap, MndSite, MndHub |
 | [`glyphs`](glyphs) | Icons, line heads, colormaps and statuses, as data | nothing | MndMap |
 
 What the card reader does, rule by rule, is in [`docs/system-cards.md`](../docs/system-cards.md).

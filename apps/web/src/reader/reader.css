@@ -129,7 +129,7 @@
 .rd-panel .rd-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; list-style: none; }
 .rd .rd-chips button { padding: 2px 9px; background: color-mix(in oklch, var(--rd-id, var(--mnd-dim)) 24%, transparent); font-size: 12px; }
 .rd-acts { display: flex; flex-wrap: wrap; gap: 8px; }
-.rd .rd-acts > * { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 1px solid var(--mnd-stroke); border-radius: min(4px, var(--mnd-radius-sm)); font-size: 13px; font-weight: 600; }
+.rd .rd-acts > * { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 1px solid var(--mnd-stroke); border-radius: min(4px, var(--mnd-radius-sm)); font-size: 13px; font-weight: 600; text-decoration: none; }
 .rd-acts .rd-icon { width: 16px; height: 16px; }
 .rd .rd-acts > .rd-stack { margin-top: 10px; background: var(--mnd-raised); line-height: 20px; box-shadow: 0 -6px 0 -3px var(--mnd-raised), 0 -6px 0 -2px var(--mnd-stroke), 0 -12px 0 -6px var(--mnd-raised), 0 -12px 0 -5px var(--mnd-stroke); }
 .rd-said-of > li + li { margin-top: 4px; }
@@ -144,6 +144,40 @@
 .rd-prose > :last-child { margin-bottom: 0; }
 .rd-prose pre { overflow: auto; }
 .rd a:where(:not(.mnd-rows a)) { color: var(--mnd-accent); }
+
+/* All the content (Content.tsx): each thing by its kind, in the ring of its site */
+.rd-narrow button { justify-content: space-between; }
+.rd-narrow small { color: var(--mnd-dim); font-size: .75rem; font-weight: 400; }
+.rd .rd-narrow [aria-pressed="true"] { background: var(--mnd-wash); color: var(--mnd-accent); }
+.rd-dot { display: grid; place-items: center; width: 100%; height: 100%; border: 2px solid var(--rd-id, var(--mnd-stroke)); border-radius: 50%; background: color-mix(in oklch, var(--rd-id, var(--mnd-dim)) 14%, var(--mnd-ground)); transition: opacity .2s; }
+.rd-dot img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.rd-dot span { position: absolute; top: calc(100% + 2px); left: 50%; width: 92px; overflow: hidden; color: var(--mnd-ink); font-size: 11px; line-height: 14px; text-align: center; text-overflow: ellipsis; white-space: nowrap; transform: translateX(-50%); }
+.rd-dot .react-flow__handle { top: 50%; left: 50%; min-width: 0; min-height: 0; width: 1px; height: 1px; border: 0; }
+.rd-dot.picked { outline: 3px solid var(--mnd-accent); outline-offset: 2px; }
+.rd-dot:is(.picked, .lit) span { width: max-content; max-width: 190px; background: color-mix(in oklab, var(--mnd-ground) 80%, transparent); font-weight: 600; }
+.rd-dot.quiet { opacity: .22; }
+.far .rd-dot:not(.picked, .lit) span { display: none; }
+.rd-ring { width: 100%; height: 100%; border: 1px solid var(--mnd-line); border-radius: 50%; background: var(--mnd-fill); text-align: center; cursor: default; }
+.rd-ring b { position: absolute; bottom: 100%; left: 50%; padding-bottom: 8px; font-size: 34px; line-height: 1.2; white-space: nowrap; transform: translateX(-50%); }
+.rd-ring.quiet b { opacity: .5; }
+.rd-tie path, .rd-tie-mark { fill: none; stroke: var(--mnd-stroke); stroke-width: 1.2; }
+.rd-tie-mark { stroke: currentColor; stroke-width: 2; }
+.rd-tie.holds path, .rd-tie-mark.holds { stroke-dasharray: 2 4; }
+.rd-tie.shows path, .rd-tie-mark.shows { stroke-width: 2.6; }
+.react-flow__edge.rd-tie.lit path { stroke: var(--mnd-accent); stroke-width: 2; }
+.rd-tie.quiet { opacity: .15; }
+.rd .rd-legend small { color: var(--mnd-dim); }
+.rd .rd-legend button[aria-pressed="false"] { text-decoration: line-through; }
+.rd-look { display: block; width: 100%; margin-bottom: 12px; border: 1px solid var(--mnd-line); border-radius: var(--mnd-radius-sm); }
+.rd-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); align-content: start; gap: .75rem; box-sizing: border-box; height: 100%; margin: 0; padding: .5rem var(--rd-pad) 5rem var(--rd-gap); overflow: auto; list-style: none; }
+.rd-list > li { display: grid; }
+.rd .rd-list button { display: flex; flex-direction: column; gap: .3rem; min-width: 0; padding: .7rem .85rem; overflow: hidden; border: 1px solid var(--mnd-line); border-left: 3px solid var(--rd-id, var(--mnd-stroke)); border-radius: var(--mnd-radius-sm); background: var(--mnd-fill); text-align: left; }
+.rd .rd-list [aria-current] { border-color: var(--mnd-accent); }
+.rd-list img { width: 100%; aspect-ratio: 16 / 9; border-radius: min(4px, var(--mnd-radius-sm)); object-fit: cover; }
+.rd-list b { display: flex; gap: .5rem; align-items: center; }
+.rd-list :is(span, small) { color: var(--mnd-dim); font-size: 13px; }
+.rd-list span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.rd-list small { margin-top: auto; font-size: 12px; }
 
 /* The map: a treemap of what holds what */
 .rd-map, .rd-map ul { margin: 0; padding: 0; list-style: none; }
@@ -173,6 +207,7 @@
   .rd-tile:hover:not(.picked, :has(.rd-tile:hover)) { border-color: var(--rd-id, var(--mnd-stroke)); }
   .rd-end:hover, .rd-frame:hover { border-color: var(--mnd-ink); }
   .rd-views button:hover { color: var(--mnd-ink); }
+  .rd-list button:hover { border-color: var(--rd-id, var(--mnd-stroke)); }
   .rd-tool:hover, .rd-in:hover, .rd-play:hover, .rd-within button:hover, .rd-acts > *:hover, .rd-chips button:hover, .rd-outline button:hover:not([aria-current]), .rd-find li button:hover, .rd-legend button:hover { background: color-mix(in oklab, var(--mnd-ink) 9%, transparent) !important; color: var(--mnd-ink); }
   .rd-card:hover:not(.picked, .deep) { border-color: var(--mnd-stroke); border-left-color: var(--rd-id, var(--mnd-stroke)); }
 }

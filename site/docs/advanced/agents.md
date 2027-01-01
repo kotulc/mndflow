@@ -14,7 +14,7 @@ part. MndFlow draws what the cards say, so there is no diagram to write or keep 
 The `mnd` command makes and checks the cards. Start a folder with it:
 
 ```bash
-npx github:kotulc/mndspace init my-system
+npx github:kotulc/mndhub init my-system
 cd my-system
 npm install
 ```
@@ -38,7 +38,7 @@ The folder holds `AGENTS.md`, which tells an agent how to write cards. Then ask 
 
 ## Open it in MndFlow
 
-`npm start` publishes the folder as a site, with its diagrams to explore. Where you are in the app is in the page's address,
+`npm run dev` publishes the folder as a site, with its diagrams to explore. Where you are in the app is in the page's address,
 so an agent can [link to](/advanced/share) the diagram it is talking about:
 
 | Address ends with | Opens |
