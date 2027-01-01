@@ -10,6 +10,7 @@ import { Glyph, inked, web } from "./marks";
 import "@xyflow/react/dist/style.css";
 
 const MOST_TAGS = 14;
+const same = (a: string | null, b: string | null) => a?.toLowerCase() === b?.toLowerCase();
 /** Where the address asks for one kind, the others start hidden. */
 const others_than = (only?: string | null) => new Set(only && Object.hasOwn(KINDS, only) ? Object.keys(KINDS).filter((k) => k !== only) : []);
 /** Below this, names are too small to read. */
@@ -51,15 +52,16 @@ function Everything({ contents, picked: asked, at, only, from, go }: ContentProp
   const on_site = useMemo(() => site < 0 ? items : items.filter((i) => i.site === site), [items, site]);
   const kinds = (Object.keys(KINDS) as Kind[]).map((kind) => ({ kind, count: on_site.filter((i) => i.kind === kind).length })).filter((k) => k.count);
   const tags = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const t of on_site.flatMap((i) => i.tags)) counts.set(t, (counts.get(t) ?? 0) + 1);
-    return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, MOST_TAGS);
+    // One tag however it is cased, by the name met first
+    const counts = new Map<string, [string, number]>();
+    for (const t of on_site.flatMap((i) => i.tags)) counts.set(t.toLowerCase(), [counts.get(t.toLowerCase())?.[0] ?? t, (counts.get(t.toLowerCase())?.[1] ?? 0) + 1]);
+    return [...counts.values()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, MOST_TAGS);
   }, [on_site]);
 
   const typed = words.trim();
   const shown = useMemo(() => on_site.filter((i) => !off.has(i.kind)), [on_site, off]);
   const drawn = useMemo(() => { const ids = new Set(shown.map((i) => i.id)); return lines.filter((l) => !off.has(l.relation) && ids.has(l.from) && ids.has(l.to)); }, [shown, lines, off]);
-  const hits = useMemo(() => typed || tag ? shown.filter((i) => (!typed || says(i, typed)) && (!tag || i.tags.includes(tag))) : shown, [shown, typed, tag]);
+  const hits = useMemo(() => typed || tag ? shown.filter((i) => (!typed || says(i, typed)) && (!tag || i.tags.some((t) => same(t, tag)))) : shown, [shown, typed, tag]);
   /** What stands out: what was searched for, else the one picked and all it goes with. */
   const lit = useMemo(() => {
     if (typed || tag) return new Set(hits.map((i) => i.id));
@@ -111,7 +113,7 @@ function Everything({ contents, picked: asked, at, only, from, go }: ContentProp
       <nav className="rd-outline rd-narrow" aria-label="What is shown">
         <section aria-label="Sites"><h3>Sites</h3><ul>{row("All sites", items.length)}{sites.map((s, n) => row(s.title, items.filter((i) => i.site === n).length, s.name))}</ul></section>
         <div className="rd-contents">
-          {tags.length > 0 && <section aria-label="Tags"><h3>Tags</h3><ul className="rd-items">{tags.map(([name, count]) => <li key={name}><button type="button" aria-pressed={tag === name} onClick={() => set_tag(tag === name ? null : name)}><span>{name}</span><small>{count}</small></button></li>)}</ul></section>}
+          {tags.length > 0 && <section aria-label="Tags"><h3>Tags</h3><ul className="rd-items">{tags.map(([name, count]) => <li key={name}><button type="button" aria-pressed={same(tag, name)} onClick={() => set_tag(same(tag, name) ? null : name)}><span>{name}</span><small>{count}</small></button></li>)}</ul></section>}
         </div>
       </nav>
       <main>
@@ -133,7 +135,7 @@ function Everything({ contents, picked: asked, at, only, from, go }: ContentProp
           </ul>
         </div>
       </main>
-      {item && <About contents={contents} item={item} by={by} tag={tag} onPick={pick} onTag={(t) => set_tag(tag === t ? null : t)} />}
+      {item && <About contents={contents} item={item} by={by} tag={tag} onPick={pick} onTag={(t) => set_tag(same(tag, t) ? null : t)} />}
     </div>
   </div>;
 }
@@ -160,7 +162,7 @@ function About({ contents: { sites, lines, relations }, item, by, tag, onPick, o
     {web(item.url) && item.kind === "image" && <img className="rd-look" src={item.url} alt={item.title} />}
     {web(item.url) && item.kind === "video" && <video className="rd-look" src={item.url} controls preload="metadata" />}
     {web(item.url) && item.kind === "audio" && <audio className="rd-look" src={item.url} controls preload="metadata" />}
-    {item.tags.length > 0 && <ul className="rd-chips">{item.tags.map((t) => <li key={t}><button type="button" aria-pressed={t === tag} onClick={() => onTag(t)}>{t}</button></li>)}</ul>}
+    {item.tags.length > 0 && <ul className="rd-chips">{item.tags.map((t) => <li key={t}><button type="button" aria-pressed={same(t, tag)} onClick={() => onTag(t)}>{t}</button></li>)}</ul>}
     {item.text && <p className="rd-said">{item.text}</p>}
     {page && <div className="rd-acts"><a href={page} target="_top" rel="noopener"><Glyph icon="to_right" />{item.page ? "Open its page" : "Open"}</a></div>}
     {relations.flatMap((r) => [

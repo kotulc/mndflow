@@ -28,6 +28,8 @@ void (async () => {
   const title = held.site && (await said(new URL("mnd.json", held.site).href))?.title;
   const own = typeof title === "string" ? slug(title) : undefined;
   const asked = new URLSearchParams(location.search).get("system");
-  const [all, contents, first] = await Promise.all([network(own), held.hub ? contents_from(new URL("api/content", held.hub).href, SOON) : null, asked ? system_at(new URL(asked, location.href).href) : undefined]);
+  // A hub named in the address has its own
+  const listed = asked ? /\/api\/system$/.test(asked) && new URL("content", new URL(asked, location.href)) : held.hub && new URL("api/content", held.hub);
+  const [all, contents, first] = await Promise.all([network(own), listed ? contents_from(listed.href, SOON) : null, asked ? system_at(new URL(asked, location.href).href) : undefined]);
   createRoot(document.getElementById("root")!).render(<App network={all} contents={contents} {...(own && { own })} first={first} elk={elk} />);
 })();

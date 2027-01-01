@@ -56,14 +56,17 @@ export function App({ network, contents, own, first, elk }: { network: Shown; co
   });
 
   const sites = useMemo(() => sites_in(network.system, own), [network, own]);
+  const all = (say: Parameters<typeof go>[0]) => go({ ...(spot.system && { system: spot.system }), ...say });
+  // The pages and media are of the same network as the system: its own, or the one the address names
+  const listed = other && other !== first ? null : contents;
   const leave = () => { set_other(undefined); go({}); };
   const choose = () => { set_wrong(""); set_opening(true); };
   const from = { label: "Library", run: leave };
   const shown = other ?? (spot.inside ? network : undefined);
   useEffect(() => { document.title = other?.system.title ?? "MndFlow"; }, [other]);
   return <>
-    {shown ? <Reader key={other ? count.current : "network"} {...shown} {...(own && { own })} from={from} tools={[{ icon: "import_file", title: "Open a system of your own", run: choose }]} elk={elk} />
-      : contents && spot.content !== null ? <Suspense fallback={null}><Content contents={contents} picked={spot.content} at={spot.at} only={spot.kind} from={from} go={go} /></Suspense>
+    {listed && spot.content !== null ? <Suspense fallback={null}><Content contents={listed} picked={spot.content} at={spot.at} only={spot.kind} from={other ? { label: other.system.title, run: () => all({}) } : from} go={all} /></Suspense>
+      : shown ? <Reader key={other ? count.current : "network"} {...shown} {...(own && { own })} from={from} tools={[...(listed ? [{ icon: "about_hub" as const, title: "All the pages and media", run: () => all({ content: "" }) }] : []), { icon: "import_file", title: "Open a system of your own", run: choose }]} elk={elk} />
       : <Shelves network={network} {...(contents && { contents })} sites={sites} at={spot.at} {...(own && { own })} go={go} onChoose={choose} />}
     {opening && <Open wrong={wrong} onFiles={(f) => void system_of_files(f).then(show)} onAddress={(a) => void system_at(a).then(show)} onClose={() => set_opening(false)} />}
   </>;
