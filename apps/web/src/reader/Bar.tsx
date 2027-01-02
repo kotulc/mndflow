@@ -8,10 +8,8 @@ import { Glyph, inked } from "./marks";
 /** Where another page holds the drawing: the same place in MndFlow, and the way back to the picture, unless what holds it has one. */
 export type Out = { href: () => string };
 export type Step = { label: string; run: () => void };
-/** One that was found. */
-export type Hit = Pick<Entry, "id" | "name" | "icon" | "ink" | "parent">;
-/** What is searched for and what holds it; `name`, what a card is called by its id, and `what`, what is looked for where it is no card. */
-export type Find = { what?: string; words: string; hits: readonly Hit[]; name: (id: string) => string; onWords: (words: string) => void; onPick: (id: string) => void };
+/** What is searched for and what holds it; `name`, what a card is called by its id. */
+export type Find = { words: string; hits: readonly Entry[]; name: (id: string) => string; onWords: (words: string) => void; onPick: (id: string) => void };
 
 const MOST = 8;
 
@@ -32,7 +30,7 @@ export function Bar({ trail, tabs, tools, find, out }: { trail: readonly Step[];
   </header>;
 }
 
-function Search({ what = "card", words, hits, name, onWords, onPick }: Find) {
+function Search({ words, hits, name, onWords, onPick }: Find) {
   const field = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const press = (e: KeyboardEvent) => { if (e.key === "/" && !(e.target as Element).matches?.("input, textarea")) { e.preventDefault(); field.current?.focus(); } };
@@ -41,9 +39,9 @@ function Search({ what = "card", words, hits, name, onWords, onPick }: Find) {
   }, []);
   return <div className="rd-find">
     <Glyph icon="about_search" />
-    <input ref={field} type="search" value={words} onChange={(e) => onWords(e.target.value)} placeholder={`Find a ${what}`} aria-label={`Find a ${what}`}
+    <input ref={field} type="search" value={words} onChange={(e) => onWords(e.target.value)} placeholder="Find a card" aria-label="Find a card"
       onKeyDown={(e) => { if (e.key === "Escape") { onWords(""); field.current?.blur(); } if (e.key === "Enter" && hits[0]) { onPick(hits[0].id); field.current?.blur(); } }} />
-    {words.trim() && <ul role="listbox" aria-label="Found">{hits.slice(0, MOST).map((c) => <li key={c.id}><button type="button" role="option" aria-selected={false} style={inked(c.ink)} onClick={() => onPick(c.id)}>
-      <Glyph icon={c.icon} /><b>{c.name}</b>{c.parent && <small>in {name(c.parent)}</small>}</button></li>)}{!hits.length && <li className="rd-none">No {what} says that</li>}</ul>}
+    {words.trim() && <ul role="listbox" aria-label="Cards found">{hits.slice(0, MOST).map((c) => <li key={c.id}><button type="button" role="option" aria-selected={false} style={inked(c.ink)} onClick={() => onPick(c.id)}>
+      <Glyph icon={c.icon} /><b>{c.name}</b>{c.parent && <small>in {name(c.parent)}</small>}</button></li>)}{!hits.length && <li className="rd-none">No card says that</li>}</ul>}
   </div>;
 }

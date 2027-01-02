@@ -1,31 +1,36 @@
 /** **Where there is to go in a system**: the ways each card can be drawn, and, for the library, the sites it is of and the
  *  drawings on each. All of it is worked out from the cards, so nobody draws or lists them. */
 import { around, flow_of, front, layer, slug, type Entry, type System } from "@mnd/cards";
+import { away_from } from "./away";
 import { cards_of } from "./pages";
 import { is_thing, things_in, things_of, type Side } from "./things";
 
 /** How a card may be shown: how work moves through its parts, how they relate, all it connects to itself, wherever that is,
- *  the pages it holds, and, where it holds nothing else, the links between those. */
-export type View = "flow" | "relations" | "connections" | "pages" | "links";
+ *  what its pages are made of, where those link to elsewhere, and, where it holds nothing else, the links between them. */
+export type View = "flow" | "relations" | "connections" | "pages" | "links" | "away";
 
 export const VIEWS: Record<View, { name: string; says: string; title: (name: string) => string }> = {
   flow: { name: "Flow", says: "What goes in, what each part passes on, and what comes out", title: (n) => `How ${n} works` },
   relations: { name: "Relations", says: "Which parts depend on, build or show another", title: (n) => `How ${n} fits together` },
   connections: { name: "Connections", says: "Everything related to it, in this system or another, and what passes between them", title: (n) => `What ${n} connects to` },
-  pages: { name: "Pages", says: "What there is to read, the larger the longer", title: (n) => `The pages of ${n}` },
+  pages: { name: "Composition", says: "What it is made of: its pages, their sections and the blocks in them, the larger the longer", title: (n) => `What ${n} is made of` },
   links: { name: "Links", says: "Which page links to which", title: (n) => `How the pages of ${n} link` },
+  away: { name: "Links out", says: "Which of its parts link to other sites, repositories and pages on the web", title: (n) => `Where ${n} links to` },
 };
 
 /** The ways to show what is inside `of`, the first of them where it opens; `core` is the system without its pages. */
 export function views_of(system: System, core: System, of?: string): View[] {
   const holder = of ? system.cards.find((c) => c.id === of) : undefined;
   const pages = !!(holder ?? (of ? undefined : system))?.pages || system.cards.some((c) => c.parent === of && c.is);
+  // What a site links to is said of it before its pages are read, and then by each of them
+  const leads = pages && (!!(holder ?? system).pages?.away?.length || away_from(system, of).lines.length > 0);
+  const made = pages ? ["pages" as const, ...(leads ? ["away" as const] : [])] : [];
   const joined = !!of && around(core, of).lines.length > 0 ? ["connections" as const] : [];
   // What passes between cards, and a card with nothing inside it, is shown among what it works with
   if (is_thing(of) || holder && !holder.kids.length && !pages) return ["connections"];
-  if (!core.cards.some((c) => c.parent === of)) return !pages ? [] : [...system.lines.some((l) => l.kind === "link" && system.cards.find((c) => c.id === l.from)?.is) ? ["pages" as const, "links" as const] : ["pages" as const], ...joined];
+  if (!core.cards.some((c) => c.parent === of)) return !pages ? [] : [...made, ...system.lines.some((l) => l.kind === "link" && system.cards.find((c) => c.id === l.from)?.is) ? ["links" as const] : [], ...joined];
   const flow = !!flow_of(core, of);
-  return [...(flow ? ["flow" as const] : []), ...(!flow || layer(core, of).lines.length ? ["relations" as const] : []), ...joined, ...(pages ? ["pages" as const] : [])];
+  return [...(flow ? ["flow" as const] : []), ...(!flow || layer(core, of).lines.length ? ["relations" as const] : []), ...joined, ...made];
 }
 
 /** The card a system opens in: the one that holds all the rest, or the home of a network. */
@@ -58,7 +63,7 @@ export function sites_in(given: System, own?: string): Site[] {
   const listed = systems_in(core, own);
   const ids = new Set(listed.map((c) => c.id));
   const drawn = (c: Entry): Drawing[] => views_of(given, core, c.id).map((view) => ({ id: `${c.id}/${view}`, of: c.id, view, title: VIEWS[view].title(c.name), text: VIEWS[view].says,
-    count: view === "pages" ? counted(c.pages?.count ?? 0, "page") : view === "connections" ? counted(around(core, c.id).cards.length - 1, "connection") : counted(c.kids.length, "component") }));
+    count: view === "pages" ? counted(c.pages?.count ?? 0, "page") : view === "away" ? counted(c.pages?.away?.length ?? 0, "site") : view === "connections" ? counted(around(core, c.id).cards.length - 1, "connection") : counted(c.kids.length, "component") }));
   const things = things_in(core);
   // With the system each is in, for one that is on another shelf
   const names = (ids: string[], shelf: string) => ids.map((id) => by.get(id)!).map((c) => c.parent && c.parent !== at && c.parent !== shelf && c.id !== shelf ? `${c.name} in ${by.get(c.parent)!.name}` : c.name).join(", ");

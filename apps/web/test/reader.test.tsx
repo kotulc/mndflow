@@ -176,7 +176,7 @@ test("the pages beside a layer's cards are a view of their own, and only when as
   vi.stubGlobal("fetch", async () => new Response(JSON.stringify(pages)));
   history.replaceState(null, "", "/?view=relations");
   render(<Reader system={paged(hub, "hub")} home="https://a.example/system.json" elk={new ELK() as never} />);
-  const button = screen.getByRole("button", { name: "Pages" });
+  const button = screen.getByRole("button", { name: "Composition" });
   expect(button.getAttribute("aria-pressed")).toBe("false");
   expect(document.querySelector(".rd-tile")).toBeNull();
   fireEvent.click(button);

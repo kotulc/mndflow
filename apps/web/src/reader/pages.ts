@@ -1,13 +1,14 @@
 /** What a card holds that is no card itself: its pages, read when it is entered. */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { graph_of, with_pages, type Entry, type System } from "@mnd/cards";
+import { sectioned } from "./made";
 
 /** Whether a card can be gone into. */
 export const opens = (c?: Entry): boolean => !!c && (c.kids.length > 0 || !!c.pages);
 
 /** The system without the pages in it: what its diagrams are drawn of. */
 export function cards_of(system: System): System {
-  const page = new Set(system.cards.filter((c) => c.is === "page").map((c) => c.id));
+  const page = new Set(system.cards.filter((c) => c.is).map((c) => c.id));
   return !page.size ? system : { ...system, cards: system.cards.filter((c) => !page.has(c.id)).map((c) => c.kids.some((k) => page.has(k)) ? { ...c, kids: c.kids.filter((k) => !page.has(k)) } : c) };
 }
 
@@ -25,7 +26,7 @@ export function usePages(given: System, home: string): { system: System; wants: 
   const [had, set_had] = useState<ReadonlyMap<string, System | null>>(new Map());
   const asked = useRef(new Set<string>());
   useEffect(() => { asked.current.clear(); set_had(new Map()); }, [given]);
-  const system = useMemo(() => [...had].reduce((all, [id, pages]) => pages ? with_pages(all, id || undefined, pages) : all, given), [given, had]);
+  const system = useMemo(() => sectioned([...had].reduce((all, [id, pages]) => pages ? with_pages(all, id || undefined, pages) : all, given)), [given, had]);
   const wants = (id: string) => {
     const held = id ? given.cards.find((c) => c.id === id)?.pages : given.pages;
     const at = held && web(held.at, home);

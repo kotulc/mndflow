@@ -2,13 +2,15 @@
  *  pages as lines, so a site without a system card can be explored like one with them. And any graph at all,
  *  made whole enough to draw. */
 
-import type { Entry, Line, Pages, System } from "./join.ts";
+import type { Away, Entry, Line, Pages, System } from "./join.ts";
 import { icon_of, ink_of, usual_icon, type Ink } from "./look.ts";
+import type { Section } from "./read.ts";
 import { slug } from "./text.ts";
 
 /** A page by its address in the site, `/guide/start`; `links` are addresses in the same site, `size` its words,
- *  `sections` its headings with an opening line each, `folder` what the folder it opens is called (else the folder's own name: an index is often only "Overview"). */
-export type Page = { url: string; name: string; desc?: string; tags?: string[]; links?: string[]; size?: number; sections?: { title: string; body: string }[]; folder?: string };
+ *  `sections` its headings with an opening line each, `folder` what the folder it opens is called (else the folder's own name: an index is often only "Overview"),
+ *  `holds` how many of each kind of block it has, and `away` what it links to elsewhere, else those of `links` that are whole addresses. */
+export type Page = { url: string; name: string; desc?: string; tags?: string[]; links?: string[]; size?: number; sections?: Section[]; folder?: string; holds?: Record<string, number>; away?: Away[] };
 
 const bare = (url: string) => url.replace(/[?#].*$/, "").replace(/^\/+|\/+$/g, "");
 const said = (part: string) => part.replace(/[-_]+/g, " ").replace(/^./, (c) => c.toUpperCase());
@@ -28,8 +30,9 @@ export function system_of_pages({ title, description, pages }: { title: string; 
     const up = path.includes("/") ? put(path.slice(0, path.lastIndexOf("/"))) : undefined;
     const p = listed.get(path);
     const ink: Ink = up?.ink ?? { colour: turn++ % 8 + 1 };
+    const away = p?.away ?? (p?.links ?? []).filter((l) => /^https?:/.test(l)).map((url) => ({ url }));
     const card: Entry = { ...blank(), id: free(path), name: p?.name ?? said(path.split("/").at(-1)!), ink, icon: "data_document", is: "page", size: p?.size ?? 0, sections: [...p?.sections ?? []], tags: [...p?.tags ?? []],
-      ...(p?.desc && { description: p.desc }), ...(p && { page: path ? `${path}/` : "./" }), ...(up && { parent: up.id }) };
+      ...(p?.desc && { description: p.desc }), ...(p?.holds && { holds: p.holds }), ...(away.length && { away: [...away] }), ...(p && { page: path ? `${path}/` : "./" }), ...(up && { parent: up.id }) };
     by.set(path, card);
     if (up) {
       if (!up.kids.length) { const own = said(path.split("/").at(-2)!); up.name = listed.get(path.slice(0, path.lastIndexOf("/")))?.folder ?? (up.name.toLowerCase() === own.toLowerCase() ? up.name : own); }
@@ -55,7 +58,9 @@ export function weights(cards: readonly Entry[]): Map<string, number> {
     if (had !== undefined) return had;
     const kids = c.kids.flatMap((k) => by.get(k) ?? []);
     const unread = c.pages && !kids.some((k) => k.is === "page") ? c.pages.count * words() : 0;
-    const n = kids.reduce((sum, k) => sum + weigh(k), unread) || words(c.size);
+    const held = kids.reduce((sum, k) => sum + weigh(k), unread);
+    // A page is as long as it is, in however many sections
+    const n = kids.some((k) => k.is !== "section") && held || unread || words(c.size);
     out.set(c.id, n);
     return n;
   };
@@ -63,13 +68,15 @@ export function weights(cards: readonly Entry[]): Map<string, number> {
   return out;
 }
 
-/** The most a card names of the pages in it. */
+/** The most a card names of the pages in it, and of the sites they link to. */
 const TOP = 6;
 
-/** What a card says of the pages in it before they are fetched: how many, and the largest, by what each holds. */
-export function outline(pages: System): Pick<Pages, "count" | "top"> {
+/** What a card says of the pages in it before they are fetched: how many, the largest, by what each holds, and where they link to most. */
+export function outline(pages: System): Pick<Pages, "count" | "top" | "away"> {
   const size = weights(pages.cards);
-  return { count: pages.cards.filter((c) => c.page).length,
+  const away = new Map<string, number>();
+  for (const c of pages.cards) for (const { url } of c.away ?? []) { const name = url.replace(/^https?:\/\/(www\.)?/, "").split(/[/?#]/)[0]!; away.set(name, (away.get(name) ?? 0) + 1); }
+  return { away: [...away].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count).slice(0, TOP), count: pages.cards.filter((c) => c.page).length,
     top: pages.cards.filter((c) => !c.parent).map((c) => ({ name: c.name, size: Math.round(size.get(c.id)!) })).sort((a, b) => b.size - a.size).slice(0, TOP) };
 }
 

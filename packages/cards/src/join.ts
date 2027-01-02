@@ -13,15 +13,20 @@ export type Entry = Omit<Card, "relations" | "color" | "status" | "icon" | "part
   icon: IconName; ink?: Ink; status?: Status; parent?: string; kids: string[]; outside?: true;
   /** Its page, from the system's own address, where a site publishes one. */
   page?: string;
-  /** A page of the card it is inside and no card itself, and its length in words; on a card, what pages it has. */
-  is?: "page"; size?: number; pages?: Pages;
+  /** A page of the card it is inside, or a section of a page, and no card itself, and its length in words; on a card, what pages it has. */
+  is?: "page" | "section"; size?: number; pages?: Pages;
+  /** On a page or a section of one: how many of each kind of block it is made of, such as `table`; and the places elsewhere a page links to. */
+  holds?: Record<string, number>; away?: Away[];
   /** How many slides the walk through what it holds has, for a tool that plays one; `deck` is a page of its author's. */
   slides?: number;
 };
 
-/** A card's pages before they are read: how many, the largest by name, and the system they are (`system_of_pages`),
+/** A link that leads out of the site. */
+export type Away = { url: string; name?: string };
+
+/** A card's pages before they are read: how many, the largest by name, the sites they link to most (`away`), and the system they are (`system_of_pages`),
  *  at an address from the system's own. */
-export type Pages = { at: string; count: number; top: { name: string; size: number }[] };
+export type Pages = { at: string; count: number; top: { name: string; size: number }[]; away?: { name: string; count: number }[] };
 
 /** How two cards are joined: `said`, a relation one of them states; `data`, what one gives and the other
  *  takes; `mention`, one named in the other's words; `link`, a page of one linking to a page of the other. `type` is

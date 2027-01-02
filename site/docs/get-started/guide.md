@@ -12,7 +12,6 @@ description: Move between a system's diagrams, and read about any part of it
 |---|---|
 | **Diagrams** | The drawing in the picture |
 | **Components** | One part, with all it connects to |
-| **Content** | Every page, post, picture and presentation, on a map or in a list |
 | **Inputs**, **Outputs**, **Between parts** | One thing that passes between parts, with what makes it and what uses it |
 
 ## The window
@@ -34,18 +33,16 @@ description: Move between a system's diagrams, and read about any part of it
 
 A tab is there only when it has something to show.
 
-## Everything there is
+## What a site is made of
 
-**Content** in the library opens a map of all the pages and media in the network, each in the ring of its site.
+Two of the ways to show a place, over the drawing, are of its pages:
 
-| To | Do |
+| View | Shows |
 |---|---|
-| Show a kind, or a kind of line, or hide it | Press it in the key |
-| Keep to one site, or light one tag | Press it at the left |
-| See what one links to, shows or is shown on | Click it |
-| Read down a list instead | Press **List** |
+| **Composition** | The sites, pages and sections in it, one inside the other, each as large as there is to read in it. Small marks tell the kinds of block each has. Press a kind in the key to light where it is |
+| **Links out** | Which of its parts link to other sites, and where. Click a site for each of the links to it |
 
-It is there where the network's [hub](https://mndspace.io/projects/mndhub/) lists its content.
+Double-click goes inside, in the same view.
 
 ## Moving around
 

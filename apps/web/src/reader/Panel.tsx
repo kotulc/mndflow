@@ -2,7 +2,9 @@
  *  the card, and leaves what is inside it to the drawing and the outline. */
 import { useEffect, useRef } from "react";
 import { short, slides_in, type Entry, type System } from "@mnd/cards";
+import { is_away, short_url, type Link } from "./away";
 import { Block } from "./Block";
+import { KINDS, kinds_in } from "./made";
 import { Glyph, inked, Mark, Pile, Present, tag_ink, web } from "./marks";
 import { Markdown } from "./Markdown";
 import { opens } from "./pages";
@@ -13,6 +15,8 @@ export type PanelProps = { system: System; card: Entry; onPick: (id: string) => 
   onClose?: () => void; here?: boolean;
   /** What gives it and takes it, for one that passes between cards. */
   thing?: Thing;
+  /** The links to it from what is drawn, for a site elsewhere. */
+  links?: readonly Link[];
   /** The system's own address, which its cards' pages are given from. */
   home?: string };
 
@@ -25,7 +29,7 @@ export function Overview({ system, of, onPlay }: { system: System; of: System; o
   </aside>;
 }
 
-export function Panel({ system, card, onPick, onEnter, onTag, onPlay, onClose, home, here, thing }: PanelProps) {
+export function Panel({ system, card, onPick, onEnter, onTag, onPlay, onClose, home, here, thing, links: linked }: PanelProps) {
   const top = useRef<HTMLElement>(null);
   useEffect(() => { top.current?.scrollTo(0, 0); }, [card.id]);
   const by = (id: string) => system.cards.find((c) => c.id === id)!;
@@ -43,7 +47,7 @@ export function Panel({ system, card, onPick, onEnter, onTag, onPlay, onClose, h
       {card.tags.length > 0 && <ul className="rd-chips">{card.tags.map((t) => <li key={t}><button type="button" style={tag_ink(system, t)} onClick={() => onTag(t)}>{t}</button></li>)}</ul>}
       {card.description && <p className="rd-said">{card.description}</p>}
       {card.outside && <p className="rd-quiet">Named by other cards. It has no card of its own yet.</p>}
-      {(!here && !(card.is && !opens(card)) || card.slides || web(card.deck)) && <div className="rd-acts">
+      {!is_away(card.id) && (!here && !(card.is && !opens(card)) || card.slides || web(card.deck)) && <div className="rd-acts">
         {!here && !(card.is && !opens(card)) && <button type="button" onClick={() => onEnter(card.id)}><Glyph icon="to_right" />{opens(card) ? "Open" : "Show connections"}</button>}
         <Present card={card} onPlay={onPlay} />
       </div>}
@@ -51,6 +55,9 @@ export function Panel({ system, card, onPick, onEnter, onTag, onPlay, onClose, h
       {thing && ([["Made by", thing.gives], ["Used by", thing.takes]] as const).map(([name, ids]) => ids.length > 0 && <Block key={name} name={name} count={ids.length}><ul className="mnd-rows">{ids.map((id) => { const o = by(id);
         return <li key={id}><button type="button" style={inked(o.ink)} onClick={() => onPick(id)}><Glyph icon={o.icon} /><span><b>{o.name}</b>{o.parent && <small>in {by(o.parent).name}</small>}</span></button></li>; })}</ul></Block>)}
       {([["Inputs", card.inputs], ["Outputs", card.outputs]] as const).map(([name, all]) => all.length > 0 && <Block key={name} name={name} count={all.length}><ul className="mnd-rows">{all.map((x) => <li key={x}><button type="button" onClick={() => onPick(thing_id(x))}><span>{x}</span></button></li>)}</ul></Block>)}
+      {kinds_in(card.holds).length > 0 && <Block name="Made of"><ul className="rd-made">{kinds_in(card.holds).map(([k, n]) => <li key={k}><span className="rd-kind" style={inked(KINDS[k]!.ink)}><Glyph icon={KINDS[k]!.icon} /></span>{KINDS[k]!.name}{n > 1 && <small>{n}</small>}</li>)}</ul></Block>}
+      {linked && <Block name="Linked from" count={linked.length}><ul className="mnd-rows">{linked.map((l, i) => <li key={i}><a href={l.url} target="_top" rel="noopener" title={l.url}><Glyph icon="about_globe" /><span><b>{l.name || short_url(l.url)}</b><small>on {l.on.name}</small></span></a></li>)}</ul></Block>}
+      {card.away && card.away.length > 0 && <Block name="Links out" count={card.away.length}><ul className="mnd-rows">{card.away.map((l) => <li key={l.url}><a href={l.url} target="_top" rel="noopener" title={l.url}><Glyph icon="about_globe" /><span>{l.name ? <><b>{l.name}</b><small>{short_url(l.url).split("/")[0]}</small></> : short_url(l.url)}</span></a></li>)}</ul></Block>}
       {lines.length > 0 && <Block name="Related" count={lines.length}><ul className="mnd-rows">{lines.map((l) => {
         const out = l.from === card.id;
         const o = by(out ? l.to : l.from);

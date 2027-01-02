@@ -13,17 +13,11 @@
     "@mnd/cards": "*",
     "@mnd/glyphs": "*",
     "@xyflow/react": "^12.3.5",
-    "d3-force": "^3.0.1",
-    "d3-hierarchy": "^3.1.3",
     "elkjs": "^0.12.0",
     "mndmap": "git+https://github.com/kotulc/mndmap.git#8926897537e9f89eec72114a50b569d4dac74b16",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1"
-  },
-  "devDependencies": {
-    "@types/d3-force": "^3.0.10",
-    "@types/d3-hierarchy": "^3.1.7"
   }
 }

@@ -9,7 +9,8 @@ import { items, line, plain, sentence, slug } from "./text.ts";
 /** What a card says of another: `to` is the other's name as written, `label` how they relate. */
 export type Said = { to: string; label: string; back?: true };
 
-export type Section = { title: string; body: string };
+/** `size` and `holds` are of a page's: its length in words, and how many of each kind of block it has. */
+export type Section = { title: string; body: string; size?: number; holds?: Record<string, number> };
 
 export type Card = {
   id: string; name: string;

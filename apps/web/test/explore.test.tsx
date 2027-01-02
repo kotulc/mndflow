@@ -95,7 +95,7 @@ test("each of a site's drawings opens as it is shown", () => {
   open_app("mndflow");
   for (const d of sites_in(space, "mndflow")[0]!.drawings) {
     fireEvent.click(screen.getByRole("button", { name: new RegExp(d.title) }));
-    expect(screen.getAllByRole("button", { pressed: true }).map((b) => b.textContent)).toContain({ flow: "Flow", relations: "Relations", connections: "Connections", pages: "Pages", links: "Links" }[d.view]);
+    expect(screen.getAllByRole("button", { pressed: true }).map((b) => b.textContent)).toContain({ flow: "Flow", relations: "Relations", connections: "Connections", pages: "Composition", links: "Links" }[d.view]);
     fireEvent.click(within(screen.getByRole("navigation", { name: "Where you are" })).getByRole("button", { name: "Library" }));
   }
 });

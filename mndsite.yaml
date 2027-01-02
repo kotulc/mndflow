@@ -10,7 +10,7 @@ output: ./dist/site
 assets: ./site/assets
 cards: { from: ./cards, explorer: / }
 network: https://mndspace.io/  # One search over the suite
-hub: { title: MndSpace, url: "https://mndspace.io/" }
+hub: { title: MndSpace, url: "https://mndspace.io/hub/" }
 
 # The library, which is the front page, then the same four folders as every project's docs, from first steps to details
 nav_order:
