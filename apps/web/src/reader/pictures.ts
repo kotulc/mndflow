@@ -1,21 +1,22 @@
 /** The pictures in the library: each drawing small, by MndMap, which draws the same ones on a site's pages. */
 import { visual, whole } from "mndmap";
-import { squared, type Entry, type System } from "@mnd/cards";
+import type { Entry, System } from "@mnd/cards";
 import type { Drawing } from "./places";
 import { ink_of_card } from "./marks";
 
-const W = 480, H = 270, GAP = 6;
+const W = 480, H = 270, GAP = 10;
 const plain = (text: string) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
-/** A card's pages by name, the larger the more there is to read. */
+/** A card's pages by name, as small cards. */
 function pages_of(card: Entry): string {
   const top = card.pages?.top ?? [];
-  const boxes = squared(top.map((it) => ({ it, n: it.size })), { x: 0, y: 0, w: W + GAP, h: H + GAP });
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" font-family="var(--mnd-font)">${boxes.map(({ it, box: b }, i) => {
-    const [w, h] = [b.w - GAP, b.h - GAP];
-    const size = Math.min(17, (w - 24) / it.name.length * 1.8);
-    return `<g><rect x="${b.x}" y="${b.y}" width="${w}" height="${h}" rx="2" fill="var(--mnd-raised)" stroke="var(--mnd-line)"/><rect x="${b.x}" y="${b.y}" width="3" height="${h}" fill="${ink_of_card({ colour: i % 8 + 1 })}"/>`
-      + `${size > 8 && h > 24 ? `<text x="${b.x + 13}" y="${b.y + 12 + size * .8}" font-size="${size}" font-weight="600" fill="var(--mnd-ink)">${plain(it.name)}</text>` : ""}</g>`; }).join("")}</svg>`;
+  const cols = top.length > 8 ? 3 : 2, shown = top.slice(0, cols * 4);
+  const [w, h] = [(W - GAP * (cols - 1)) / cols, 54];
+  const over = (H - Math.ceil(shown.length / cols) * (h + GAP) + GAP) / 2, most = Math.floor((w - 26) / 7.6);
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" font-family="var(--mnd-font)">${shown.map(({ name }, i) => {
+    const [x, y] = [i % cols * (w + GAP), over + Math.floor(i / cols) * (h + GAP)];
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="var(--mnd-raised)" stroke="var(--mnd-line)"/><rect x="${x}" y="${y}" width="3" height="${h}" fill="${ink_of_card({ colour: i % 8 + 1 })}"/>`
+      + `<text x="${x + 14}" y="${y + h / 2 + 5}" font-size="14" font-weight="600" fill="var(--mnd-ink)">${plain(name.length > most ? `${name.slice(0, most - 1)}…` : name)}</text>`; }).join("")}</svg>`;
 }
 
 /** Where a card's pages link to, the line to each the wider the more do. */

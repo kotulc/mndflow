@@ -14,7 +14,7 @@
     "@mnd/glyphs": "*",
     "@xyflow/react": "^12.3.5",
     "elkjs": "^0.12.0",
-    "mndmap": "git+https://github.com/kotulc/mndmap.git#8926897537e9f89eec72114a50b569d4dac74b16",
+    "mndmap": "git+https://github.com/kotulc/mndmap.git#6bd2703d3d8359343e009ea7e9d013e873e4978b",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-markdown": "^10.1.0",

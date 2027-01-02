@@ -1,4 +1,3 @@
-import { listed } from "../src/reader/MapView";
 import { cleanup, fireEvent, render, screen, within, waitFor } from "@testing-library/react";
 import { ReactFlowProvider } from "@xyflow/react";
 import ELK from "elkjs/lib/elk.bundled.js";
@@ -7,7 +6,6 @@ import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { flow_of, join, layer, outline, read_cards, system_of_pages, with_pages } from "@mnd/cards";
 import { cards_of } from "../src/reader/pages";
 import { height, path, place } from "../src/reader/place";
-import { tiles } from "../src/reader/tiles";
 import { Card } from "../src/reader/Drawn";
 import { Reader } from "../src/reader/Reader";
 
@@ -75,18 +73,6 @@ test("a card with nothing inside but a presentation is a stack of slides", () =>
   const data = { card: talk, kids: [], near: false, look: "", inks: [], onPick: () => {}, onEnter: () => {} };
   const { container } = render(<ReactFlowProvider><Card {...{ data } as unknown as ComponentProps<typeof Card>} /></ReactFlowProvider>);
   expect(container.querySelector(".rd-card.deck:not(.deep) .rd-play")).toBeTruthy();
-});
-
-test("a map holds every card in its holder's box, none over another", () => {
-  const flat = tiles(system.cards, undefined, 900, 600);
-  for (const x of flat) {
-    expect(x.x >= 0 && x.y >= 0 && x.x + x.w <= 900 && x.y + x.h <= 600).toBe(true);
-    for (const k of x.kids) expect(k.x + k.w <= x.w && k.y + k.h <= x.h).toBe(true);
-    for (const y of flat) if (x !== y) expect(x.x + x.w <= y.x || y.x + y.w <= x.x || x.y + x.h <= y.y || y.y + y.h <= x.y).toBe(true);
-  }
-  expect(flat.find((t) => t.id === "shop")!.kids.map((t) => t.id)).toEqual(["till"]);
-  // Too small to open, it says how many it holds instead
-  expect(tiles(system.cards, undefined, 200, 120).every((t) => !t.open)).toBe(true);
 });
 
 const hub = join(read_cards("## Hub\ndescription: Holds them.\ninputs: docs, config\noutputs: pages\ncontains: Press, Reader\n\n## Press\ndescription: Makes pages.\ninputs: docs, config\noutputs: pages\n\n## Reader\ndescription: Reads them.\ninputs: pages, config\n"), undefined, { title: "Press" });
@@ -180,17 +166,8 @@ test("the pages beside a layer's cards are a view of their own, and only when as
   expect(button.getAttribute("aria-pressed")).toBe("false");
   expect(document.querySelector(".rd-tile")).toBeNull();
   fireEvent.click(button);
-  await waitFor(() => expect([...document.querySelectorAll(".rd-map > .rd-tile > button")].map((b) => b.getAttribute("aria-label"))).toEqual(["Guide, 2 pages", "News"]));
+  await waitFor(() => expect([...document.querySelectorAll(".rd-map > .rd-tile > .rd-tile-head")].map((b) => b.getAttribute("aria-label"))).toEqual(["Guide, 2 pages", "News"]));
   expect(location.search).toBe("?view=pages");
-});
-
-test("a tile lists all it can with their text, then their names, then how many more", () => {
-  const all = Array.from({ length: 6 }, (_, i) => ({ title: `S${i}`, body: "What it says" }));
-  expect(listed(all, 300, 400)).toMatchObject({ cols: 1, lines: 2 });
-  expect(listed(all, 120, 160)).toMatchObject({ cols: 1, lines: 0, items: { length: 6 } });
-  const cut = listed(all, 120, 90)!;
-  expect(cut.items.map((s) => s.title)).toEqual(["S0", "S1", "4 more"]);
-  expect(listed(all, 120, 20)).toBeNull();
 });
 
 test("held in a slide it is the drawing alone, says when it is left, and leads to the same place in MndFlow", async () => {

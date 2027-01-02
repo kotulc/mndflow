@@ -13,7 +13,7 @@ export const VIEWS: Record<View, { name: string; says: string; title: (name: str
   flow: { name: "Flow", says: "What goes in, what each part passes on, and what comes out", title: (n) => `How ${n} works` },
   relations: { name: "Relations", says: "Which parts depend on, build or show another", title: (n) => `How ${n} fits together` },
   connections: { name: "Connections", says: "Everything related to it, in this system or another, and what passes between them", title: (n) => `What ${n} connects to` },
-  pages: { name: "Composition", says: "What it is made of: its pages, their sections and the blocks in them, the larger the longer", title: (n) => `What ${n} is made of` },
+  pages: { name: "Composition", says: "What it is made of: its pages, their sections, and how many of each kind of block they have", title: (n) => `What ${n} is made of` },
   links: { name: "Links", says: "Which page links to which", title: (n) => `How the pages of ${n} link` },
   away: { name: "Links out", says: "Which of its parts link to other sites, repositories and pages on the web", title: (n) => `Where ${n} links to` },
 };

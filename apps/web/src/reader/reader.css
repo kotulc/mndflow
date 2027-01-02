@@ -60,8 +60,8 @@
 .rd-card { display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 1px solid var(--mnd-line); border-left: 3px solid var(--rd-id, var(--mnd-stroke)); border-radius: var(--mnd-radius-sm); background: var(--mnd-raised); transition: opacity .2s, border-color .2s; }
 /* Two edges, one meaning each, never both, the same in every tool of the suite. Thick: there is more inside. A stack: a
    presentation, two more slides behind it, each a sheet with its edge, narrower and further up */
-.rd-card, .rd-tile { --rd-edge: color-mix(in oklab, var(--rd-id, var(--mnd-stroke)) 60%, var(--mnd-ground)); --rd-deep: 0 0 transparent; --rd-deck: 0 0 transparent; box-shadow: var(--rd-deep), var(--rd-deck); }
-:is(.rd-card, .rd-tile).deep { --rd-deep: inset 0 0 0 2px var(--rd-edge); border-color: var(--rd-edge); }
+.rd-card { --rd-edge: color-mix(in oklab, var(--rd-id, var(--mnd-stroke)) 60%, var(--mnd-ground)); --rd-deep: 0 0 transparent; --rd-deck: 0 0 transparent; box-shadow: var(--rd-deep), var(--rd-deck); }
+.rd-card.deep { --rd-deep: inset 0 0 0 2px var(--rd-edge); border-color: var(--rd-edge); }
 .rd-card.deck { --rd-deck: 0 -12px 0 -6px var(--mnd-raised), 0 -12px 0 -5px var(--rd-id, var(--mnd-stroke)), 0 -24px 0 -12px var(--mnd-raised), 0 -24px 0 -11px var(--mnd-stroke); }
 /* What holds the cards drawn, round them, and what goes in and comes out */
 .rd-frame { display: flex; align-items: center; align-content: start; align-items: start; gap: 9px; height: 100%; padding: 12px 14px; border: 1px solid var(--mnd-line); border-left: 3px solid var(--rd-id, var(--mnd-stroke)); border-radius: var(--mnd-radius-sm); background: color-mix(in oklch, var(--rd-id, var(--mnd-dim)) 5%, var(--mnd-ground)); font-size: 16px; line-height: 24px; }
@@ -113,6 +113,7 @@
 .rd-zoom { position: absolute; z-index: 5; display: flex; border: 1px solid var(--mnd-line); border-radius: var(--mnd-radius-sm); background: var(--mnd-surface); }
 .rd-zoom { right: 12px; bottom: 12px; flex-direction: column; }
 .rd-legend { position: absolute; z-index: 2; bottom: 12px; left: var(--rd-gap); display: flex; flex-wrap: wrap; gap: 2px; max-width: calc(100% - var(--rd-gap) - 60px); margin: 0; padding: 3px; border: 1px solid var(--mnd-line); border-radius: var(--mnd-radius-sm); background: var(--mnd-surface); list-style: none; font-size: 12.5px; }
+.rd-canvas:has(.rd-map) .rd-legend { flex-wrap: nowrap; max-width: calc(100% - var(--rd-gap) - var(--rd-pad)); overflow-x: auto; white-space: nowrap; }
 .rd-legend :is(button, span) { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: min(4px, var(--mnd-radius-sm)); color: var(--mnd-dim); }
 .rd-edge { width: 14px; height: 10px; border: 1px solid var(--mnd-ink); border-radius: 2px; }
 .rd-edge.deep { border-width: 3px; }
@@ -145,42 +146,47 @@
 .rd-prose pre { overflow: auto; }
 .rd a:where(:not(.mnd-rows a)) { color: var(--mnd-accent); }
 
-/* The map: a treemap of what holds what */
-.rd-map, .rd-map ul { margin: 0; padding: 0; list-style: none; }
-.rd-map { position: absolute; }
+/* What a place is made of: a card for each part of it, as large as what it has to say */
+.rd-map { position: absolute; inset: 0 0 56px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap: 12px; align-content: start; margin: 0; padding: 4px var(--rd-pad) 12px var(--rd-gap); overflow: auto; list-style: none; }
 .rd-lost-pages { position: absolute; inset: 40% 0 auto; margin: 0; color: var(--mnd-dim); text-align: center; }
-.rd-tile { position: absolute; overflow: hidden; border: 1px solid var(--mnd-line); border-left: 3px solid var(--rd-id, var(--mnd-stroke)); border-radius: var(--mnd-radius-sm); background: var(--mnd-raised); transition: opacity .2s; }
-.rd-tile.open { border-left-width: 1px; border-top: 2px solid var(--rd-edge); background: color-mix(in oklch, var(--rd-id, transparent) 4%, var(--mnd-ground)); }
-.rd-tile > button { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: stretch; gap: 3px; width: 100%; padding: 9px 11px; overflow: hidden; text-align: left; }
-.rd-tile > button > * { flex: none; }
-.rd-tile b { overflow: hidden; font-size: 14.5px; line-height: 19px; overflow-wrap: break-word; hyphens: auto; }
-.rd-tile :is(b.one), .rd-tile.open > button b { text-overflow: ellipsis; white-space: nowrap; }
-.rd-tile b .rd-icon { width: 18px; height: 18px; margin-right: 8px; vertical-align: -4px; }
-.rd-tile-said { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; color: var(--mnd-dim); font-size: 13px; line-height: 19px; }
-.rd-tile.large b { font-size: 17px; line-height: 24px; }
-.rd-tile-list { display: grid; gap: 10px 20px; margin-top: 7px; font-size: 13px; }
-.rd-tile-list:not(:has(.rd-tile-said)) { row-gap: 4px; }
-.rd-tile-list > span { min-width: 0; }
-.rd-tile-list > span > span:first-child { display: block; overflow: hidden; color: var(--mnd-ink); line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
-.rd-tile-list.cut > :last-child > span { color: var(--mnd-dim); }
-.rd-tile-list .rd-tile-said { font-size: 12.5px; line-height: 18px; }
-.rd-tile small { margin-top: auto; color: var(--mnd-dim); font-size: 12px; line-height: 18px; white-space: nowrap; }
-.rd-marks { display: flex; gap: 4px; margin-top: 5px; }
+.rd-tile { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--mnd-line); border-left: 3px solid var(--rd-id, var(--mnd-stroke)); border-radius: var(--mnd-radius-sm); background: var(--mnd-raised); transition: opacity .2s, border-color .2s; }
+.rd .rd-tile-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: baseline; padding: 11px 12px 10px; text-align: left; }
+.rd-tile-head b { overflow: hidden; font-size: 15px; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
+.rd-tile-head .rd-icon { width: 17px; height: 17px; margin-right: 8px; vertical-align: -3px; }
+.rd-tile-head small { color: var(--mnd-dim); font-size: 12px; white-space: nowrap; }
+.rd-tile-said { display: -webkit-box; grid-column: 1 / -1; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--mnd-dim); font-size: 13px; line-height: 19px; }
+/* Its blocks, by kind */
+.rd-blocks { position: relative; flex: none; margin: 0 10px 10px 12px; }
+.rd .rd-blocks button { position: absolute; padding: 0 2px 2px 0; }
+.rd-blocks span { display: flex; align-items: center; justify-content: center; gap: 5px; height: 100%; overflow: hidden; border-radius: 3px; background: color-mix(in oklch, var(--rd-id, currentColor) 20%, transparent); font-size: 12.5px; white-space: nowrap; transition: background .2s; }
+.rd-blocks button[aria-pressed="true"] span { background: color-mix(in oklch, var(--rd-id, currentColor) 48%, transparent); }
+.rd-blocks .rd-icon { width: 15px; height: 15px; }
+/* What is inside it, each with the kinds of block it has */
+.rd-parts { margin: 0; padding: 5px 6px 6px; border-top: 1px solid var(--mnd-line); list-style: none; font-size: 13px; }
+.rd-parts li { transition: opacity .2s; }
+.rd-parts li > * { display: flex; align-items: center; gap: 4px; width: 100%; min-height: 26px; padding: 0 6px; border-radius: min(3px, var(--mnd-radius-sm)); text-align: left; }
+.rd-parts span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rd-parts i { display: inline-flex; }
+.rd-parts .rd-icon { width: 15px; height: 15px; }
+.rd .rd-parts .more button { color: var(--mnd-dim); }
+.rd-parts .quiet { opacity: .4; }
+.rd-parts .picked > button { box-shadow: inset 0 0 0 1px var(--mnd-accent); }
 .rd-kind { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 3px; background: color-mix(in oklch, var(--rd-id, currentColor) 16%, transparent); color: var(--rd-id, currentColor); }
 .rd-legend .rd-kind { display: inline-grid; padding: 0; color: var(--rd-id, currentColor); }
 .rd-kind .rd-icon { width: 14px; height: 14px; }
 .rd-made { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; list-style: none; font-size: 13.5px; }
 .rd-made li { display: flex; align-items: center; gap: 6px; }
 .rd-made small { color: var(--mnd-dim); }
-.rd-tile.picked { border-color: var(--mnd-accent); box-shadow: 0 0 0 1px var(--mnd-accent), var(--rd-deep); }
-.rd-tile.quiet:not(.open) { opacity: .32; }
-.rd-tile > button:focus-visible { outline-offset: -3px; }
+.rd-tile.picked { border-color: var(--mnd-accent); border-left-color: var(--rd-id, var(--mnd-accent)); box-shadow: 0 0 0 1px var(--mnd-accent); }
+.rd-tile.quiet { opacity: .4; }
+.rd-tile.quiet .quiet { opacity: 1; }
 
 @media (hover: hover) {
-  .rd-tile:hover:not(.picked, :has(.rd-tile:hover)) { border-color: var(--rd-id, var(--mnd-stroke)); }
+  .rd-tile:hover:not(.picked) { border-color: var(--mnd-stroke); border-left-color: var(--rd-id, var(--mnd-stroke)); }
+  .rd-blocks button:hover span { background: color-mix(in oklch, var(--rd-id, currentColor) 36%, transparent); }
   .rd-end:hover, .rd-frame:hover { border-color: var(--mnd-ink); }
   .rd-views button:hover { color: var(--mnd-ink); }
-  .rd-tool:hover, .rd-in:hover, .rd-play:hover, .rd-within button:hover, .rd-acts > *:hover, .rd-chips button:hover, .rd-outline button:hover:not([aria-current]), .rd-find li button:hover, .rd-legend button:hover { background: color-mix(in oklab, var(--mnd-ink) 9%, transparent) !important; color: var(--mnd-ink); }
+  .rd-tool:hover, .rd-in:hover, .rd-play:hover, .rd-within button:hover, .rd-acts > *:hover, .rd-chips button:hover, .rd-outline button:hover:not([aria-current]), .rd-find li button:hover, .rd-legend button:hover, .rd-parts button:hover { background: color-mix(in oklab, var(--mnd-ink) 9%, transparent) !important; color: var(--mnd-ink); }
   .rd-card:hover:not(.picked, .deep) { border-color: var(--mnd-stroke); border-left-color: var(--rd-id, var(--mnd-stroke)); }
 }
 @media (min-width: 1280px) { .rd { --rd-gap: 3rem; } }

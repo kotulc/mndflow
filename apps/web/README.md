@@ -41,7 +41,7 @@ With `?system=<address>`, the system at that address. Otherwise the first of the
 | `reader/places.ts` | The ways each card can be drawn, and what the library lists |
 | `reader/place.ts`, `reader/elk.ts` | Lay a drawing out, with ELK in a worker |
 | `reader/Drawn.tsx`, `reader/marks.tsx` | Draw cards, frames and lines, on React Flow |
-| `reader/MapView.tsx`, `reader/tiles.ts` | The pages of a card, as a treemap |
+| `reader/MapView.tsx` | What a card is made of: a card for each page or section, with its blocks by kind |
 | `reader/made.ts`, `reader/away.ts` | What a page is made of, and where a place links to |
 | `reader/Outline.tsx`, `reader/Panel.tsx` | The two sidebars |
 | `reader/things.ts` | What passes between cards, as something to open |

@@ -19,7 +19,6 @@ import { Overview, Panel } from "./Panel";
 import { place, type ELK, type Placed } from "./place";
 import { opening, systems_in, views_of, VIEWS, type View } from "./places";
 import { carries, is_thing, round, thing_id, things_in, things_of } from "./things";
-import { tiles, type Tile } from "./tiles";
 import { arrive, leave } from "./travel";
 import "@xyflow/react/dist/style.css";
 import "./reader.css";
@@ -31,9 +30,6 @@ const WIDE_ENOUGH = "(min-width: 1280px)";
 
 /** Until there is something to see (`travel.ts` shows it). */
 const HIDDEN = { opacity: 0 } as const;
-
-/** The room under a map for what its marks mean. */
-const LEGEND = 44;
 
 /** What stands over a drawing at its edges is kept clear of when it is shown whole. */
 const CLEAR = { top: "18px", bottom: "56px", x: "24px" } as const;
@@ -165,6 +161,8 @@ function Canvas({ system: read_in, elk, home, from, tools = [], own, held }: Rea
     // One at the top stands beside nothing: it is shown by what is inside it, or what it connects to
     if (card && !card.parent) enter(id); else go(id, { view: null });
   }, [go, inside, by, enter]);
+  /** Lights every page and section with a kind of block, or no longer. */
+  const light = (k: string) => { set_words(""); set_tag(tag === KIND + k ? null : KIND + k); };
   const unpick = () => { set_tag(null); set_words(""); if (picked) go(spot(inside)); };
   const play = useCallback((card: Entry) => set_playing({ of: given, title: card.name }), [given]);
 
@@ -208,9 +206,8 @@ function Canvas({ system: read_in, elk, home, from, tools = [], own, held }: Rea
     void place(elk, seen.cards, seen.lines, aspect, system.show, seen.ends, view === "connections" || view === "away" ? undefined : holder).then((is) => { if (live) set_placed({ of: key, is }); });
     return () => { live = false; };
   }, [elk, seen, aspect, key, system, mapped, holder, view]);
-  // The room beside an article, so that a map's edges are where a page's are (`--rd-gap`)
-  const gap = wide ? 48 : 24;
-  const map = useMemo(() => mapped ? tiles(composed(system), inside, room.w - 2 * gap, room.h - 12 - LEGEND) : [], [mapped, system, inside, room, gap]);
+  const made = useMemo(() => mapped ? composed(system) : [], [mapped, system]);
+  const map = useMemo(() => made.filter((c) => c.parent === inside), [made, inside]);
 
   const up = useCallback((id: string) => by.get(id)?.parent, [by]);
   // A layer opens whole, never so large that one card fills it
@@ -236,7 +233,7 @@ function Canvas({ system: read_in, elk, home, from, tools = [], own, held }: Rea
   const hits = useMemo(() => found(all, said), [said, all]);
   // A row of the legend about a kind of line lights those lines, and what they join
   const relation = system.legend.find((r) => r.line && r.name === tag)?.line;
-  const holds = useMemo(() => gathered(mapped ? composed(system) : []), [mapped, system]);
+  const holds = useMemo(() => gathered(made), [made]);
   // And one about a kind of block, the pages and sections with one
   const kind = tag?.startsWith(KIND) ? tag.slice(KIND.length) : undefined;
   const beside = useCallback((id: string) => seen.lines.flatMap((l) => l.from === id ? [l.to] : l.to === id ? [l.from] : []), [seen]);
@@ -284,7 +281,7 @@ function Canvas({ system: read_in, elk, home, from, tools = [], own, held }: Rea
     if (out(whole) && zoom > .6 * now.zoom) void flow.setCenter(whole.x + whole.w / 2, whole.y + whole.h / 2, { zoom, duration });
     else if (out(b)) void flow.setCenter(b.x + b.w / 2, b.y + b.h / 2, { zoom: now.zoom, duration });
   }, [picked, shown, beside, room.w, mapped]);
-  useEffect(() => { drawn.current = new Set(mapped ? map.flatMap(function each(t: Tile): string[] { return [t.id, ...t.kids.flatMap(each)]; }) : [...seen.cards.map((c) => c.id), ...seen.ends.map((e) => thing_id(e.name)), ...seen.lines.filter((l) => l.kind === "data").flatMap((l) => l.label.split(", ").map(thing_id))]); }, [mapped, map, seen]);
+  useEffect(() => { drawn.current = new Set(mapped ? map.flatMap((c) => [c.id, ...c.kids]) : [...seen.cards.map((c) => c.id), ...seen.ends.map((e) => thing_id(e.name)), ...seen.lines.filter((l) => l.kind === "data").flatMap((l) => l.label.split(", ").map(thing_id))]); }, [mapped, map, seen]);
 
   // ── What stands round it ──
 
@@ -323,9 +320,9 @@ function Canvas({ system: read_in, elk, home, from, tools = [], own, held }: Rea
   // The kinds of block there are in what is mapped
   const blocks = useMemo(() => {
     const all: Record<string, number> = {};
-    for (const t of map) for (const [k, n] of Object.entries((by.get(t.id)!.is === "section" ? by.get(t.id)!.holds : holds.get(t.id)) ?? {})) all[k] = (all[k] ?? 0) + n;
+    for (const c of map) for (const [k, n] of Object.entries(holds.get(c.id) ?? {})) all[k] = (all[k] ?? 0) + n;
     return kinds_in(all);
-  }, [map, by, holds]);
+  }, [map, holds]);
   const mention = view === "relations" && seen.lines.some((l) => l.kind === "mention" && !l.type);
   // What a card's edge says, where one here says it
   const edged = mapped ? [] : ([["deep", "Opens", "A thick border: there is more inside. Double-click to go in"], ["deck", "Presentation", "A stack of slides: it plays"]] as const).filter(([edge]) => seen.cards.some((c) => edge_of(c) === ` ${edge}`));
@@ -342,7 +339,7 @@ function Canvas({ system: read_in, elk, home, from, tools = [], own, held }: Rea
             <Drawing of={key} onLeave={() => leave(scene.current)}>
               <div className="rd-scene" ref={scene} data-inside={inside} style={HIDDEN}>
                 <svg className="rd-heads" aria-hidden><defs>{heads.map(([n, ink]) => <marker key={n} style={inked(ink)} id={`rd-${n}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path className={ink ? "own" : n} d="M0 0L10 5L0 10z" /></marker>)}</defs></svg>
-                {mapped ? <><MapView holds={holds} at={{ top: 0, left: gap }} system={system} tiles={map} name={VIEWS.pages.title(holder?.name ?? system.title)} look={(id) => lookOf(lit, id, picked)} onClear={unpick} onPick={pick} onEnter={enter} />
+                {mapped ? <><MapView holds={holds} all={made} cards={map} name={VIEWS.pages.title(holder?.name ?? system.title)} kind={kind} look={(id) => lookOf(lit, id, picked)} onKind={light} onPick={(id) => picked === id ? unpick() : pick(id)} onEnter={enter} />
                 {lost.has(inside ?? "") && <p className="rd-lost-pages" role="status">Its pages could not be read. They may be back in a moment</p>}</> : <ReactFlow nodes={nodes} edges={edges} nodeTypes={NODES} edgeTypes={EDGES} minZoom={.15} maxZoom={2.5} nodesConnectable={false} nodesDraggable={false} deleteKeyCode={null}
                 zoomOnDoubleClick={false} proOptions={{ hideAttribution: true }}
                 onNodeClick={(_, n) => { if (n.type === "end") { const id = thing_id(n.data.end.name); if (picked === id) unpick(); else pick(id); } else if (n.type === "card") pick(n.id); else unpick(); }} onNodeDoubleClick={(_, n) => { if (n.type === "card") enter(n.id); else if (n.type === "end") enter(thing_id(n.data.end.name)); }} onPaneClick={unpick} />}
@@ -355,7 +352,7 @@ function Canvas({ system: read_in, elk, home, from, tools = [], own, held }: Rea
             </div>}
             {view === "away" && !seen.lines.length && <p className="rd-lost-pages" role="status">No page here links to another site</p>}
             {(legend.length > 0 || blocks.length > 0 || mention || edged.length > 0) && <ul className="rd-legend" aria-label="What the colors and marks mean">
-              {blocks.map(([k, n]) => <li key={k}><button type="button" aria-pressed={kind === k} title={`Light what has one: ${KINDS[k]!.name.toLowerCase()}`} onClick={() => { set_words(""); set_tag(kind === k ? null : KIND + k); }}><span className="rd-kind" style={inked(KINDS[k]!.ink)}><Glyph icon={KINDS[k]!.icon} /></span>{KINDS[k]!.name} <small>{n}</small></button></li>)}
+              {blocks.map(([k, n]) => <li key={k}><button type="button" aria-pressed={kind === k} title={`Light what has one: ${KINDS[k]!.name.toLowerCase()}`} onClick={() => light(k)}><span className="rd-kind" style={inked(KINDS[k]!.ink)}><Glyph icon={KINDS[k]!.icon} /></span>{KINDS[k]!.name} <small>{n}</small></button></li>)}
               {legend.map((r) => <li key={r.name}><button type="button" aria-pressed={tag === r.name} onClick={() => { set_words(""); set_tag(tag === r.name ? null : r.name); }} title={r.text ? `${r.name}: ${r.text}` : `Light every ${r.name}`}>
                 {r.status ? <Glyph icon={`status_${r.status}`} /> : r.line ? <svg viewBox="0 0 24 6" width="22" height="6" aria-hidden style={inked(r.ink)}><path className="rd-run" d="M0 3h24" /></svg> : <i style={inked(r.ink)} />}{r.name}</button></li>)}
               {edged.map(([edge, name, title]) => <li key={edge}><span title={title}><b className={`rd-edge ${edge}`} aria-hidden />{name}</span></li>)}
